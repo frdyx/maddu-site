@@ -5,7 +5,7 @@ group: "Operations"
 order: 10
 description: "Hermes Agent (Nous Research) is the first new runtime added under Máddu v1.2.0's supply-chain trust discipline. It rides through every v1.2.0 enforcement gate — worker-env…"
 sourceFile: "35-hermes-adapter.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/main/docs/35-hermes-adapter.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/35-hermes-adapter.md"
 ---
 Hermes Agent (Nous Research) is the first new runtime added under
 Máddu v1.2.0's supply-chain trust discipline. It rides through every

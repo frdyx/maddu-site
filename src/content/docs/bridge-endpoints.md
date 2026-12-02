@@ -5,7 +5,7 @@ group: "CLI & surfaces"
 order: 6
 description: "The bridge is a Node HTTP server in maddu/runtime/server.js. It binds to 127.0.0.1:4177 by default, serves the static cockpit at /, and exposes a JSON API under /bridge/."
 sourceFile: "05-bridge-endpoints.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/main/docs/05-bridge-endpoints.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/05-bridge-endpoints.md"
 verb: "bridges"
 ---
 The bridge is a Node HTTP server in `maddu/runtime/server.js`. It binds to `127.0.0.1:4177` by default, serves the static cockpit at `/`, and exposes a JSON API under `/bridge/*`.

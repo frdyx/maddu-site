@@ -5,7 +5,7 @@ group: "Governance & trust"
 order: 7
 description: "This is Máddu's operator-facing security manual. It documents what Máddu enforces with concrete gates and what it cannot enforce (by design, because it sits inside the operator's…"
 sourceFile: "34-threat-model.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/main/docs/34-threat-model.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/34-threat-model.md"
 ---
 This is Máddu's operator-facing security manual. It documents what
 Máddu **enforces** with concrete gates and what it **cannot enforce**

@@ -1,6 +1,41 @@
 # Deploy
 
-The site builds to a static `dist/` and ships to Cloudflare Pages. Two paths: GitHub Action (recommended), or manual `wrangler` from your laptop.
+The site builds to a static `dist/` and ships to Cloudflare Pages. Two paths: GitHub Action (recommended), or manual `wrangler` from your laptop. The live site at `maddu.frdyx.com` is published to Loopia with `./deploy.sh` (see below).
+
+## Framework source: always a release, never the working checkout
+
+Three build steps read the Máddu framework: `scripts/gen-docs.mjs` (the `/docs/reference` mirror and `framework-facts.json`), `scripts/gen-capabilities.mjs` (the `/capabilities/<verb>` pages) and `scripts/check-event-names.mjs`. The generators publish what they read, and the `../maddu` working checkout holds unreleased, untracked work. So they never read it implicitly. Name the source explicitly:
+
+| Variable | Meaning |
+|---|---|
+| `MADDU_TAG=v1.158.0` | Read that release tag from the framework repo's object store (`git ls-tree` + `git cat-file`) into a temp snapshot. Read-only for the repo: no checkout, no worktree, no index or ref change. `MADDU_GIT` overrides the repo path (default `../maddu`). |
+| `MADDU_REPO=<dir>` | Read an existing release snapshot. If `<dir>` is inside a git work tree with any untracked or modified file under `docs/`, `bin/`, `commands/` or `version.json`, the generators refuse. |
+
+Rules the scripts enforce:
+
+- Neither variable set: `npm run docs`, `npm run capabilities` and `npm run sync` fail with a message saying what to set. Inside `npm run build` (CI has no framework repo) the generators keep the committed outputs and read nothing.
+- Both set: refused.
+- `MADDU_TAG` must carry a matching `version.json`, so the "view source" links, which are pinned to `blob/v<version>`, point at the file the page was built from.
+
+Regenerate by hand, then commit the outputs (`src/content/docs/`, `src/data/docs-manifest.json`, `src/data/framework-facts.json`, `src/data/capabilities-detail.json`, `public/docs-images/`):
+
+```bash
+MADDU_TAG=v1.158.0 npm run sync
+# or, from a snapshot you already have:
+MADDU_REPO="$LOCALAPPDATA/Temp/maddu-v1.158.0" npm run sync
+```
+
+To make a snapshot directory for other tools: `node scripts/maddu-source.mjs extract v1.158.0 [dir]` prints the directory it wrote. `node scripts/maddu-source.mjs latest-tag` prints the newest `v*` tag.
+
+## Loopia: `./deploy.sh`
+
+`./deploy.sh` builds and publishes to `maddu.frdyx.com` (targets in `deploy.env`). Before building it resolves the framework source:
+
+- default: the newest `v*` tag in `../maddu`, extracted read-only into a temp snapshot that is removed on exit;
+- `MADDU_TAG=v1.158.0 ./deploy.sh` pins a tag;
+- `MADDU_REPO=<snapshot> ./deploy.sh` uses a snapshot you already have.
+
+It exports `MADDU_REPO` to the build, so `gen-docs`, `gen-capabilities` and `check-event-names` all read the same release. `NOBUILD=1` skips the build and the source step; `DRYRUN=1` builds and lists what would upload.
 
 ## One-time setup
 

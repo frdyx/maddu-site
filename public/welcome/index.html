@@ -15,7 +15,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Máddu — your AI agents are temporary; the system that governs them shouldn't be. The cooperative governance & coordination layer for CLI coding agents.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Máddu — the cooperative governance layer for AI coding agents">
+<meta name="twitter:title" content="Máddu — the verifiable record for AI coding agents">
 <meta name="twitter:description" content="Your AI agents are temporary. The system that governs them shouldn't be. Lanes, approvals, gates, replayable record — local-first, no cloud, no key interception.">
 <meta name="twitter:image" content="https://maddu.frdyx.com/assets/og-image.png">
 <!-- Self-hosted IBM Plex (served from the site root /fonts/, same binaries the
@@ -548,7 +548,7 @@
         <span class="icon">🛰️</span>
         <h3>The cockpit</h3>
         <span class="tag">static HTML + JS</span>
-        <p>A read-only window onto the spine and its projections. Watch and replay what your agents did — in any browser, over loopback only.</p>
+        <p>Mostly a window: it reads the spine and its projections, over loopback only. The few things it can do, such as deciding an approval or sending a composer command, go through the bridge onto the spine like any CLI call.</p>
       </div>
     </div>
     <p class="scope-note" style="margin-top:24px;">Everything under <code style="font-family:var(--mono);color:var(--brand-primary)">.maddu/state/</code> is a projection: rebuildable from the spine, discarded on conflict. <strong style="color:var(--ink)">The spine always wins.</strong> There's no <code style="font-family:var(--mono);color:var(--brand-primary)">spine repair</code> by design — corruption surfaces by name, file-and-line precise, and you decide remediation.</p>
@@ -571,7 +571,7 @@
       </div>
       <div class="m-card hover-lift feature">
         <h3><span class="fi">♻️</span> Survive a rebuild</h3>
-        <p>Delete <code>.maddu/state/</code>, rebuild from the spine on any machine, get the <em>exact same</em> ledger. Decisions live as real events — audit immutability is provable, not declared.</p>
+        <p>Delete <code>.maddu/state/</code>, rebuild from the spine on any machine, get the <em>exact same</em> ledger. Decisions live as real events, and <code>spine verify</code> flags an edited line instead of trusting it.</p>
       </div>
       <div class="m-card hover-lift feature">
         <h3><span class="fi">🛡️</span> Tamper-detecting bedrock</h3>
@@ -587,7 +587,7 @@
       </div>
       <div class="m-card hover-lift feature">
         <h3><span class="fi">🔌</span> Zero SDKs, zero cloud relay</h3>
-        <p>SDK churn from Anthropic, OpenAI, or Google never reaches your orchestrator. Provider calls happen only inside workers; credentials stay device-bound and never traverse a remote service.</p>
+        <p>SDK churn from Anthropic, OpenAI, or Google never reaches your orchestrator. Provider calls happen only inside workers, with credentials handed in at spawn time; Máddu runs no relay for them to pass through.</p>
       </div>
     </div>
   </div>
@@ -600,8 +600,8 @@
   <div class="wrap">
     <div class="section-head center">
       <p class="eyebrow">The 8+1 hard rules</p>
-      <h2>Nine invariants. Verified on every install.</h2>
-      <p><code style="font-family:var(--mono);color:var(--brand-primary)">maddu doctor</code> checks them on every install and upgrade; <code style="font-family:var(--mono);color:var(--brand-primary)">maddu audit</code> traces each one to the gate that enforces it. A repo that violates any of them is not a Máddu repo.</p>
+      <h2>Nine invariants. Seven checked by doctor gates, two hold by construction.</h2>
+      <p><code style="font-family:var(--mono);color:var(--brand-primary)">maddu doctor</code> checks the seven that have an enforcing gate on every install and upgrade. Rules 3 (no hosted backends) and 7 (the brand boundary) have no project surface for a gate to scan, so they hold by construction. <code style="font-family:var(--mono);color:var(--brand-primary)">maddu audit</code> traces each rule to its gate or its construction note.</p>
     </div>
     <div class="rules-wrap">
       <table class="rules">
@@ -678,7 +678,7 @@
     ['LANE_CLAIMED', 'lane', 'lane: cockpit-ui · "command bar"'],
     ['APPROVAL_REQUESTED', 'approval', 'bash: npm test'],
     ['APPROVAL_DECIDED', 'approval', 'allow · operator'],
-    ['GATE_RAN', 'gate', 'doctor · 9/9 hard rules pass'],
+    ['GATE_RAN', 'gate', 'doctor · spine-integrity · pass'],
     ['TRIGGER_FIRED', 'trigger', 'checkpoint-before-coordinator'],
     ['SLICE_STOP', 'slice', 'wired the bridge to my repo'],
     ['SESSION_REGISTERED', 'session', 'codex · reviewer'],

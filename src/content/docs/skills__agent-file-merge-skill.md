@@ -5,7 +5,7 @@ group: "Recipes"
 order: 500
 description: "Copy this file to .maddu/skills/agent-file-merge-skill.md in any repo where you want agents to understand how MADDU.md, CLAUDE.md, and AGENTS.md at the repo root are maintained."
 sourceFile: "skills/agent-file-merge-skill.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/main/docs/skills/agent-file-merge-skill.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/skills/agent-file-merge-skill.md"
 ---
 > **Copy this file to `.maddu/skills/agent-file-merge-skill.md` in any repo where you want agents to understand how `MADDU.md`, `CLAUDE.md`, and `AGENTS.md` at the repo root are maintained.**
 

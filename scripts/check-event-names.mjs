@@ -2,22 +2,22 @@
 // the framework's published contract doesn't have.
 //
 // The site sells an independently checkable record, so every event name it
-// shows must exist in docs/event-schema.json at the synced version. Reads the
-// framework from MADDU_REPO (a tag snapshot), like gen-docs.mjs.
+// shows must exist in docs/event-schema.json at the synced version.
 //
-// Usage: node scripts/check-event-names.mjs        (exit 1 on unknown names)
+// Source: with MADDU_REPO or MADDU_TAG set (see maddu-source.mjs), the event
+// list is read from that release and saved to src/data/event-types.json.
+// Without either (CI, a plain `npm run build`), the committed
+// src/data/event-types.json is the list. The check never skips.
+//
+// Usage: MADDU_TAG=v1.158.0 node scripts/check-event-names.mjs   (exit 1 on unknown names)
 
-import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, existsSync, writeFileSync } from 'node:fs';
 import { join, resolve, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { resolveMadduSource } from './maddu-source.mjs';
 
 const siteRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const MADDU = process.env.MADDU_REPO ? resolve(process.env.MADDU_REPO) : resolve(siteRoot, '..', 'maddu');
-const schemaPath = join(MADDU, 'docs', 'event-schema.json');
-if (!existsSync(schemaPath)) {
-  console.error(`check-event-names: no ${schemaPath} (set MADDU_REPO to a framework snapshot)`);
-  process.exit(1);
-}
+const LIST = join(siteRoot, 'src', 'data', 'event-types.json');
 
 function findEnum(o) {
   if (o && typeof o === 'object') {
@@ -26,7 +26,21 @@ function findEnum(o) {
   }
   return null;
 }
-const SPINE = new Set(findEnum(JSON.parse(readFileSync(schemaPath, 'utf8'))) || []);
+
+let contract; // { version, types }
+if (process.env.MADDU_REPO || process.env.MADDU_TAG) {
+  const src = resolveMadduSource('check-event-names');
+  const types = findEnum(JSON.parse(readFileSync(join(src.dir, 'docs', 'event-schema.json'), 'utf8')));
+  if (!types) { console.error('check-event-names: no event enum in docs/event-schema.json'); process.exit(1); }
+  contract = { version: src.version, types: [...types].sort() };
+  writeFileSync(LIST, JSON.stringify(contract, null, 2) + '\n');
+} else if (existsSync(LIST)) {
+  contract = JSON.parse(readFileSync(LIST, 'utf8'));
+} else {
+  console.error(`check-event-names: no framework source and no ${relative(siteRoot, LIST)} (run once with MADDU_TAG=v<version>)`);
+  process.exit(1);
+}
+const SPINE = new Set(contract.types);
 
 // The embedded runtime (maddu/runtime, contract maddu.runtime.v1) has its own
 // event vocabulary, separate from the dev spine. Names from docs/58.
@@ -79,7 +93,7 @@ for (const f of files) {
 }
 
 if (bad.size) {
-  console.error(`check-event-names: ${bad.size} name(s) not in the v${JSON.parse(readFileSync(join(MADDU, 'version.json'), 'utf8')).version} event contract:`);
+  console.error(`check-event-names: ${bad.size} name(s) not in the v${contract.version} event contract:`);
   for (const [n, at] of [...bad].sort()) console.error(`  ${n}  ${at.slice(0, 4).join(', ')}${at.length > 4 ? ` (+${at.length - 4})` : ''}`);
   process.exit(1);
 }

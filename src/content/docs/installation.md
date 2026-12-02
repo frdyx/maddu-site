@@ -5,7 +5,7 @@ group: "Getting started"
 order: 1
 description: "Máddu installs into any git repo — fresh or existing — and never modifies anything outside its own files."
 sourceFile: "installation.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/main/docs/installation.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/installation.md"
 ---
 Máddu installs into any git repo — fresh or existing — and never modifies anything outside its own files.
 

@@ -5,7 +5,7 @@ group: "Governance & trust"
 order: 1
 description: "Máddu's substrate (append-only spine, projections, lanes, sessions, approvals) is the physics. The governance layer is the physics-aware control: it doesn't change what is…"
 sourceFile: "20-governance.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/main/docs/20-governance.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/20-governance.md"
 ---
 Máddu's substrate (append-only spine, projections, lanes, sessions, approvals) is the *physics*. The governance layer is the *physics-aware control*: it doesn't change what is possible, it changes what is allowed to drift unnoticed. Everything in this page is **opt-in by construction**. A repo that ignores every section keeps working exactly as before.
 
@@ -201,7 +201,7 @@ v0.16.0 core plus a few later additions to convey the range.
 | token-ledger-populated | warn | after a worker exits cleanly the token ledger is non-empty — flags a misconfigured wrapper | v0.19.0 |
 | skill-injection-bounded | critical | `SKILL_INJECTED` events stay within the cap (≤3 skills, ≤24 KB total) and all skill ids resolve on disk | v0.19.0 |
 | model-hint-shape | safety | `modelPreference` on runtimes / lanes / pipeline stages has valid shape (string or `{default,plan,exec,verify,review}`) | v0.19.0 |
-| heavy-suites-recent | warn | both heavy suites current: the stress harness AND the upgrade-path matrix each have a complete, passing run within the last 30 days, and the matrix's run also postdates the last install (merges the retired `stress-harness-recent` + `upgrade-matrix-recent` pair — a named 2→1 governance-budget retirement). Proven by verified spine receipts (`VERIFICATION_RAN` with `kind: stress` / `upgrade-matrix`), not by the hand-writable `.maddu/state/*-last-run.json` files, which only distinguish a fresh install from missing receipts. Warn-severity, so never pinnable as a required CI gate — the suites run in CI on a schedule instead ([26-stress-testing.md](https://github.com/frdyx/maddu/blob/main/docs/26-stress-testing.md)) | v1.88.0 |
+| heavy-suites-recent | warn | both heavy suites current: the stress harness AND the upgrade-path matrix each have a complete, passing run within the last 30 days, and the matrix's run also postdates the last install (merges the retired `stress-harness-recent` + `upgrade-matrix-recent` pair — a named 2→1 governance-budget retirement). Proven by verified spine receipts (`VERIFICATION_RAN` with `kind: stress` / `upgrade-matrix`), not by the hand-writable `.maddu/state/*-last-run.json` files, which only distinguish a fresh install from missing receipts. Warn-severity, so never pinnable as a required CI gate — the suites run in CI on a schedule instead ([26-stress-testing.md](https://github.com/frdyx/maddu/blob/v1.158.0/docs/26-stress-testing.md)) | v1.88.0 |
 | audit-ledger-coherent | safety | `docs/audit/LEDGER.json` findings are well-formed and every `fixed` finding back-links to a registered guardrail gate | v1.76.0 |
 | can-read-old-state | safety | the versioned projection reader normalizes any old or partial projection into a total current-shape object — no missing keys, no throw — so an upgrade can always read the state it inherits | v1.84.0 |
 | event-dispositions-complete | safety | every `EVENT_TYPES` key carries a definition-site disposition (`active` / `dormant` / `plugin`) with a reason where one is required, so a dormant domain is declared rather than mistaken for dead | v1.75.0 |

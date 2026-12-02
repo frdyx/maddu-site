@@ -5,7 +5,7 @@ group: "CLI & surfaces"
 order: 4
 description: "The cockpit is a single-page app served by the bridge at <http://127.0.0.1:4177. It is hash-routed (workbench, approvals, etc.) and renders into a single view container. There is…"
 sourceFile: "04-cockpit-tour.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/main/docs/04-cockpit-tour.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/04-cockpit-tour.md"
 verb: "status"
 ---
 The cockpit is a single-page app served by the bridge at <http://127.0.0.1:4177>. It is hash-routed (`#workbench`, `#approvals`, etc.) and renders into a single view container. There is no build step — it's vanilla JS using native ES modules, no framework: `cockpit.js` is the composition root (route registry, the `ctx` seam, router, boot) and each route-view cluster plus the inspector, command bar, and widget kit lives in a sibling `cockpit-*.js` module.

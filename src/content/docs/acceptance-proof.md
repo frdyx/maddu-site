@@ -5,7 +5,7 @@ group: "Governance & trust"
 order: 6
 description: "A green test suite tells you the suite passes now. It does not tell you the suite ever failed — and a test that has never failed has never demonstrated that it can. The oldest way…"
 sourceFile: "56-acceptance-proof.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/main/docs/56-acceptance-proof.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/56-acceptance-proof.md"
 ---
 A green test suite tells you the suite passes *now*. It does not tell you the
 suite ever failed — and a test that has never failed has never demonstrated

@@ -5,7 +5,7 @@ group: "Autonomy & orchestration"
 order: 0
 description: "Máddu v1.1.0 adds first-class multi-phase plan persistence + a Kanban projection over open plans."
 sourceFile: "32-kanban-and-plans.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/main/docs/32-kanban-and-plans.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/32-kanban-and-plans.md"
 verb: "goal"
 ---
 Máddu v1.1.0 adds first-class multi-phase plan persistence + a Kanban

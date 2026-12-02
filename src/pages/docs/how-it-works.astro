@@ -21,7 +21,7 @@ import EventStream from '../../components/EventStream.astro';
   </p>
   <ul>
     <li><strong>register</strong> &mdash; a session binds an agent identity to this turn.</li>
-    <li><strong>claim</strong> &mdash; a lane locks one file area so two agents never touch the same files.</li>
+    <li><strong>claim</strong> &mdash; the session claims a lane, one file area, so two agents never touch the same files.</li>
     <li><strong>slice</strong> &mdash; one unit of work runs under that lane, observable end to end.</li>
     <li><strong>stop</strong> &mdash; the slice closes with a structured receipt and hindsight extraction.</li>
     <li><strong>release</strong> &mdash; the lane frees for the next agent.</li>
@@ -85,15 +85,16 @@ SESSION_CLOSED</code></pre>
 
   <h2>Pipelines</h2>
   <p>
-    For non-trivial work the agent reaches for a <strong>pipeline</strong> first. A pipeline
-    walks the substrate for you &mdash; each stage is a literal <code>maddu</code> verb, and
-    pipeline state is itself an event, so re-runs against the same goal are deterministic.
-    Three ship by default:
+    For non-trivial work the agent reaches for a <strong>pipeline</strong> first. The pipeline
+    runner is a bookkeeper: it records each stage as it is entered, in order, as
+    <code>PIPELINE_*</code> events, and leaves the work of each stage to the agent. It runs
+    nothing itself. Four ship as templates:
   </p>
   <ul>
     <li><strong>ship-a-feature</strong> (default) &mdash; end-to-end feature work: orient, plan, coordinate, slice, test, review, land, account.</li>
-    <li><strong>fix-a-bug</strong> &mdash; recovery: reproduce, isolate, fix, verify, land.</li>
-    <li><strong>plan-and-delegate</strong> &mdash; fan out across disjoint lanes via the coordinator.</li>
+    <li><strong>fix-a-bug</strong> &mdash; a tight defect loop: reproduce, scope, fix, verify, review.</li>
+    <li><strong>plan-and-delegate</strong> &mdash; fan out across disjoint lanes: goal, plan, open-team, coordinate, converge, close.</li>
+    <li><strong>plan-exec-verify-fix</strong> &mdash; plan the change, execute it, verify with doctor and tests, fix what failed.</li>
   </ul>
   <p>Ad-hoc autopilot is reserved for genuine one-offs; anything substantial defaults to a pipeline.</p>
 

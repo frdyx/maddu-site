@@ -5,8 +5,8 @@ import DocsLayout from '../../layouts/DocsLayout.astro';
 <DocsLayout title="Install" pathname="/docs/install" section="Getting started">
   <h1>Install</h1>
   <p class="dx-lede">
-    One command turns any git repo into a Máddu workspace &mdash; runtime, cockpit, and
-    state directory scaffolded in under a minute, touching nothing else in your tree.
+    One command turns any git repo into a Máddu workspace: runtime, cockpit and state
+    directory, plus a few marked, idempotent additions to files you already have.
   </p>
 
   <h2>Prerequisites</h2>
@@ -33,24 +33,40 @@ maddu doctor</code></pre>
   </div>
 
   <h2>What it creates</h2>
-  <p>The installer scaffolds exactly three paths and leaves the rest of your tree untouched:</p>
+  <p>The installer creates three paths of its own:</p>
   <ul>
     <li><code>.maddu/</code> &mdash; the state directory: config, the append-only spine, and projections.</li>
     <li><code>maddu/</code> &mdash; the runtime and cockpit you drive the framework with.</li>
     <li><code>maddu.json</code> &mdash; the workspace manifest.</li>
   </ul>
+  <p>It also makes a few additions to your tree, so your agents and git know about Máddu:</p>
+  <ul>
+    <li><code>MADDU.md</code> &mdash; the agent brief, a file Máddu owns.</li>
+    <li>A marked section in <code>CLAUDE.md</code> and <code>AGENTS.md</code>; your own content outside the markers is kept.</li>
+    <li>A Máddu block appended to <code>.gitignore</code> and to <code>.gitattributes</code> (which pins Máddu&rsquo;s own files to LF).</li>
+    <li>The <code>/maddu-*</code> slash commands in <code>.claude/commands/</code> and <code>.codex/commands/</code>. Slash commands without the <code>maddu-</code> prefix are never touched.</li>
+  </ul>
 
   <div class="dx-note">
     <span class="dx-note-glyph" aria-hidden="true">&#9670;</span>
-    <p><strong>Nothing else moves.</strong> No files outside those three paths are added or changed, so the install is safe to run in an existing project.</p>
+    <p><strong>Nothing else.</strong> Every addition is idempotent: re-running <code>init</code> doesn&rsquo;t duplicate a block, and nothing outside Máddu&rsquo;s own sections is rewritten, so the install is safe to run in an existing project.</p>
   </div>
 
   <h2>Verify</h2>
   <p>
     Run <code>maddu doctor</code> to check install integrity and the hard rules against
-    Máddu's own files. A fresh install on a foreign repo returns <strong>77 pass &middot; 1
-    warn &middot; 0 fail</strong> &mdash; the single warn is just &ldquo;no project test run
-    yet.&rdquo; If doctor fails, surface it and stop rather than papering over it.
+    Máddu's own files. On a fresh repo expect no FAIL; the WARN to expect is that no project
+    test has run yet. Doctor exits <code>1</code> on any FAIL &mdash; if it fails, surface it
+    and stop rather than papering over it.
+  </p>
+  <p>
+    After the summary, doctor prints the repo&rsquo;s <strong>activation stage</strong>
+    (since v1.102.0): the furthest step it has reached on
+    <code>installed &rarr; healthy &rarr; session &rarr; claimed &rarr; slice &rarr; repeating</code>
+    (three or more slice-stops), plus the one next action. It is read from the spine; doctor
+    runs and imported history never count as adoption, and the stage never goes back down.
+    <code>maddu fleet</code> shows the same stage for every registered workspace. Once doctor
+    is green, the next action it names is <code>maddu hooks install</code>.
   </p>
 
   <h2>Upgrading</h2>
@@ -65,6 +81,34 @@ maddu doctor</code></pre>
     <pre><code><span class="tok-c"># already have .maddu/ ? upgrade in place</span>
 maddu upgrade</code></pre>
   </div>
+
+  <h3>A partial upgrade says so</h3>
+  <p>
+    <code>upgrade</code> leaves a managed file alone when you&rsquo;ve edited it locally. Since
+    v1.127.0 that run doesn&rsquo;t call itself finished: it prints
+    <code>Upgraded to vX - PARTIAL</code> with the count and the remedy, and records the
+    skipped paths in <code>maddu.json</code>. A later <code>maddu upgrade</code> at that version
+    names the stranded files and <strong>exits <code>1</code></strong> instead of saying &ldquo;nothing to
+    do&rdquo;, until <code>maddu upgrade --force</code> applies them (and overwrites those
+    local edits).
+  </p>
+  <p>
+    Since v1.131.0 an upgrade that is interrupted can say so too. It records its intent under
+    <code>.maddu/state/</code> before touching a file, so a re-run recovers the files that run
+    had planned while every other locally edited file keeps its protection. New files now land before the updates that
+    depend on them, and a same-version run still delivers any framework file that is missing.
+  </p>
+
+  <h2>Unknown flags are errors</h2>
+  <p>
+    Since v1.122.0 an unknown flag on a Máddu verb <strong>exits <code>2</code></strong> with a
+    did-you-mean, instead of being ignored. A mistyped flag that silently fell through once
+    closed a different session at exit 0. <code>MADDU_STRICT_FLAGS=0</code> turns the error
+    into a warning while you migrate a script; it is a temporary opt-out and the warning says
+    so. The five passthrough verbs (<code>format</code>, <code>git</code>, <code>install</code>,
+    <code>lint</code>, <code>test</code>) are exempt, because their flags belong to the tool
+    they forward to.
+  </p>
 
   <h2>Optional: session hooks</h2>
   <p>

@@ -5,7 +5,7 @@ group: "Recipes"
 order: 500
 description: "Copy this file to .maddu/skills/review-lane-skill.md to give agents a stable recipe for wiring a post-stop reviewer."
 sourceFile: "skills/review-lane-skill.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/main/docs/skills/review-lane-skill.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/skills/review-lane-skill.md"
 ---
 > **Copy this file to `.maddu/skills/review-lane-skill.md` to give agents a stable recipe for wiring a post-stop reviewer.**
 

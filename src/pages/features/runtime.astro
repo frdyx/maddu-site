@@ -20,7 +20,7 @@ import CtaBlock from '../../components/CtaBlock.astro';
       <p class="lede">
         <code>maddu/runtime</code> is a small, <strong>dependency-free</strong> evidence runtime your product calls. It records what an AI agent did, runs registered checks against <em>exactly</em> what the model produced, turns those checks into a bound decision, and holds the protected side effect behind a handle only your policy service can sign. What it leaves behind is a per-run, hash-chained event stream and a portable receipt an independent verifier can re-check offline.
       </p>
-      <pre class="feat-cli"><code>$ npm install maddu
+      <pre class="feat-cli"><code>$ npm install github:frdyx/maddu   # not on the npm registry yet
 
 import &#123; createRuntime, GateRegistry, MemoryStore, freezePolicy, hmacSigner,
          decide, release, exportReceipt, verifyReceipt &#125; from 'maddu/runtime';</code></pre>

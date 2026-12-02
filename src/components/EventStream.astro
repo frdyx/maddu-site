@@ -27,7 +27,7 @@ export interface Props {
 const defaultEntries: Entry[] = [
   // Every type below is in the published event contract (docs/event-schema.json);
   // scripts/check-event-names.mjs fails the build on any name that is not.
-  { time: '14:02:18.044', type: 'SESSION_AUTO_REGISTERED',  tone: 'session',   payload: 'role=implementer · source=SessionStart',      actor: 'claude-code' },
+  { time: '14:02:18.044', type: 'SESSION_AUTO_REGISTERED',  tone: 'session',   payload: 'role=implementer · source=cli',      actor: 'claude-code' },
   { time: '14:02:18.061', type: 'LANE_CLAIMED',             tone: 'lane',      payload: 'lane=cockpit-shell · focus="entity drawer"', actor: 'claude-code' },
   { time: '14:02:18.182', type: 'APPROVAL_REQUESTED',       tone: 'approval',  payload: 'tool=git_commit · summary="drawer step 3"',   actor: 'claude-code' },
   { time: '14:02:31.404', type: 'APPROVAL_DECIDED',         tone: 'ok',        payload: 'decision=allow-once · tool=git_commit',       actor: 'operator' },
@@ -40,7 +40,7 @@ const defaultEntries: Entry[] = [
 
 const {
   entries = defaultEntries,
-  source = '.maddu/events/2026-05-30.ndjson',
+  source = '.maddu/events/000000000001.ndjson', // segment naming per runtime/lib/spine.mjs
   title = 'spine · live',
   eyebrow = 'What the spine looks like',
 } = Astro.props;

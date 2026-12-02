@@ -15,7 +15,7 @@ import EventStream from '../../../components/EventStream.astro';
   <div class="dx-code">
     <div class="dx-code-head"><span class="dx-code-dot"></span> terminal</div>
     <pre><code>$ <span class="tok-k">maddu hooks install</span>
-<span class="tok-c">wired SessionStart · SessionEnd · PreCompact into .claude/settings.json</span></code></pre>
+<span class="tok-c">wired SessionStart · SessionEnd · PreCompact · PreToolUse into .claude/settings.json</span></code></pre>
   </div>
 
   <h2>What it does</h2>
@@ -48,17 +48,49 @@ import EventStream from '../../../components/EventStream.astro';
     <p><strong>The checkpoint knows what's at risk.</strong> Each checkpoint records the trigger, the last recorded <code>slice-stop</code>, handoff currency, open approvals, and active claims. <code>maddu orient</code> auto-announces the latest one on session start, and doctor validates that the hook stanza is still current.</p>
   </div>
 
+  <h2>Where it looks, and how strong it is</h2>
+  <p>The gate judges writes to this repo, not every write the agent makes. The permission rules beside it are friction, not a wall. And before you lean on a harness, Máddu tells you what that harness is understood to support.</p>
+  <div class="dx-cards">
+    <div class="dx-card">
+      <span class="dx-card-title"><span>Gated by where the write lands</span></span>
+      <p>Since v1.133.0 a write is the gate's business only when it lands inside the repo. A <code>Write</code> to a scratchpad outside it, or <code>echo … &gt; /elsewhere</code>, is allowed, not counted toward the slice-stop clock, and leaves the same footprint in <code>.maddu/</code> as a read-only <code>ls</code>. Anything the classifier can't place with certainty is gated as if it were inside. Since v1.134.0 an unplaceable target is context, never the blocker: the deny adds one line saying so, and still names the real stale ritual and its remedy.</p>
+    </div>
+    <div class="dx-card">
+      <span class="dx-card-title"><span>Guardrails are friction, not a wall</span></span>
+      <p>Since v1.107.0 <code>hooks install</code> also writes Claude Code permission rules. On a consumer install they are <code>deny Edit(…)</code> rules over <code>maddu/runtime/**</code>, <code>.maddu/config/**</code>, <code>.maddu/gates/**</code> and the two settings files; your own test paths can be declared as <code>ask</code> rules in <code>maddu.json</code>. <code>--no-guardrails</code> skips them. The framework calls this bypassable friction: the rules cover the built-in file tools, and a <code>node -e</code> subprocess is never covered by a permission rule.</p>
+    </div>
+    <div class="dx-card">
+      <span class="dx-card-title"><span>Know what each harness can do</span></span>
+      <p>Since v1.123.0 <code>maddu runtime doctor</code> compares the installed harness (claude-code, codex, hermes, openhands or gemini) against a repo-versioned capability manifest and records <code>HARNESS_CAPABILITY_OBSERVED</code>. Every capability reads <code>verified</code>, <code>assumed</code> or <code>not-installed</code>, and none is a guarantee; a <code>block</code> claim needs two distinct sources. It observes. It never installs, enforces or edits a harness config.</p>
+    </div>
+  </div>
+
+  <div class="dx-code">
+    <div class="dx-code-head"><span class="dx-code-dot"></span> terminal</div>
+    <pre><code><span class="tok-c"># what is this harness understood to support, and does the installed copy match?</span>
+<span class="tok-k">maddu runtime doctor</span> claude-code
+<span class="tok-k">maddu runtime doctor</span> <span class="tok-s">--all</span>
+<span class="tok-c"># skip the permission guardrails</span>
+<span class="tok-k">maddu hooks install</span> <span class="tok-s">--no-guardrails</span></code></pre>
+  </div>
+
+  <div class="dx-note">
+    <span class="dx-note-glyph" aria-hidden="true">◆</span>
+    <p><strong>A block leaves a record.</strong> Since v1.134.0 every blocked edit appends one <code>DISCIPLINE_DENIED</code> with the <code>tool</code>, the <code>blocker</code> (session, lane, goal/plan, slice-stop or commit), the <code>kind</code> of write and its <code>targetScope</code>. It is written before the deny, inside its own guard, so a spine that can't be written loses the record and never the block. Its counterpart <code>DISCIPLINE_SKIPPED</code> records a check that didn't run.</p>
+  </div>
+
   <h2>On the record</h2>
-  <p>A disciplined session is a clean arc on the spine — start, a stopped slice, a checkpoint, close:</p>
+  <p>A disciplined session is a clean arc on the spine — start, a blocked edit, a stopped slice, a checkpoint, close:</p>
 
   <EventStream
-    eyebrow="Session start to close, checkpoint in between"
+    eyebrow="Session start to close: a block, a slice-stop, a checkpoint"
     source=".maddu/events/2026-07-05.ndjson"
     entries={[
-      { time: '08:31:04.212', type: 'SESSION_AUTO_REGISTERED', tone: 'session',  payload: 'role=implementer · source=SessionStart',              actor: 'claude-code' },
-      { time: '09:02:47.883', type: 'SLICE_STOP',           tone: 'approval', payload: 'targets=discipline.astro · gates=7 pass',              actor: 'claude-code' },
-      { time: '09:18:22.109', type: 'COMPACTION_CHECKPOINT',   tone: 'accent',   payload: 'trigger=auto · anchor=SLICE_STOP@09:02 · approvals=0', actor: 'claude-code' },
-      { time: '09:44:51.640', type: 'SESSION_CLOSED',          tone: 'session',  payload: 'trigger=SessionEnd · duration=73m',                    actor: 'claude-code' },
+      { time: '08:31:04.212', type: 'SESSION_AUTO_REGISTERED', tone: 'session',  payload: 'role=implementer · source=cli',                                actor: 'claude-code' },
+      { time: '08:58:13.407', type: 'DISCIPLINE_DENIED',       tone: 'warn',     payload: 'tool=Edit · blocker=slice-stop · kind=edit · targetScope=inside', actor: 'claude-code' },
+      { time: '09:02:47.883', type: 'SLICE_STOP',              tone: 'approval', payload: 'targets=discipline.astro · gates=7 pass',                      actor: 'claude-code' },
+      { time: '09:18:22.109', type: 'COMPACTION_CHECKPOINT',   tone: 'accent',   payload: 'trigger=auto · lastSliceStop=09:02 · openApprovals=0',        actor: 'claude-code' },
+      { time: '09:44:51.640', type: 'SESSION_CLOSED',          tone: 'session',  payload: 'handoff=null',                                               actor: 'claude-code' },
     ]}
   />
 

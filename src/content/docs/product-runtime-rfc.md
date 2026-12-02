@@ -5,7 +5,7 @@ group: "Embedded runtime"
 order: 1
 description: "Status: proposed design record. Nothing in this page is implemented at the pinned baseline (227c69d3b0606ebfe9a4f441483dfa46512f655f, v1.139.0) unless a row is explicitly marked…"
 sourceFile: "57-product-runtime-rfc.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/main/docs/57-product-runtime-rfc.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/57-product-runtime-rfc.md"
 ---
 **Status:** proposed design record. **Nothing in this page is implemented** at
 the pinned baseline (`227c69d3b0606ebfe9a4f441483dfa46512f655f`, v1.139.0)

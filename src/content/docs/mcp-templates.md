@@ -5,7 +5,7 @@ group: "Operations"
 order: 9
 description: "Máddu v1.1.0 ships five curated MCP server templates as JSON descriptors. The operator opts in to install — the framework does not ship MCP servers as runtime dependencies."
 sourceFile: "29-mcp-templates.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/main/docs/29-mcp-templates.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/29-mcp-templates.md"
 verb: "mcp"
 ---
 Máddu v1.1.0 ships five curated MCP server templates as JSON

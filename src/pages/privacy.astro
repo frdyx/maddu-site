@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import Callout from '../components/Callout.astro';
 import Annotated from '../components/Annotated.astro';
+import { THREAT_SCENARIOS } from '../data/stats';
 ---
 
 <Layout
@@ -78,7 +79,7 @@ import Annotated from '../components/Annotated.astro';
 
       <Callout tone="accent-2" title="Where the framework's posture lives" tag="single source of truth">
         <p>
-          The framework's privacy posture is structural and operator-facing — <a href="/threat-model">/threat-model</a> documents the seven structural defenses and the residual risk each one doesn't cover. <a href="/hard-rules">/hard-rules</a> documents the 8+1 invariants that the framework's behavior derives from. Rule #3 (no hosted backends), Rule #6 (no token export), and the worker env allowlist are the operative ones for privacy.
+          The framework's privacy posture is structural and operator-facing — <a href="/threat-model">/threat-model</a> walks the {THREAT_SCENARIOS} attack scenarios the framework models and the residual risk each one leaves. <a href="/hard-rules">/hard-rules</a> documents the 8+1 invariants that the framework's behavior derives from. Rule #3 (no hosted backends), Rule #6 (no token export), and the worker env allowlist are the operative ones for privacy.
         </p>
         <p>
           When you run Máddu, nothing leaves your machine that you didn't explicitly send. When you read about Máddu on this site, nothing leaves your browser that the browser didn't already send to fetch the page itself.

@@ -22,41 +22,31 @@ import DocsLayout from '../../layouts/DocsLayout.astro';
 
   <h2>The three tiers</h2>
   <p>
-    Governance is a per-workspace dial set in <code>.maddu/config/governance.json</code>. Switch it with one slash command &mdash; <code>/maddu-governance &lt;mode&gt;</code> writes an audit event &mdash; and the cockpit shows the current tier prominently so the operator never forgets which posture they are in.
+    Governance is a per-workspace dial set in <code>.maddu/config/governance.json</code>: <strong>strict</strong> for production-adjacent or billable work, <strong>standard</strong> (the default) for daily development, <strong>relaxed</strong> for scratch work where mistakes are cheap. Switch it with <code>/maddu-governance set &lt;mode&gt;</code> (or <code>maddu governance set</code>); relaxed requires a <code>--reason</code>. Every switch records <code>GOVERNANCE_MODE_CHANGED</code> with <code>from</code>, <code>to</code>, <code>by</code> and <code>reason</code>, doctor prints the mode in its header, and the cockpit rail shows it at all times.
   </p>
 
-  <h3>Strict &mdash; consequential</h3>
+  <h3>What each tier changes</h3>
+  <p>A tier sets eight operational behaviors, and nothing else. This is the framework&rsquo;s own matrix:</p>
+  <div class="gov-matrix-scroll">
+    <table class="gov-matrix">
+      <thead>
+        <tr><th scope="col">Behavior</th><th scope="col">strict</th><th scope="col">standard</th><th scope="col">relaxed</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row"><code>approval-required-for-tool-install</code></th><td>true</td><td>false</td><td>false</td></tr>
+        <tr><th scope="row"><code>scope-lock-strict</code></th><td>true</td><td>false</td><td>false</td></tr>
+        <tr><th scope="row"><code>slice-stop-required</code></th><td>true</td><td>true</td><td>false</td></tr>
+        <tr><th scope="row"><code>discipline-enforcement</code></th><td>block</td><td>graduated</td><td>nudge</td></tr>
+        <tr><th scope="row"><code>tool-allowlist-enforced</code></th><td>true</td><td>true</td><td>warn-only</td></tr>
+        <tr><th scope="row"><code>loop-max-iter-default</code></th><td>3</td><td>5</td><td>10</td></tr>
+        <tr><th scope="row"><code>loop-cooldown-ms</code></th><td>10000</td><td>5000</td><td>1000</td></tr>
+        <tr><th scope="row"><code>force-claim-allowed</code></th><td>false</td><td>true</td><td>true</td></tr>
+      </tbody>
+    </table>
+  </div>
   <p>
-    For production-adjacent code, anything billable, anything you can't un-ship in five minutes.
+    Any key can be overridden per workspace in <code>governance.json</code>&rsquo;s <code>overrides</code>, and the <code>governance-mode-coherent</code> gate refuses an override key that names no real behavior. Whatever the tier, every event is still written with its provenance: a looser tier lifts friction, not the record.
   </p>
-  <ul>
-    <li>Every mutating action requires explicit operator approval at slice-stop</li>
-    <li>Cooldowns enforced hard, no override</li>
-    <li>The worker env allowlist is the only thing workers see</li>
-    <li>Approval refusal kills the slice immediately</li>
-  </ul>
-
-  <h3>Standard &mdash; default</h3>
-  <p>
-    The right default for most working projects and daily development.
-  </p>
-  <ul>
-    <li>Allowlist and cooldown enforced</li>
-    <li>Approval prompted at slice-stops on mutating actions</li>
-    <li>Operator can pre-approve common patterns</li>
-    <li>Reasonable friction, no surprises</li>
-  </ul>
-
-  <h3>Relaxed &mdash; exploration</h3>
-  <p>
-    For scratch projects, exploration, and fast iteration where mistakes are cheap.
-  </p>
-  <ul>
-    <li>Allowlist and cooldown still enforced (structural)</li>
-    <li>Approval gates skipped at slice-stops</li>
-    <li>Everything still logged with provenance</li>
-    <li>The audit trail survives even when real-time gating doesn't</li>
-  </ul>
 
   <div class="dx-note">
     <span class="dx-note-glyph" aria-hidden="true">◆</span>
@@ -114,13 +104,33 @@ plan new refused by 1 pre-plan gate; no plan was created</code></pre>
     <li><strong>Standing policy</strong> &mdash; an <code>allow-always</code> or <code>deny-always</code> answers future matching requests automatically, and each of those auto-decisions is still written as its own <code>APPROVAL_DECIDED</code>.</li>
   </ul>
   <p>
-    A relaxed-tier workspace skips real-time gating, but the audit ledger reads the same way at the end. Replay reconstructs the full approval history deterministically.
+    In every tier the ledger reads the same way: each request and each decision is its own event, and replay reconstructs the full approval history deterministically.
   </p>
 
   <h2>Slice-stop discipline</h2>
   <p>
-    Every working slice ends at a slice-stop. That's not just a memo to the spine &mdash; in strict and standard tiers it is where the gauntlet's approval gate actually runs. The structured form makes operator approval cheap: enough on the screen to make an informed call without reading the diff.
+    Every working slice ends at a slice-stop: one <code>SLICE_STOP</code> carrying the summary, targets, gates and next step, enough for an operator to make an informed call without reading the diff. Strict and standard require it (<code>slice-stop-required</code>). With the hooks installed, an overdue slice-stop blocks the next edit in strict, warns and then blocks in standard, and only nudges in relaxed.
   </p>
+
+  <h2 id="completion-claims">Completion claims, checked against the record</h2>
+  <p>
+    &ldquo;Should work now&rdquo; is a claim, not a result. Since v1.88.0 the <code>completion-claim</code> gate runs at every slice-stop and looks for a live pattern of hedged completion claims (&ldquo;should work&rdquo;, &ldquo;seems to pass&rdquo;) on slices that recorded no real passing <code>GATE_RAN</code> and no verified deliverable. A hedge next to green proof is honest confidence and never flags. Self-reported <code>--gates</code> and <code>--targets</code> flags don&rsquo;t count as proof; only observed events do.
+  </p>
+  <p>
+    It is deterministic, with no model in the loop, and it is a <code>warn</code>-tier gate: it surfaces the pattern and never blocks. Treat it as a signal against the record, not a proof that the work is right. <code>maddu learn scan</code> runs the same check on demand.
+  </p>
+
+  <h2 id="sterile-phases">Sterile phases &mdash; a stricter tier for one stretch of work</h2>
+  <p>
+    A release or stabilize window can be stricter than the workspace without changing the workspace. Since v1.91.0 a phase can carry a tier:
+  </p>
+  <pre><code>maddu phase set --name "release 2.0" --tier strict   # PHASE_DECLARED &#123; tier &#125;
+maddu phase clear                                    # PHASE_CLEARED, the escalation lifts</code></pre>
+  <ul>
+    <li><strong>Escalation only.</strong> While the phase is active the effective tier is the stricter of the workspace mode and the phase tier. A relaxed phase on a strict workspace changes nothing; weakening stays an explicit <code>governance set</code>.</li>
+    <li><strong>Overrides still win.</strong> Keys in <code>governance.json</code>&rsquo;s <code>overrides</code> beat the escalated tier&rsquo;s defaults.</li>
+    <li><strong>The base config is untouched.</strong> The escalation is computed on each read, so <code>phase clear</code> is the whole rollback. Loops, coordinator phases, strict-mode approvals and <code>governance show</code> all read the escalated view, and <code>governance show</code> prints the escalation line.</li>
+  </ul>
 
   <div class="dx-note">
     <span class="dx-note-glyph" aria-hidden="true">◆</span>
@@ -138,3 +148,24 @@ plan new refused by 1 pre-plan gate; no plan was created</code></pre>
     </a>
   </div>
 </DocsLayout>
+
+<style>
+  .gov-matrix-scroll { overflow-x: auto; margin: 0 0 var(--m-space-5); }
+  .gov-matrix {
+    width: 100%; border-collapse: collapse; font-size: 13.5px;
+    border: 1px solid var(--m-line); border-radius: var(--m-radius);
+  }
+  .gov-matrix th, .gov-matrix td {
+    text-align: left; padding: 8px 12px; vertical-align: top;
+    border-bottom: 1px solid var(--m-line-soft);
+  }
+  .gov-matrix thead th {
+    font-family: var(--m-font-mono); font-size: 10.5px; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--m-fg-3);
+    background: var(--m-bg-2); white-space: nowrap;
+  }
+  .gov-matrix tbody th { font-weight: 400; white-space: nowrap; }
+  .gov-matrix tbody th code { font-size: 12px; }
+  .gov-matrix td { color: var(--m-fg-1); font-family: var(--m-font-mono); font-size: 12.5px; white-space: nowrap; }
+  .gov-matrix tr:last-child th, .gov-matrix tr:last-child td { border-bottom: 0; }
+</style>

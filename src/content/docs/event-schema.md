@@ -5,7 +5,7 @@ group: "Concepts"
 order: 8
 description: "Regenerate: node scripts/generate.mjs. Policed by the generated-artifacts-current gate. --"
 sourceFile: "event-schema.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/main/docs/event-schema.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/event-schema.md"
 ---
 <!-- GENERATED FILE — do not edit. Source: template/maddu/runtime/lib/event-schema.mjs.
      Regenerate: `node scripts/generate.mjs`. Policed by the `generated-artifacts-current` gate. -->

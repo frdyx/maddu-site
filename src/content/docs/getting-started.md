@@ -5,7 +5,7 @@ group: "Getting started"
 order: 0
 description: "Ten minutes from zero to your first slice-stop."
 sourceFile: "01-getting-started.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/main/docs/01-getting-started.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/01-getting-started.md"
 verb: "init"
 ---
 Ten minutes from zero to your first slice-stop.

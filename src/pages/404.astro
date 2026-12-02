@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Callout from '../components/Callout.astro';
-import { VERBS_TOTAL, PURPOSE_AREAS, RELEASE_COUNT, VERSION } from '../data/stats';
+import { VERBS_TOTAL, PURPOSE_AREAS, RELEASE_COUNT, VERSION, THREAT_SCENARIOS } from '../data/stats';
 ---
 
 <Layout
@@ -38,7 +38,7 @@ import { VERBS_TOTAL, PURPOSE_AREAS, RELEASE_COUNT, VERSION } from '../data/stat
         <ul class="nf-jumps">
           <li><a href="/how-it-works">How it works</a> — the canonical flow, stage by stage</li>
           <li><a href="/architecture">Architecture</a> — the 14 layers, color-coded</li>
-          <li><a href="/threat-model">Threat model</a> — 7 defenses, residual risk named</li>
+          <li><a href="/threat-model">Threat model</a> — {THREAT_SCENARIOS} attack scenarios, residual risk named</li>
           <li><a href="/hard-rules">Hard rules</a> — the 8+1 invariants</li>
           <li><a href="/capabilities">Capabilities</a> — {VERBS_TOTAL} verbs across {PURPOSE_AREAS} areas</li>
           <li><a href="/manifesto">Manifesto</a> — why Máddu exists, in prose</li>

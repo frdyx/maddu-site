@@ -8,7 +8,7 @@ import { VERSION_SHORT, VERBS_TOTAL, DOCTOR_GATES, HARD_RULES, RELEASE_COUNT, EV
 import { RELEASES } from '../data/releases';
 
 // Marketing homepage — leads with verification + the record-as-contract, then
-// the seven shapes of work. Reference material (architecture, governance,
+// the eight shapes of work. Reference material (architecture, governance,
 // verbs) lives in the dedicated docs section at /docs; this page sells there.
 
 // ── MADDU banner — pixel-grid render of the half-block wordmark, per-column
@@ -59,9 +59,10 @@ const contractLegs = [
   },
 ];
 
-// Seven shapes of work over the same substrate. Diagrams are the navy-noir
-// SVGs from the maddu repo (recolored to brand tokens), served from /images;
-// click to enlarge via the lightbox at the foot of the page.
+// Eight shapes of work over the same substrate (README "Eight ways people run
+// it", v1.158.0). Diagrams are the navy-noir SVGs from the maddu repo
+// (recolored to brand tokens), served from /images; click to enlarge via the
+// lightbox at the foot of the page. `href` adds an optional "more" link.
 const useCases = [
   {
     n: '01', emoji: '🔍', title: 'Verify the agent instead of trusting it', svg: '/images/use-case-verify.svg',
@@ -75,7 +76,7 @@ maddu learn scan
 # hedged "should work" claims vs OBSERVED proof
 maddu orient
 # goal progress verified by commands, not vibes`,
-    caption: 'Every completion claim is joined against observed evidence — real gate passes, verified deliverables, actual diffs. A model checking a model is a second opinion; this is evidence.',
+    caption: 'Completion-claim language in slice-stops is checked against the record: confident verification claims are matched to recorded proof, hedged claims are counted, and a recent spike trips a warn-tier gate. A model checking a model is a second opinion; this is a check against the record — a signal, not proof.',
   },
   {
     n: '02', emoji: '🚀', title: 'The independent app builder', svg: '/images/use-case-builder.svg',
@@ -146,6 +147,17 @@ maddu model gates install
 # 12 ML-lifecycle gates in .maddu/gates/ — yours, ci-pinnable`,
     caption: 'Every promotion above candidate waits for an explicit per-request decision — standing approval policies are deliberately inert near production. Rollback is strictly downward; re-promotion goes through the full ride, and the spine verifier holds the ladder tamper-detecting on replay. The honesty line is structural: Máddu records what your tools declared and pins the bytes — it never trains, serves, evaluates, or decides a model is good.',
   },
+  {
+    n: '08', emoji: '🕰️', title: 'Proof for someone who doesn’t trust you', svg: '/images/use-case-witness.svg', href: '/features/verification',
+    intro: 'For the reviewer, the auditor, the client — or future-you — who won’t take your machine’s word for it. Everything above verifies the agent on your machine, under your authority. This shape carries the evidence past that boundary: each rung of the assurance ladder names what backs it, and no rung is granted by local state.',
+    cmd: `maddu spine verify --replay <sha>
+# a clean checkout of that commit re-runs the DECLARED checks
+maddu spine anchor
+# stamp a receipt of the record into Bitcoin (OpenTimestamps)
+maddu spine anchor --assess
+# operator consume ceremony: records the assurance level, honestly labeled`,
+    caption: 'actor-reported is the agent’s own receipt, preserved. replayed re-runs the repo’s declared checks in a clean clone of the exact commit and appends its own receipt. anchored commits a receipt to Bitcoin through the stock OpenTimestamps client: evidence outside the actor’s authority. The ceremony can only refuse, never vouch; the positive evidence is your own ots verify, and ASSURANCE_ASSESSED is labeled a non-authoritative ledger note by every consumer.',
+  },
 ];
 
 const features = [
@@ -199,7 +211,7 @@ const features = [
         items={[
           { label: 'Tracing tools', verdict: 'observe runs' },
           { label: 'Memory layers', verdict: 'remember' },
-          { label: 'Máddu', verdict: 'governs how agents collaborate', emphasized: true },
+          { label: 'Máddu', verdict: 'verifies what they did', emphasized: true },
         ]}
       />
 
@@ -232,7 +244,7 @@ const features = [
             <li>Every handoff is one event, provenance-stamped</li>
             <li>Every automatic action (schedule, retry, daemon) needs an allowlist entry and a cooldown, and leaves <code>TRIGGER_FIRED</code></li>
             <li>Replay reconstructs the full history deterministically</li>
-            <li>Orchestration runs on any agent CLI, on any machine, offline</li>
+            <li>The record survives the agent CLI: any runtime, any machine, offline</li>
           </ul>
         </div>
       </div>
@@ -440,13 +452,13 @@ observed to exit nonzero.</code></pre>
     </div>
   </section>
 
-  <!-- ── SEVEN WAYS PEOPLE RUN IT ────────────────────────────────── -->
+  <!-- ── EIGHT WAYS PEOPLE RUN IT ────────────────────────────────── -->
   <section class="section">
     <div class="container">
       <header class="section-head">
-        <span class="eyebrow">Seven ways people run it</span>
-        <h2>Same substrate. <span class="dim">Seven shapes of work.</span></h2>
-        <p>Same substrate, seven shapes of work. Every workflow below is real commands against the same append-only record — pick the one that looks like your week.</p>
+        <span class="eyebrow">Eight ways people run it</span>
+        <h2>Same substrate. <span class="dim">Eight shapes of work.</span></h2>
+        <p>Same substrate, eight shapes of work. Every workflow below is real commands against the same append-only record — pick the one that looks like your week.</p>
       </header>
       <div class="usecases">
         {useCases.map((u) => (
@@ -464,6 +476,7 @@ observed to exit nonzero.</code></pre>
               <span class="usecase-zoom" aria-hidden="true">⤢ enlarge</span>
             </button>
             <p class="usecase-caption">{u.caption}</p>
+            {u.href && <a class="usecase-more" href={u.href}>{u.href} <span aria-hidden="true">→</span></a>}
           </article>
         ))}
       </div>
@@ -476,7 +489,7 @@ observed to exit nonzero.</code></pre>
       <header class="section-head">
         <span class="eyebrow">How it works</span>
         <h2>Three parts. <span class="dim">Nothing else.</span></h2>
-        <p>The spine is the truth; the bridge runs the gates; the cockpit only watches. Everything under <span class="mono">.maddu/state/</span> is a projection — rebuildable, discarded on conflict. The spine always wins.</p>
+        <p>The spine is the truth; the bridge runs the gates; the cockpit mostly watches. Everything under <span class="mono">.maddu/state/</span> is a projection — rebuildable, discarded on conflict. The spine always wins.</p>
       </header>
       <div class="grid-3 parts-grid">
         <div class="panel">
@@ -488,8 +501,8 @@ observed to exit nonzero.</code></pre>
           <p>One local Node process. Runs the gates, spawns workers with credentials handed in at spawn-time, imports zero provider SDKs, calls no cloud. The agent calls it; it never sits in the request path.</p>
         </div>
         <div class="panel">
-          <div class="panel-head"><span class="panel-title">Cockpit</span><span class="panel-aside">read-only</span></div>
-          <p>A static window over the spine — observe and replay, never command. Dogfooded on Máddu&rsquo;s own repo; every tile reads live from the append-only record.</p>
+          <div class="panel-head"><span class="panel-title">Cockpit</span><span class="panel-aside">mostly a window</span></div>
+          <p>Mostly a window: it reads the spine. The few things it can do, such as deciding an approval or sending a composer command, go through the bridge onto the spine like any CLI call. Dogfooded on Máddu&rsquo;s own repo.</p>
         </div>
       </div>
       <div class="loop-strip" role="list">
@@ -608,7 +621,7 @@ observed to exit nonzero.</code></pre>
     </div>
   </section>
 
-  <CtaBlock hint="Creates .maddu/, the runtime, and the slash-command surface — touches nothing else. maddu doctor proves the install. Then open the docs at /docs." />
+  <CtaBlock hint="Creates .maddu/, maddu/, maddu.json and MADDU.md; adds marked blocks to .gitignore, .gitattributes, CLAUDE.md and AGENTS.md, plus the /maddu-* slash commands. Nothing else. maddu doctor checks the install; then open the docs at /docs." />
 
   <!-- ── Diagram lightbox ────────────────────────────────────────── -->
   <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Enlarged diagram">
@@ -986,7 +999,7 @@ observed to exit nonzero.</code></pre>
   .preplan-out code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 11.5px; }
   .preplan-note { margin: var(--m-space-3) 0 0; color: var(--m-fg-2); font-size: 13.5px; line-height: 1.55; }
 
-  /* Seven use cases — 2 columns, richer copy, click-to-enlarge diagram */
+  /* Eight use cases — 2 columns, richer copy, click-to-enlarge diagram */
   .usecases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--m-space-4); }
   .usecase { padding: var(--m-space-5); display: flex; flex-direction: column; gap: var(--m-space-3); }
   .usecase-head { display: flex; align-items: baseline; gap: 10px; }
@@ -1024,6 +1037,7 @@ observed to exit nonzero.</code></pre>
     .usecase-zoom { opacity: 1; }
   }
   .usecase-caption { margin: 0; color: var(--m-fg-2); font-size: 12.5px; line-height: 1.55; }
+  .usecase-more { margin-top: auto; font-family: var(--m-font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--m-accent-2); }
   @media (max-width: 860px) { .usecases { grid-template-columns: minmax(0, 1fr); } }
   .parts-grid { margin-bottom: var(--m-space-6); }
 

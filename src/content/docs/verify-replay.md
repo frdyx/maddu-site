@@ -5,7 +5,7 @@ group: "Operations"
 order: 6
 description: "An anchor (54-spine-anchor.md) proves a receipt existed; it says nothing about whether the verification it records would actually reproduce. Replay closes that half: it clones…"
 sourceFile: "55-verify-replay.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/main/docs/55-verify-replay.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/55-verify-replay.md"
 ---
 An anchor ([54-spine-anchor.md](/docs/reference/spine-anchor)) proves a receipt
 *existed*; it says nothing about whether the verification it records would

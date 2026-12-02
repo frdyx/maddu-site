@@ -5,7 +5,7 @@ group: "Concepts"
 order: 3
 description: "A deep dive for operators who want to understand how Máddu fits together. The user-facing docs (01-getting-started.md through 13-troubleshooting.md) cover the surface; this page…"
 sourceFile: "15-architecture.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/main/docs/15-architecture.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/15-architecture.md"
 verb: "spine"
 ---
 A deep dive for operators who want to understand how Máddu fits together. The user-facing docs ([01-getting-started.md](/docs/reference/getting-started) through [13-troubleshooting.md](/docs/reference/troubleshooting)) cover the surface; this page covers the substrate.

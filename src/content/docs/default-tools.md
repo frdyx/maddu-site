@@ -5,7 +5,7 @@ group: "CLI & surfaces"
 order: 3
 description: "Máddu v1.1.0 ships five audited subprocess wrappers for the operations agents need every day:"
 sourceFile: "28-default-tools.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/main/docs/28-default-tools.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/28-default-tools.md"
 verb: "format"
 ---
 Máddu v1.1.0 ships five audited subprocess wrappers for the operations

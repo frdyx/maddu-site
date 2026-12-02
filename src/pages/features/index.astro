@@ -5,6 +5,15 @@ import { VERSION_SHORT } from '../../data/stats';
 
 const features: { slug: string; href?: string; glyph: string; tone: string; title: string; hook: string; blurb: string }[] = [
   {
+    slug: 'verification',
+    glyph: '⛓',
+    tone: 'ok',
+    title: 'The record is the witness',
+    hook: "Don't let the agent be the sole witness to its own work.",
+    blurb:
+      'A hash-chained record anyone can re-check, a clean-checkout replay of the commands your repo declares, and an optional OpenTimestamps anchor in Bitcoin. Plus a witness that turns success with no record into a failure.',
+  },
+  {
     slug: 'runtime',
     glyph: '◇',
     tone: 'accent-2',
@@ -41,6 +50,15 @@ const features: { slug: string; href?: string; glyph: string; tone: string; titl
       'A lane claim can provision its own git worktree — agents stop sharing a checkout, release is a verified disposition, and the record never forks. New in 1.93.',
   },
   {
+    slug: 'team-sync',
+    glyph: '⇆',
+    tone: 'accent',
+    title: 'Team sync',
+    hook: 'One record, many machines, through the git remote you already have.',
+    blurb:
+      'Each checkout writes only its own partition of the spine. A secret gate runs before anything is shared, and every push is audited first. No server, no daemon, no new credentials. Opt-in.',
+  },
+  {
     slug: 'autonomy',
     glyph: '⟁',
     tone: 'warn',
@@ -57,6 +75,15 @@ const features: { slug: string; href?: string; glyph: string; tone: string; titl
     hook: 'A fix learned once propagates across the fleet.',
     blurb:
       'Mines past sessions for failed→succeeded tool calls and distils typed corrections. learn sync federates the portable ones across your repos, approval-only and redacted.',
+  },
+  {
+    slug: 'memory',
+    glyph: '⌘',
+    tone: 'accent-2',
+    title: 'Memory you can trust',
+    hook: 'Only what you approved reaches the agent.',
+    blurb:
+      'memory approve binds to a hash of the whole fact; unapproved facts stay searchable only, and every feed is witnessed on the spine. BM25 search, a lane wiki that backfills what it missed, and a read-only MCP server. New in 1.115.',
   },
   {
     slug: 'fleet',
@@ -115,11 +142,11 @@ const features: { slug: string; href?: string; glyph: string; tone: string; titl
         <span class="eyebrow-sep">·</span>
         <span class="eyebrow-dim">{VERSION_SHORT}</span>
         <span class="eyebrow-sep">·</span>
-        <span class="eyebrow-dim">the discipline loop, plus everything it earns you</span>
+        <span class="eyebrow-dim">verification first, then everything the record earns you</span>
       </div>
       <h1>What an install actually gives you.</h1>
       <p class="lede">
-        The always-on loop — register, claim, slice, stop, gate — is the product. These {features.length} are what it earns you on top. Each links to its own page; each page shows the real CLI and the real spine events.
+        It starts with a record anyone can check, not just the agent that wrote it. These {features.length} features build on it. Each links to its own page, and each page shows the real CLI and the real spine events.
       </p>
     </div>
   </section>

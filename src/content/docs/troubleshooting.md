@@ -5,7 +5,7 @@ group: "Getting started"
 order: 6
 description: "Common issues and fixes. If none of these match, run maddu doctor --verbose and read its output carefully — most problems are surfaced there."
 sourceFile: "13-troubleshooting.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/main/docs/13-troubleshooting.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/13-troubleshooting.md"
 ---
 Common issues and fixes. If none of these match, run [`maddu doctor --verbose`](/capabilities/doctor) and read its output carefully — most problems are surfaced there.
 

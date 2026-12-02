@@ -5,7 +5,7 @@ group: "Memory & learning"
 order: 5
 description: "v0.19 adds a way to express model preferences without breaking hard rule 5. A lane or a pipeline stage can declare a preference (Claude Sonnet for plan, Haiku for exec); today…"
 sourceFile: "25-model-routing.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/main/docs/25-model-routing.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/25-model-routing.md"
 ---
 v0.19 adds a way to express **model preferences** without breaking hard rule #5. A lane or a pipeline stage can **declare** a preference (Claude Sonnet for plan, Haiku for exec); today those declarations are shape-validated (and lane defaults appear in the cockpit), while the preference that actually reaches a spawned worker comes from the runtime descriptor (or the focus director's direct hint) — see the wiring column below. The framework never imports a provider SDK — it only forwards the resolved preference as `MADDU_MODEL_HINT=<value>` to the worker subprocess. The worker decides whether to honor it.
 

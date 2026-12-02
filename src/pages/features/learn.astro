@@ -64,6 +64,15 @@ distilled 4 corrections · 2 project facts → CLAUDE.md · 2 patterns → memor
           A deterministic completion-claim gate flags hedged "done" claims — "should work", "seems to pass" — that carry no observed proof. It's evidence, not a model checking a model: the record either shows the run or it doesn't.
         </p>
       </Callout>
+
+      <a class="panel learn-link" href="/features/memory">
+        <div class="panel-head">
+          <span class="panel-title">Memory you can trust</span>
+          <span class="panel-aside">since v1.115.0</span>
+        </div>
+        <p>What lands in memory is searchable, but no agent is fed it until you approve it. <code>memory approve</code> binds to a hash of the whole fact, every feed is witnessed on the spine, and search ranks by relevance.</p>
+        <span class="learn-link-cta">/features/memory →</span>
+      </a>
     </div>
   </section>
 
@@ -87,7 +96,7 @@ distilled 4 corrections · 2 project facts → CLAUDE.md · 2 patterns → memor
         Preview is the default; <code>--adopt</code> writes. Each import rides a <code>VENDOR_MEMORY_IMPORTED</code> event, so a memory rebuild replays the corpus faithfully from the record.
       </p>
       <p class="feat-note">
-        Related verbs: <a href="/capabilities/learn"><code>maddu learn</code></a> · <a href="/capabilities/memory"><code>maddu memory</code></a> · <a href="/capabilities/skill"><code>maddu skill</code></a> · <a href="/capabilities/blueprint"><code>maddu blueprint</code></a>
+        Related verbs: <a href="/capabilities/learn"><code>maddu learn</code></a> · <a href="/capabilities/memory"><code>maddu memory</code></a> · <a href="/features/memory">trust-gated recall</a> · <a href="/capabilities/skill"><code>maddu skill</code></a> · <a href="/capabilities/blueprint"><code>maddu blueprint</code></a>
       </p>
     </div>
   </section>
@@ -124,4 +133,27 @@ distilled 4 corrections · 2 project facts → CLAUDE.md · 2 patterns → memor
     color: var(--m-fg-2);
   }
   .feat-note code { font-size: 12px; }
+  .learn-link {
+    display: flex;
+    flex-direction: column;
+    gap: var(--m-space-2);
+    color: var(--m-fg-1);
+    transition: border-color 120ms, transform 120ms, box-shadow 120ms;
+    --m-tone: var(--m-accent);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
+  }
+  .learn-link:hover {
+    border-color: var(--m-accent);
+    transform: translateY(-2px);
+    box-shadow: var(--m-shadow-md);
+  }
+  .learn-link p { margin: 0; }
+  .learn-link-cta {
+    font-family: var(--m-font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--m-fg-3);
+  }
 </style>

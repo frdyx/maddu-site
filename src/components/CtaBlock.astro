@@ -9,7 +9,8 @@ interface Props {
 const {
   eyebrow = 'Try it',
   title = 'One command. Audited from the first event.',
-  hint = 'Creates .maddu/, the runtime, and the slash-command surface — touches nothing else. maddu doctor proves the install.',
+  // What init writes, checked against commands/init.mjs + _agent-files.mjs at v1.158.0.
+  hint = 'Creates .maddu/, maddu/, maddu.json and MADDU.md; adds marked blocks to .gitignore, .gitattributes, CLAUDE.md and AGENTS.md, plus the /maddu-* slash commands. Nothing else. maddu doctor checks the install.',
 } = Astro.props;
 ---
 

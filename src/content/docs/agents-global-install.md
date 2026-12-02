@@ -5,7 +5,7 @@ group: "Autonomy & orchestration"
 order: 5
 description: "(v1.72.0)"
 sourceFile: "42-agents-global-install.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/main/docs/42-agents-global-install.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/42-agents-global-install.md"
 verb: "agents"
 ---
 *(v1.72.0)*

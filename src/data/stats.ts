@@ -39,6 +39,10 @@ export const CONTRACT_VERSION: string = facts.contractVersion;
 export const HARD_RULES = '8 + 1';
 export const DOCTOR_GATES = 76;    // v1.121.0 added acceptance-proven (75 → 76); counted from runtime/gates/builtin/
 export const AUDIT_CHECKS = 17;    // maddu audit SUBCOMMANDS in commands/audit.mjs — v1.121.0 added `audit acceptance` (16 → 17)
+/** Attack scenarios in the framework threat model (docs/34-threat-model.md,
+ *  "## The 15 attack scenarios"), read at v1.158.0. /threat-model renders
+ *  one card per scenario. */
+export const THREAT_SCENARIOS = 15;
 export const STRESS_SCENARIOS = 17; // counted from scripts/test/stress-harness.mjs SCENARIOS
 
 /** Self-test quick-profile task count as stated by the CHANGELOG at v1.138.0

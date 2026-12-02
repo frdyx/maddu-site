@@ -5,7 +5,7 @@ group: "Operations"
 order: 0
 description: "maddu ci is the headless, LLM-free gate rail for continuous integration: one verb that runs every deterministic check and exits nonzero only on gates this repo has pinned as…"
 sourceFile: "46-ci.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/main/docs/46-ci.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/46-ci.md"
 verb: "ci"
 ---
 `maddu ci` is the headless, LLM-free gate rail for continuous integration:
@@ -53,7 +53,7 @@ a required id that resolves to a warn-severity gate is itself a red at verdict
 time. The consequence for coverage: something a warn-severity gate merely *nags*
 about (the heavy suites having run recently) has to be provided by CI actually
 running it — which is why the source repo's heavy suites run on a schedule
-([26-stress-testing.md](https://github.com/frdyx/maddu/blob/main/docs/26-stress-testing.md)) rather than behind a pin.
+([26-stress-testing.md](https://github.com/frdyx/maddu/blob/v1.158.0/docs/26-stress-testing.md)) rather than behind a pin.
 
 ## Where the pin lives
 

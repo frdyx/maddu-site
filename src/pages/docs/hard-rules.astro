@@ -9,30 +9,30 @@ import DocsLayout from '../../layouts/DocsLayout.astro';
 
   <div class="dx-note">
     <span class="dx-note-glyph" aria-hidden="true">◆</span>
-    <p><strong>These govern the framework layer only.</strong> The rules constrain Máddu's own code — <code>.maddu/</code> and <code>maddu/</code> — never the product you're building. Your app may use any SDK, hosted backend, or database it needs. <code>maddu doctor</code> proves the rules on every install and every upgrade; a repo that violates one isn't a Máddu repo.</p>
+    <p><strong>These govern the framework layer only.</strong> The rules constrain Máddu's own code — <code>.maddu/</code> and <code>maddu/</code> — never the product you're building. Your app may use any SDK, hosted backend, or database it needs. <code>maddu doctor</code> checks them on every install and every upgrade, and fails loudly on a violation.</p>
   </div>
 
   <h2>The eight structural rules</h2>
-  <p>Each rule is named, enforced by a doctor gate, and load-bearing. For each, the guarantee comes with a deliberate absence — the "no" that makes the "yes" hold.</p>
+  <p>Each rule is named and load-bearing. Seven of the nine are checked by doctor gates; no hosted backends (rule 3) and the brand boundary (rule 7) hold by construction, because there is no project surface for a gate to scan (traced in <a href="/docs/reference/rule-gate-traceability">rule&ndash;gate traceability</a>). For each, the guarantee comes with a deliberate absence — the "no" that makes the "yes" hold.</p>
 
   <h3>1. Files-only state</h3>
   <p>Every state write is append-only NDJSON, a rebuildable JSON projection, or a typed Markdown/JSON definition. If you can't <code>cat</code> it, Máddu didn't write it. Portability and audit are downstream of this single decision.</p>
   <ul>
-    <li><strong>Enforced by:</strong> <code>files-only-state</code> gate, plus layout-refusal.</li>
+    <li><strong>Enforced by:</strong> the <code>rule-1-files-only</code> and <code>rule-2-no-sqlite</code> gates.</li>
     <li><strong>Deliberately absent:</strong> no SQLite, no embedded database, no hosted database.</li>
   </ul>
 
   <h3>2. Append-only event spine</h3>
   <p><code>.maddu/events/*.ndjson</code> is the single source of truth. Projections rebuild from it and are never authoritative. Auto-decisions append their own event carrying <code>triggered_by</code> provenance — derived is not the same as projected.</p>
   <ul>
-    <li><strong>Enforced by:</strong> <code>maddu spine verify</code>, plus the <code>plan-state-derivable</code> and <code>kanban-coherent</code> gates. Verifiable, not declared.</li>
+    <li><strong>Enforced by:</strong> the <code>spine-integrity</code>, <code>plan-state-derivable</code>, <code>receipts-coherent</code> and <code>kanban-coherent</code> gates, plus <code>maddu spine verify</code> for the hash chain. Verifiable, not declared.</li>
     <li><strong>Deliberately absent:</strong> no auto-repair, ever. Verify detects, surfaces, and stops — it never silently heals.</li>
   </ul>
 
   <h3>3. No hosted backends</h3>
-  <p>Provider APIs are called from local subprocess workers only. A bridge listens on localhost and dies when you kill the process; the cockpit is a static page served by that bridge. Nothing leaves the machine.</p>
+  <p>Provider APIs are called from local subprocess workers only. A bridge listens on localhost and dies when you kill the process; the cockpit is a static page served by that bridge. No Máddu service sits between you and your providers.</p>
   <ul>
-    <li><strong>Enforced by:</strong> architectural design plus the no-network-app-code check.</li>
+    <li><strong>Enforced by:</strong> construction, with no doctor gate. Máddu ships no relay, SaaS or webhook receiver; the only listener is the loopback bridge, which binds <code>127.0.0.1</code> and rejects a non-loopback <code>Host</code> or <code>Origin</code>.</li>
     <li><strong>Deliberately absent:</strong> no SaaS, no telemetry, no relay, no "Máddu Cloud."</li>
   </ul>
 
@@ -46,29 +46,29 @@ import DocsLayout from '../../layouts/DocsLayout.astro';
   <h3>5. No provider SDKs in app code</h3>
   <p>Bridge, cockpit, and harness never import <code>anthropic</code>, <code>openai</code>, <code>@google/generative-ai</code>, or any other provider SDK. Provider calls live only in worker subprocesses, with credentials injected at spawn.</p>
   <ul>
-    <li><strong>Enforced by:</strong> layout-refusal (doctor fails if an SDK leaks into app code) plus the active secret scan.</li>
+    <li><strong>Enforced by:</strong> the <code>rule-5-no-provider-sdks</code> gate (doctor fails if an SDK import shows up in framework code).</li>
     <li><strong>Deliberately absent:</strong> no provider credentials in scope of framework code.</li>
   </ul>
 
   <h3>6. No token export</h3>
   <p>OAuth tokens live in OS device-bound paths — <code>~/.config/maddu/auth/</code> on Linux/macOS, <code>%APPDATA%\maddu\auth\</code> on Windows. There is no export path for them: <code>maddu export</code> emits OpenTelemetry logs only, and keys are added on the machine with <code>maddu auth add</code>.</p>
   <ul>
-    <li><strong>Enforced by:</strong> device-bound paths and the absence of any token-export verb.</li>
+    <li><strong>Enforced by:</strong> the <code>rule-6-no-token-leaks</code>, <code>secret-scan-active</code> and <code>worker-env-policy-coherent</code> gates, on top of device-bound paths and the absence of any token-export verb.</li>
     <li><strong>Deliberately absent:</strong> no cross-machine token sync, by design.</li>
   </ul>
 
   <h3>7. Three-layer brand boundary</h3>
   <p>The framework shell brand (Máddu), the app brand (the consumer project), and the content brand (whatever the project ships) never mix. The cockpit's <code>tokens.css</code> is owned by Máddu and must not be referenced from app or content code. This keeps the orchestration layer recognizable across every project that adopts it.</p>
   <ul>
-    <li><strong>Enforced by:</strong> architectural boundary.</li>
+    <li><strong>Enforced by:</strong> construction, with no doctor gate. The framework ships only the cockpit shell brand and never writes app or content brand, which have no fixed framework path for a gate to scan.</li>
     <li><strong>Deliberately absent:</strong> no brand bleed between the three layers.</li>
   </ul>
 
   <h3>8. Lane ownership</h3>
-  <p>Claim a lane before editing its file area. No two agents may hold the same lane concurrently. Cross-lane work goes through the mailbox bus (<code>.maddu/lanes/&lt;lane&gt;/mailbox.ndjson</code>), never shared mutation. Force-claims leave a contested-claim audit trail. This is concurrency without locks.</p>
+  <p>Claim a lane before editing its file area. No two agents may hold the same lane concurrently. Cross-lane work goes through the mailbox bus (<code>.maddu/lanes/&lt;lane&gt;/mailbox.ndjson</code>), never shared mutation. Force-claims leave a contested-claim audit trail.</p>
   <ul>
-    <li><strong>Enforced by:</strong> the <code>rule-8-team-lane-disjoint</code> and <code>lane-force-discipline</code> gates.</li>
-    <li><strong>Deliberately absent:</strong> no worker queue and no mutex layer — lane discipline replaces both at a higher altitude.</li>
+    <li><strong>Enforced by:</strong> the <code>rule-8-no-duplicate-claims</code>, <code>rule-8-team-lane-disjoint</code>, <code>lane-force-discipline</code> and <code>advisor-non-claiming</code> gates.</li>
+    <li><strong>Deliberately absent:</strong> no database, no queue service. Short file locks serialize the append and the lane-claim write; lane claims, not locks, keep agents apart.</li>
   </ul>
 
   <h2>+1 — the permanent addition</h2>
@@ -96,7 +96,7 @@ import DocsLayout from '../../layouts/DocsLayout.astro';
     </a>
     <a class="dx-card" href="/docs/security">
       <span class="dx-card-title"><span>Security</span><span>&rarr;</span></span>
-      <p>Seven structural enforcement points, from worker isolation to the gauntlet.</p>
+      <p>The structural defenses, from worker isolation to the gauntlet, and the verification ladder above them.</p>
     </a>
   </div>
 

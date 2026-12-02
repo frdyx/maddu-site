@@ -5,7 +5,7 @@ group: "Governance & trust"
 order: 4
 description: "A robust safeguard layer means every hard rule maps to at least one enforcing gate, and every gate traces to a rule or a documented coherence concern. Drift here is silent — a…"
 sourceFile: "39-rule-gate-traceability.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/main/docs/39-rule-gate-traceability.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/39-rule-gate-traceability.md"
 verb: "audit"
 ---
 A robust safeguard layer means **every hard rule maps to at least one enforcing

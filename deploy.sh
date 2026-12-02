@@ -12,10 +12,19 @@
 #
 # Auth: ssh-agent (key loaded once per reboot via ~/.bashrc). No passwords here.
 #
+# Framework source: the build regenerates the docs mirror and the capability
+# pages from a framework RELEASE, never from the ../maddu working checkout
+# (it holds unreleased, untracked work). By default that release is the newest
+# v* tag in ../maddu, read straight from its object store into a temp snapshot
+# (read-only: no checkout, no worktree, no index change). Every build step
+# (gen-docs, gen-capabilities, check-event-names) reads that one snapshot.
+#
 # Usage:
-#   ./deploy.sh            # build + deploy
-#   NOBUILD=1 ./deploy.sh  # skip the build, deploy the existing dist/
-#   DRYRUN=1 ./deploy.sh   # build only, show what would upload, send nothing
+#   ./deploy.sh                        # build from the newest v* tag + deploy
+#   MADDU_TAG=v1.158.0 ./deploy.sh     # build from a specific tag
+#   MADDU_REPO=<snapshot> ./deploy.sh  # build from an existing release snapshot
+#   NOBUILD=1 ./deploy.sh              # skip the build, deploy the existing dist/
+#   DRYRUN=1 ./deploy.sh               # build only, show what would upload, send nothing
 
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -30,9 +39,20 @@ source deploy.env
 
 DEPLOY_URL="$SITE_URL${BASE_PATH:-}"
 
+# --- framework source ------------------------------------------------------
+if [ "${NOBUILD:-0}" != "1" ] && [ -z "${MADDU_REPO:-}" ]; then
+    MADDU_TAG="${MADDU_TAG:-$(node scripts/maddu-source.mjs latest-tag)}"
+    echo "Framework source: tag $MADDU_TAG from ${MADDU_GIT:-../maddu} (read-only)"
+    MADDU_REPO="$(node scripts/maddu-source.mjs extract "$MADDU_TAG")"
+    SNAPSHOT_DIR="$MADDU_REPO"
+    trap 'node -e "require(\"fs\").rmSync(process.argv[1], { recursive: true, force: true })" "$SNAPSHOT_DIR"' EXIT
+    unset MADDU_TAG
+fi
+if [ -n "${MADDU_REPO:-}" ]; then export MADDU_REPO; fi
+
 # --- build -----------------------------------------------------------------
 if [ "${NOBUILD:-0}" != "1" ]; then
-    echo "Building (site=$SITE_URL base=${BASE_PATH:-/}) ..."
+    echo "Building (site=$SITE_URL base=${BASE_PATH:-/} framework=$MADDU_REPO) ..."
     if [ -n "${BASE_PATH:-}" ] && [ "$BASE_PATH" != "/" ]; then
         MADDU_SITE="$SITE_URL" MADDU_BASE="$BASE_PATH" $BUILD_CMD
     else

@@ -3,6 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import Callout from '../../components/Callout.astro';
 import PageNext from '../../components/PageNext.astro';
 import CtaBlock from '../../components/CtaBlock.astro';
+import { DOCTOR_GATES } from '../../data/stats';
 ---
 
 <Layout title="Governance in CI — red only on gates you pinned" pathname="/features/ci">
@@ -20,7 +21,8 @@ import CtaBlock from '../../components/CtaBlock.astro';
         Every deterministic gate runs headlessly — no LLM, no network. The pipeline goes red only on the gates you committed as required, so a framework upgrade never breaks a build behind your back.
       </p>
       <pre class="feat-cli"><code>$ maddu ci
-pinned 12/70 gates · 12 pass · exit 0</code></pre>
+maddu ci  {DOCTOR_GATES} ok · 0 warn · 0 fail of {DOCTOR_GATES} · mode: pinned
+  ✓ green</code></pre>
     </div>
   </section>
 

@@ -5,7 +5,7 @@ group: "Getting started"
 order: 5
 description: "What a release changes for a project built on Máddu, when it changes anything beyond Máddu's own files."
 sourceFile: "14-upgrading.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/main/docs/14-upgrading.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/14-upgrading.md"
 verb: "upgrade"
 ---
 See [`upgrade-policy.md`](/docs/reference/upgrade-policy).

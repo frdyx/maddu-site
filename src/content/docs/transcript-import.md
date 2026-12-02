@@ -5,7 +5,7 @@ group: "Memory & learning"
 order: 3
 description: "Introduced in v0.19.1. Backfills Máddu's token ledger from your own Claude Code session transcripts, so maddu cost reflects actual usage instead of \"no token usage reported yet\"."
 sourceFile: "27-transcript-import.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/main/docs/27-transcript-import.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/27-transcript-import.md"
 verb: "import"
 ---
 Introduced in **v0.19.1**. Backfills Máddu's token ledger from your

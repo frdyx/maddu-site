@@ -45,6 +45,44 @@ maddu cost <span class="tok-s">--by day</span>
     <p><strong>A budget warns, it never blocks.</strong> The v1.86.0 cost-budget gate is deliberately WARN-tier. Crossing the ceiling surfaces in doctor and audit as a visible flag, not a failed build &mdash; you see the runaway and decide, and the gate never stands between you and a legitimate long session.</p>
   </div>
 
+  <h2>Cost provenance: a dollar figure is exact or absent</h2>
+  <p>
+    Since v1.118.0, <code>maddu cost --usd</code> adds dollar columns and prices a call only
+    when it can prove the price. Reported and estimated dollars sit in separate columns and are
+    never added together; everything it can't prove is counted as unpriced, with the reason.
+  </p>
+
+  <div class="dx-code">
+    <div class="dx-code-head"><span class="dx-code-dot"></span> terminal</div>
+    <pre><code>maddu cost <span class="tok-s">--usd</span>
+ runtime        calls  &hellip;   usdRep   usdEst  unpriced
+ claude-code       96  &hellip;              4.12        12
+ codex             37  &hellip;                          37
+
+Pricing: manifest 2026-08-06.1  (estimates are read-time presentation, never written to the spine)
+Unpriced: 49 call(s) &mdash; no-pricing-identity: 49</code></pre>
+  </div>
+
+  <div class="dx-cards">
+    <div class="dx-card">
+      <span class="dx-card-title"><span>Reported &middot; usdRep</span></span>
+      <p>A cost the provider stated on the wire (<code>costUsd</code> with <code>costProvenance: wire-reported</code>). The contract has room for it; no emitter reports wire cost today, so expect this column to be blank.</p>
+    </div>
+    <div class="dx-card">
+      <span class="dx-card-title"><span>Estimated &middot; usdEst</span></span>
+      <p>Priced from the embedded manifest, and only with a <code>pricingIdentity</code> (an authority the runtime declared plus a model parsed from the provider's own stream), an exact manifest match and reported token counts. Computed when you read it, never written to the spine.</p>
+    </div>
+    <div class="dx-card">
+      <span class="dx-card-title"><span>Unpriced &middot; named reason</span></span>
+      <p>Everything else, counted with its reason: <code>no-pricing-identity</code>, <code>no-manifest-match</code> or <code>unreported-tokens</code>. Imported transcripts are always unpriced, because a transcript can't prove which endpoint served it.</p>
+    </div>
+  </div>
+
+  <div class="dx-note">
+    <span class="dx-note-glyph" aria-hidden="true">◆</span>
+    <p><strong>Blank is not zero.</strong> A blank cell means no call in that bucket; <code>0.00</code> is a proven zero. A missing cache component is left out of an estimate and flagged, never counted as zero. Rates can be overridden in <code>.maddu/config/pricing.json</code>; an invalid override fails loudly with exit <code>2</code> instead of falling back. Expect most existing rows to be unpriced: that is the mechanism being honest.</p>
+  </div>
+
   <h2>On the record</h2>
   <p>
     <code>maddu cost</code> is a read-only rollup and writes nothing. Usage arrives as
@@ -58,7 +96,7 @@ maddu cost <span class="tok-s">--by day</span>
     entries={[
       { time: '15:20:11.003', type: 'TOKEN_USAGE_REPORTED', tone: 'session', payload: 'inputTokens=48120 · outputTokens=9204',        actor: 'worker-1' },
       { time: '15:20:11.088', type: 'GATE_RAN',             tone: 'warn',    payload: 'gateId=cost-budget · status=warn · severity=warn', actor: 'doctor' },
-      { time: '15:21:44.902', type: 'TOKEN_USAGE_REPORTED', tone: 'ok',      payload: 'costProvenance=import · importHash=9c1f…',       actor: 'operator' },
+      { time: '15:21:44.902', type: 'TOKEN_USAGE_REPORTED', tone: 'ok',      payload: 'source=claude-code-transcript · importHash=9c1f…', actor: 'operator' },
     ]}
   />
 

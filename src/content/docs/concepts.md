@@ -5,7 +5,7 @@ group: "Concepts"
 order: 1
 description: "The mental model for working with Máddu. Read this once and the rest of the docs will read as reference."
 sourceFile: "02-concepts.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/main/docs/02-concepts.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/02-concepts.md"
 ---
 The mental model for working with Máddu. Read this once and the rest of the docs will read as reference.
 

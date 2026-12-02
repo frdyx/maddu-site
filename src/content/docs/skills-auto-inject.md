@@ -5,7 +5,7 @@ group: "Memory & learning"
 order: 1
 description: "Máddu's skill gallery lives at .maddu/skills/.md — one Markdown file per skill, with a small YAML-style frontmatter block at the top. v0.19 adds automatic injection: when an agent…"
 sourceFile: "24-skills-auto-inject.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/main/docs/24-skills-auto-inject.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/24-skills-auto-inject.md"
 ---
 Máddu's skill gallery lives at `.maddu/skills/*.md` — one Markdown file per skill, with a small YAML-style frontmatter block at the top. v0.19 adds **automatic injection**: when an agent runs [`maddu brief --for-agent`](/capabilities/brief), matching skill bodies are appended to the orientation digest under a clearly-marked section. The agent reads the right context without anyone typing `/maddu-skill list`.
 

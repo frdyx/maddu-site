@@ -5,7 +5,7 @@ group: "Operations"
 order: 3
 description: "Large systems built by many agents drift: the real import graph slowly diverges from the intended structure — a forbidden dependency here, a cycle there, a whole new area nobody…"
 sourceFile: "40-architecture-drift.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/main/docs/40-architecture-drift.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/40-architecture-drift.md"
 verb: "architecture"
 ---
 Large systems built by many agents drift: the *real* import graph slowly

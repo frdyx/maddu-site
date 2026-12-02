@@ -5,7 +5,7 @@ group: "Recipes"
 order: 500
 description: "Copy this file to .maddu/skills/orientation-skill.md in any repo where you want agents to consult the governance orientation before acting."
 sourceFile: "skills/orientation-skill.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/main/docs/skills/orientation-skill.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/skills/orientation-skill.md"
 ---
 > **Copy this file to `.maddu/skills/orientation-skill.md` in any repo where you want agents to consult the governance orientation before acting.**
 

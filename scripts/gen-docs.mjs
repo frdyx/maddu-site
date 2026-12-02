@@ -10,22 +10,32 @@
 // Both outputs are committed, so CI without the framework repo still builds —
 // the same no-op contract scripts/gen-capabilities.mjs uses.
 //
-//   Usage:  node scripts/gen-docs.mjs   (set MADDU_REPO to override the path)
+// The source is always named explicitly (scripts/maddu-source.mjs). The
+// framework's working checkout is never read: this mirror publishes every root
+// doc it finds, and the checkout holds unreleased, untracked work.
+//
+//   Usage:  MADDU_TAG=v1.158.0 node scripts/gen-docs.mjs
+//           MADDU_REPO=<release snapshot dir> node scripts/gen-docs.mjs
 
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, rmSync, copyFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve, join, basename, extname } from 'node:path';
+import { resolveMadduSource } from './maddu-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const siteRoot = resolve(here, '..');
-const MADDU = process.env.MADDU_REPO ? resolve(process.env.MADDU_REPO) : resolve(siteRoot, '..', 'maddu');
+const SOURCE = resolveMadduSource('gen-docs');
+if (SOURCE.skip) process.exit(0);
+const MADDU = SOURCE.dir;
 const SRC_DOCS = join(MADDU, 'docs');
 
 const OUT_CONTENT = join(siteRoot, 'src', 'content', 'docs');
 const OUT_MANIFEST = join(siteRoot, 'src', 'data', 'docs-manifest.json');
 const OUT_IMAGES = join(siteRoot, 'public', 'docs-images');
 
-const GH_BASE = 'https://github.com/frdyx/maddu/blob/main/docs';
+// Pinned to the release the mirror was generated from, so "view source" shows
+// the file the page describes rather than wherever main has moved on to.
+const GH_BASE = `https://github.com/frdyx/maddu/blob/v${SOURCE.version}/docs`;
 /** Route prefix for every mirrored page. Curated pages keep /docs/<name>. */
 const ROUTE = '/docs/reference';
 
@@ -74,10 +84,7 @@ const GROUPS = [
 const SUBDIR_GROUP = { skills: 'Recipes', audit: 'Working notes', sessions: 'Working notes', releases: 'Working notes', research: 'Research' };
 const FALLBACK_GROUP = 'More reference';
 
-if (!existsSync(SRC_DOCS)) {
-  console.log(`[gen-docs] framework repo not found at ${MADDU} — keeping the committed mirror`);
-  process.exit(0);
-}
+console.log(`[gen-docs] reading framework v${SOURCE.version} from ${SOURCE.label}`);
 
 // ── helpers ──────────────────────────────────────────────────────────────
 const warnings = [];

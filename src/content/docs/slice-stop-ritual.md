@@ -5,7 +5,7 @@ group: "Concepts"
 order: 6
 description: "A slice-stop is the structured record an agent emits at the end of a working slice. It is the only path into hindsight memory and the only mechanism by which the system learns…"
 sourceFile: "08-slice-stop-ritual.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/main/docs/08-slice-stop-ritual.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/08-slice-stop-ritual.md"
 verb: "slice-stop"
 ---
 A **slice-stop** is the structured record an agent emits at the end of a working slice. It is the only path into hindsight memory and the only mechanism by which the system learns from agent activity.

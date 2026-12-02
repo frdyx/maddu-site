@@ -5,7 +5,7 @@ group: "Governance & trust"
 order: 2
 description: "Per-workspace .maddu/config/governance.json declares one of three modes plus optional per-gate overrides:"
 sourceFile: "30-governance-tiers.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/main/docs/30-governance-tiers.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/30-governance-tiers.md"
 verb: "governance"
 ---
 Per-workspace `.maddu/config/governance.json` declares one of three

@@ -5,7 +5,7 @@ group: "Concepts"
 order: 0
 description: "This is the single reference for \"what Máddu is, what it is meant to be, and the one way it is run.\" When any doc, agent brief, or feature disagrees with this file, this file is…"
 sourceFile: "charter.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/main/docs/charter.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/charter.md"
 ---
 This is the single reference for "what Máddu is, what it is meant to be, and the
 one way it is run." When any doc, agent brief, or feature disagrees with this

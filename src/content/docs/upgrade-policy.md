@@ -5,7 +5,7 @@ group: "Getting started"
 order: 4
 description: "maddu upgrade is strictly additive on framework-owned files and never touches project state."
 sourceFile: "upgrade-policy.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/main/docs/upgrade-policy.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/upgrade-policy.md"
 ---
 [`maddu upgrade`](/capabilities/upgrade) is **strictly additive on framework-owned files and never touches project state.**
 
