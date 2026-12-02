@@ -161,6 +161,7 @@ maddu spine anchor --assess
 ];
 
 const features = [
+  { tone: 'accent-2', glyph: '◈', title: 'Verification',       body: 'Re-check the record without trusting the agent: replay the declared checks in a clean checkout, anchor a receipt outside its reach.', href: '/features/verification' },
   { tone: 'ok',       glyph: '⇄', title: 'Acceptance proofs',  body: 'A goal condition can carry a derived proof that its command was seen to exit nonzero before it exited zero — while the oracle stayed frozen.', href: '/features/acceptance' },
   { tone: 'accent',   glyph: '⌗', title: 'Session discipline', body: 'Hooks auto-register every session, checkpoint before every compaction, and block a mutating edit when the ritual is stale. Never build unrecorded.', href: '/features/discipline' },
   { tone: 'accent-2', glyph: '⑂', title: 'Worktree lanes',     body: 'Each lane claims its own isolated git worktree — parallel agents never share a checkout, every event lands on one spine.', href: '/features/worktrees' },
@@ -170,6 +171,8 @@ const features = [
   { tone: 'ok',       glyph: '✓', title: 'Governance in CI',   body: 'The headless, LLM-free gate rail. Red only on the gates you pinned — framework churn never breaks your pipeline.', href: '/features/ci' },
   { tone: 'brand',    glyph: '⊙', title: 'Focus Director',     body: 'Tags every turn toward, lateral, or away from the declared goal and flags sustained drift. Asks — never blocks.', href: '/features/focus' },
   { tone: 'danger',   glyph: '¤', title: 'Cost & budget',      body: 'Token rollups per session, day, runtime, and model — with an opt-in gate that catches a runaway before it surprises you.', href: '/features/cost' },
+  { tone: 'accent',   glyph: '⇅', title: 'Team sync',          body: 'Share the record through your own git remote: one partition per author, and a secret gate before every push.', href: '/features/team-sync' },
+  { tone: 'ok',       glyph: '◎', title: 'Memory you can trust', body: 'Agents recall only facts an operator approved, each bound to a hash of the whole fact. Everything else stays search-only.', href: '/features/memory' },
 ];
 ---
 
@@ -194,7 +197,7 @@ const features = [
       </div>
       <h1 class="hero-title">
         Your AI agents are temporary.<br />
-        The system that <em>governs</em> them shouldn&rsquo;t be.
+        The <em>record</em> of what they did shouldn&rsquo;t be.
       </h1>
       <p class="hero-lede">
         Máddu verifies what your AI coding agents did, so no agent is ever the sole witness to its own work. Claude Code, Codex or any CLI agent plugs into one local, append-only record you can replay and check.
