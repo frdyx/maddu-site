@@ -1,31 +1,38 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import Callout from '../../components/Callout.astro';
 import CtaBlock from '../../components/CtaBlock.astro';
-import CapabilityMatrix from '../../components/CapabilityMatrix.astro';
-import { HUB_PLAYERS } from '../../data/capability-matrix';
-import { VERSION_SHORT, DOCTOR_GATES } from '../../data/stats';
+import { VERSION, VERSION_SHORT, DOCTOR_GATES } from '../../data/stats';
 
-const axesHeld = [
-  'Multi-agent coordination',
-  'Approvals workflow',
-  'Deterministic gates / CI',
-  'Tamper-detecting audit record',
-  'Vendor / runtime-agnostic',
-  'Local-first — no cloud',
-  'Cockpit UI',
-  'Multi-repo / workspace',
-  'Learning / memory',
-  'Cost tracking / budgets',
-  'Autonomy / trust scoring',
+// Hub re-audited 2026-12-02 (see AUDIT-compare-2026-12-02.md at the repo
+// root). Máddu's own row is read from framework tag v1.158.0 (README,
+// CHANGELOG, docs/45-category.md, 34-threat-model.md, 56, 58). Competitor
+// rows carry their check date on each matchup page. The July 2026 fifteen-axis
+// grid was retired from this page: its cells could not be re-verified, and its
+// headline ranked Máddu above every other tool.
+
+const held = [
+  'Hash-chained, tamper-detecting record',
+  'Deterministic gates + maddu ci',
+  'Approvals held for risky changes',
+  'Exact-commit replay of declared checks',
+  'Optional OpenTimestamps anchoring',
+  'Acceptance proofs against a frozen oracle',
+  'Exclusive lanes + worktree lanes',
+  'Git-native team sync',
+  'OpenTelemetry log export',
+  'Embedded runtime for products (opt-in)',
+  'Cost rollup + warn-tier budget gate',
+  'Recommend-only earned autonomy',
 ];
 
+// checked 2026-12-02 · every player named below was re-verified that day from
+// its own repo, docs or press page; see each matchup page's § 03 table.
 const categories = [
   {
     name: 'CLI coding agents',
-    players: 'Claude Code · Codex CLI · Gemini CLI · Aider',
-    stance: 'The layer under them — never against them',
-    detail: 'Máddu is what their hooks attach to. It survives the tool swap.',
+    players: 'Claude Code · Codex CLI · Gemini CLI',
+    stance: 'The layer on top, never against',
+    detail: 'Máddu attaches through their hooks and slash commands. The record survives a change of agent.',
     links: [
       { label: 'Máddu + Claude Code', href: '/compare/claude-code' },
       { label: 'Máddu + Codex CLI', href: '/compare/codex-cli' },
@@ -33,53 +40,77 @@ const categories = [
     tone: 'accent',
   },
   {
-    name: 'Agent control planes & orchestrators',
-    players: 'Paperclip · Vibe Kanban · Claude Squad · oh-my-claudecode · Ruflo · kodo',
-    stance: 'Head-on — the record is the difference',
-    detail: 'They manage sessions and worktrees. Máddu governs and records — in your repo.',
+    name: 'Session capture & provenance',
+    players: 'Entire · git-ai · SpecStory',
+    stance: 'Closest neighbours — different contents',
+    detail: 'They keep what the agent saw and said, or who wrote which line. Máddu keeps what was claimed, approved and checked.',
+    links: [{ label: 'Máddu vs Entire', href: '/compare/entire' }],
+    tone: 'danger',
+  },
+  {
+    name: 'Agent managers & session managers',
+    players: 'Paperclip · Orca · Conductor · oh-my-claudecode · Ruflo · Claude Squad',
+    stance: 'Head-on in places — run them together',
+    detail: 'They spawn, schedule and show agents. Máddu records and checks the work underneath, in your repo.',
     links: [
       { label: 'Máddu vs Paperclip', href: '/compare/paperclip' },
-      { label: 'Máddu vs worktree orchestrators', href: '/compare/orchestrators' },
+      { label: 'Máddu vs session managers', href: '/compare/orchestrators' },
     ],
     tone: 'danger',
   },
   {
-    name: 'Agent frameworks / SDKs',
-    players: 'LangGraph · CrewAI · OpenAI Agents SDK',
-    stance: 'Not our market — theirs',
-    detail: 'Building programmable agent graphs? Use them. Governing CLI agents in a repo? That\'s Máddu.',
-    links: [{ label: 'Máddu vs LangGraph', href: '/compare/langgraph' }],
-    tone: 'warn',
-  },
-  {
-    name: 'Enterprise control planes',
-    players: 'GitHub Agent HQ · Coder · Microsoft Agent Governance Toolkit',
-    stance: 'Principled decline',
-    detail: 'They govern which agents run in your org. Máddu governs how they work in your repo.',
-    links: [{ label: 'Máddu vs the enterprise planes', href: '/compare/enterprise' }],
-    tone: 'accent-2',
+    name: 'Code verification',
+    players: 'Sonar (SonarQube · Vortex · Remediation Agent)',
+    stance: 'Complement — different object',
+    detail: 'Sonar checks the code. Máddu checks that the checking happened, on which commit.',
+    links: [{ label: 'Máddu + Sonar', href: '/compare/sonar' }],
+    tone: 'ok',
   },
   {
     name: 'Observability / tracing',
     players: 'Langfuse · LangSmith · Arize Phoenix',
     stance: 'Partners, not competitors',
-    detail: 'maddu export --otel feeds them. Traces say what the model did; the spine says what was allowed.',
+    detail: 'They now trace Claude Code and Codex turn by turn. Traces show what the agent did; the spine shows what held.',
     links: [{ label: 'Máddu + Langfuse', href: '/compare/langfuse' }],
     tone: 'ok',
   },
   {
+    name: 'Enterprise control planes',
+    players: 'GitHub Agent HQ · Coder · Microsoft Agent Governance Toolkit',
+    stance: 'Principled decline',
+    detail: 'They govern which agents run in your org, some from inside the call path. Máddu governs how they work in your repo.',
+    links: [{ label: 'Máddu vs the enterprise planes', href: '/compare/enterprise' }],
+    tone: 'accent-2',
+  },
+  {
+    name: 'Signed agent receipts',
+    players: 'Signet · Traceseal · Fetch.ai AEVS',
+    stance: 'Stronger crypto, narrower object',
+    detail: 'Keyed signatures beat Máddu\'s unkeyed chain. A receipt binds one action; Máddu binds checks and approvals to commits.',
+    links: [{ label: 'Máddu\'s threat model', href: '/threat-model' }],
+    tone: 'warn',
+  },
+  {
+    name: 'Agent frameworks / SDKs',
+    players: 'LangGraph · CrewAI · OpenAI Agents SDK',
+    stance: 'Not our market — theirs',
+    detail: 'Building an agent product? Use them. maddu/runtime is an opt-in evidence library your code calls beside them.',
+    links: [{ label: 'Máddu vs LangGraph', href: '/compare/langgraph' }],
+    tone: 'warn',
+  },
+  {
     name: 'Durable execution',
     players: 'Temporal · Inngest · DBOS',
-    stance: 'Conceptual twin, different weight class',
-    detail: 'Same durability philosophy — zero infrastructure instead of a database cluster.',
-    links: [{ label: 'Máddu vs Temporal', href: '/compare/temporal' }],
-    tone: 'accent',
+    stance: 'Different job',
+    detail: 'They resume workflows after a crash. Máddu records and verifies work; it doesn\'t re-drive it.',
+    links: [{ label: 'The spine', href: '/architecture' }],
+    tone: 'lane',
   },
   {
     name: 'Memory layers',
-    players: 'Letta · Mem0 · Zep',
+    players: 'Mem0 · Letta · Zep',
     stance: 'Integration, not competition',
-    detail: 'Memory is a feature of the record, not the product. Vendor memory imports with provenance.',
+    detail: 'Memory is a feature of the record here. A fact reaches an agent\'s brief only after you approve it.',
     links: [{ label: 'Failure learning', href: '/features/learn' }],
     tone: 'lane',
   },
@@ -94,23 +125,22 @@ const categories = [
         <span class="eyebrow-sep">·</span>
         <span class="eyebrow-dim">{VERSION_SHORT}</span>
         <span class="eyebrow-sep">·</span>
-        <span class="eyebrow-dim">landscape read as of July 2026</span>
+        <span class="eyebrow-dim">landscape checked 2 December 2026</span>
       </div>
       <h1>Where Máddu sits. <span class="dim-h1">And where it refuses to.</span></h1>
       <p class="lede">
-        Máddu is the repo-local governance layer for AI coding agents. Not an agent, not a framework, not a control plane — the layer those plug into. Here is the honest map: who we compete with, who we complement, and the claims we will never make.
+        Máddu keeps a repo-owned, checkable record of what your AI coding agents did, so the agent isn't the sole witness to its own work. Here's who does adjacent jobs better, who we complement, and what we won't claim.
       </p>
     </div>
   </section>
 
-  <!-- The quadrant -->
   <section class="section">
     <div class="container">
       <header class="section-head">
         <span class="eyebrow">§ 01 · The position</span>
-        <h2>Four properties. No one else holds all four.</h2>
+        <h2>Four properties, and what they cost.</h2>
         <p>
-          Every alternative gives up at least one: proxies intercept your keys, harness hooks lock you to one vendor, workflow engines need a database cluster, orchestrators own your session instead of your record.
+          Máddu is external, cooperative, zero-infrastructure and agent-agnostic. Those aren't rare on their own: Entire, for one, shares all four. What Máddu builds on them is the point: a hash-chained record, deterministic gates, and checks re-run from committed state.
         </p>
       </header>
       <div class="grid-2">
@@ -124,75 +154,65 @@ const categories = [
         <div class="panel">
           <div class="panel-head">
             <span class="panel-title">Cooperative</span>
-            <span class="panel-aside">vs. proxy gateways</span>
+            <span class="panel-aside">vs. proxies and in-path enforcers</span>
           </div>
-          <p>The agent calls Máddu — Máddu never sits in the request path, never touches your keys. A compromised proxy leaks every provider it fronts; there is no proxy here to compromise.</p>
+          <p>The agent calls Máddu; Máddu never sits in the request path and never touches your keys. The cost: hooks fail open, so an agent can still act off the record. Máddu detects and gates; it doesn't sandbox.</p>
         </div>
         <div class="panel">
           <div class="panel-head">
             <span class="panel-title">Zero-infrastructure</span>
-            <span class="panel-aside">vs. workflow engines</span>
+            <span class="panel-aside">vs. platforms and engines</span>
           </div>
-          <p>Append-only files on disk. No Postgres, no Docker network, no hosted account. The record travels with <code>git clone</code>.</p>
+          <p>Append-only files on disk. No Postgres, no Docker, no hosted account. The record travels with <code>git clone</code>.</p>
         </div>
         <div class="panel">
           <div class="panel-head">
             <span class="panel-title">Agent-agnostic</span>
-            <span class="panel-aside">vs. native hooks</span>
+            <span class="panel-aside">vs. native hooks alone</span>
           </div>
-          <p>One governance spine under Claude Code, Codex, Gemini, or any CLI agent. Your policies outlive whichever tool wins this quarter.</p>
+          <p>One spine under Claude Code, Codex or any CLI agent. Your policies outlive whichever tool wins this quarter.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- The honest matrix -->
   <section class="section">
     <div class="container">
       <header class="section-head">
-        <span class="eyebrow">§ 02 · The scorecard</span>
-        <h2>Eleven axes held. <span class="dim">Four deliberately not.</span></h2>
+        <span class="eyebrow">§ 02 · Máddu's own row</span>
+        <h2>What's shipped. <span class="dim">What isn't, on purpose.</span></h2>
         <p>
-          Two independent competitive analyses in July 2026 scored the same fifteen axes. Both gave Máddu the same row — the only tool with all eleven governance axes, and the same four honest gaps.
+          Read from the framework's README and docs at v{VERSION}. We stopped scoring competitors on one shared grid: cells nobody re-checks go stale. Each matchup page now carries a dated table of what we checked, and where.
         </p>
       </header>
       <div class="score-grid">
         <div class="score-col score-col--held">
-          <h4>Held — shipped and gate-checked</h4>
+          <h4>Held — shipped at {VERSION_SHORT}</h4>
           <ul>
-            {axesHeld.map((a) => <li>{a}</li>)}
+            {held.map((a) => <li>{a}</li>)}
           </ul>
         </div>
         <div class="score-col score-col--absent">
           <h4>Not held — on purpose or not yet</h4>
           <ul>
             <li><strong>Enterprise SSO / identity</strong> — principled decline. Authorship binds to git commit identity, not accounts.</li>
-            <li><strong>Real-time team / multi-user</strong> — honest gap. Direction is git-native sync; never a cloud tenant.</li>
+            <li><strong>Enforcement an agent can't route around</strong> — not held. Máddu is cooperative; hooks fail open and there is no sandbox.</li>
+            <li><strong>Keyed signatures</strong> — not held. The chain is unkeyed and runtime receipts are unsigned; a full recompute is out of scope.</li>
+            <li><strong>Real-time multi-user</strong> — not held. Team sync is asynchronous, through your git remote.</li>
             <li><strong>Hosted / managed option</strong> — never. Hard rule #3.</li>
-            <li><strong>Ecosystem size</strong> — young and solo-built, against 25k–130k-star incumbents. The record is the moat, not the stars.</li>
+            <li><strong>Ecosystem size</strong> — a young project with a small community, next to tools with tens of thousands of stars.</li>
           </ul>
         </div>
       </div>
-      <Callout tone="accent" title="The gaps got shipped" tag={VERSION_SHORT}>
-        <p>
-          Both analyses named the same top ergonomics gaps: collision-free parallel sessions and an exportable event stream. v1.93 shipped both — <a href="/features/worktrees">worktree lanes</a> and <code>maddu export --otel</code>.
-        </p>
-      </Callout>
-
-      <CapabilityMatrix players={HUB_PLAYERS} />
-      <p class="cm-note">
-        Cells resolve conservatively to shipped, documented surfaces — where the two analyses disagreed, the stricter mark wins. Each <a href="#landscape">matchup page</a> carries its own focused cut of this table.
-      </p>
     </div>
   </section>
 
-  <!-- Category map -->
   <section class="section" id="landscape">
     <div class="container">
       <header class="section-head">
         <span class="eyebrow">§ 03 · The landscape</span>
-        <h2>Seven categories, seven different answers.</h2>
-        <p>"Vs" is the wrong word for most of them. Máddu competes in exactly one lane and cooperates everywhere else.</p>
+        <h2>Ten categories, ten different answers.</h2>
+        <p>"Vs" is the wrong word for most of them. Máddu competes head-on in a narrow lane and cooperates everywhere else.</p>
       </header>
       <div class="cat-list">
         {categories.map((c) => (
@@ -216,7 +236,6 @@ const categories = [
     </div>
   </section>
 
-  <!-- Never claims -->
   <section class="section absent-like">
     <div class="container">
       <header class="section-head">
@@ -225,15 +244,17 @@ const categories = [
         <p>A comparison page you can trust has to name what the other side does better.</p>
       </header>
       <ul class="never-grid">
-        <li><span class="never-no">never</span> "best for programmable agent workflows" — LangGraph, CrewAI, and the Agents SDK own that.</li>
-        <li><span class="never-no">never</span> "an enterprise control plane" — GitHub, Coder, and Microsoft do identity and fleet policy better.</li>
-        <li><span class="never-no">never</span> "the best mission-control UX" — visual boards and PR dashboards are others' turf.</li>
-        <li><span class="never-no">never</span> "sandboxing" — Máddu is cooperative; OS isolation belongs to the runtime.</li>
-        <li><span class="never-no">never</span> "prompt forensics" — Máddu audits actions and outcomes, not prompts.</li>
-        <li><span class="never-no">never</span> "zero-trust" — Máddu's story is <em>earned</em> trust, deterministically verified. Better story anyway.</li>
+        <li><span class="never-no">never</span> "best for building agents" — LangGraph, CrewAI and the Agents SDK own that.</li>
+        <li><span class="never-no">never</span> "an enterprise control plane" — GitHub, Coder and Microsoft do identity and fleet policy better.</li>
+        <li><span class="never-no">never</span> "the best multi-agent UX" — boards, panes and fleets are the session managers' craft.</li>
+        <li><span class="never-no">never</span> "sandboxing" — Máddu is cooperative; OS isolation belongs to the agent's runtime.</li>
+        <li><span class="never-no">never</span> "the full conversation" — Máddu captures no prompts; Entire and the tracing tools do.</li>
+        <li><span class="never-no">never</span> "code analysis" — Sonar judges the code; Máddu keeps the account of the checks.</li>
+        <li><span class="never-no">never</span> "durable execution" — Temporal-class engines resume work; Máddu records it.</li>
+        <li><span class="never-no">never</span> "a record nobody can alter" — the chain detects edits. A local actor who recomputes the whole chain is out of scope.</li>
       </ul>
       <p class="never-close">
-        What's left is the claim that holds: <strong>the governance record lives in your repo, survives every agent, and is checked by {DOCTOR_GATES} deterministic gates.</strong>
+        What's left is the claim that holds: <strong>the record of agent work lives in your repo, outlives every agent, and is checked by {DOCTOR_GATES} deterministic gates, so the agent isn't the sole witness.</strong>
       </p>
     </div>
   </section>
@@ -243,12 +264,6 @@ const categories = [
 
 <style>
   .page-head { padding: var(--m-space-16) 0 var(--m-space-8); }
-  .cm-note {
-    margin-top: var(--m-space-3);
-    font-size: 12.5px;
-    color: var(--m-fg-3);
-    max-width: 78ch;
-  }
   .score-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -292,15 +307,17 @@ const categories = [
     padding: var(--m-space-5);
     background: var(--m-bg-2);
     border: 1px solid var(--m-line);
-    border-left: 2px solid var(--m-line);
     border-radius: var(--m-radius);
+    --m-tone: var(--m-line);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
   }
-  .cat-row--accent   { border-left-color: var(--m-accent); }
-  .cat-row--accent-2 { border-left-color: var(--m-accent-2); }
-  .cat-row--warn     { border-left-color: var(--m-warn); }
-  .cat-row--danger   { border-left-color: var(--m-danger); }
-  .cat-row--ok       { border-left-color: var(--m-ok); }
-  .cat-row--lane     { border-left-color: var(--m-accent-2); }
+  .cat-row--accent   { --m-tone: var(--m-accent); }
+  .cat-row--accent-2 { --m-tone: var(--m-accent-2); }
+  .cat-row--warn     { --m-tone: var(--m-warn); }
+  .cat-row--danger   { --m-tone: var(--m-danger); }
+  .cat-row--ok       { --m-tone: var(--m-ok); }
+  .cat-row--lane     { --m-tone: var(--m-accent-2); }
   .cat-main h3 { margin: 0 0 6px; font-size: 16px; text-transform: none; letter-spacing: 0; color: var(--m-fg-0); }
   .cat-players {
     font-family: var(--m-font-mono);
@@ -342,11 +359,13 @@ const categories = [
     padding: var(--m-space-3) var(--m-space-4);
     background: var(--m-bg-2);
     border: 1px solid var(--m-line);
-    border-left: 2px solid var(--m-danger);
     border-radius: var(--m-radius);
     font-size: 13px;
     color: var(--m-fg-1);
     line-height: 1.55;
+    --m-tone: var(--m-danger);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
   }
   .never-no {
     color: var(--m-danger);
@@ -361,7 +380,7 @@ const categories = [
     margin-top: var(--m-space-6);
     font-size: 15px;
     color: var(--m-fg-1);
-    max-width: 72ch;
+    max-width: min(66ch, 100%);
   }
   .never-close strong { color: var(--m-fg-0); }
 </style>

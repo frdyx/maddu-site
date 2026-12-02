@@ -41,7 +41,7 @@ const contractLegs = [
     tone: 'accent-2',
     title: 'Tamper-detecting',
     lead: 'Append-only + hash-chained',
-    body: 'Every event is one line on a log that only grows, each hashed over the last. Nothing already written can change unnoticed.',
+    body: 'Every event is one line on a log that only grows, each hashed over the line before it. Edit a line and the chain breaks there; maddu spine verify names it. Rewriting the whole tail takes an outside anchor to catch, and maddu spine anchor provides one.',
   },
   {
     n: '02',
@@ -55,7 +55,7 @@ const contractLegs = [
     tone: 'brand',
     title: 'Independently checkable',
     lead: 'Published, versioned contract',
-    body: 'Every event conforms to a real JSON Schema, fingerprinted so it can’t silently drift. A third party who trusts neither you nor Máddu can validate your record with off-the-shelf tooling.',
+    body: 'Every event conforms to a real JSON Schema, fingerprinted so it can’t silently drift. A third party who trusts neither you nor Máddu can check every event’s shape with an off-the-shelf validator, and re-derive the hash chain from its documented rules.',
   },
 ];
 
@@ -230,7 +230,7 @@ const features = [
           <h4>With Máddu underneath</h4>
           <ul>
             <li>Every handoff is one event, provenance-stamped</li>
-            <li>Every mutating action crosses an allowlist + cooldown gauntlet</li>
+            <li>Every automatic action (schedule, retry, daemon) needs an allowlist entry and a cooldown, and leaves <code>TRIGGER_FIRED</code></li>
             <li>Replay reconstructs the full history deterministically</li>
             <li>Orchestration runs on any agent CLI, on any machine, offline</li>
           </ul>
@@ -260,7 +260,7 @@ const features = [
       <div class="contract-artifact">
         <code class="schema-chip">docs/event-schema.json &middot; draft 2020-12 &middot; x-contractVersion {CONTRACT_VERSION} &middot; {EVENT_TYPES} event types</code>
         <p>
-          Validate your governance record against its own published contract with <code>ajv</code>, <code>check-jsonschema</code>, or any validator — the witness is a contract a third party can verify, not a log you&rsquo;re asked to trust. And it&rsquo;s safe to hand over: every event&rsquo;s payload is redacted at the write boundary, so the record you share can&rsquo;t leak a pasted secret.
+          Validate every event in your governance record against its own published contract with <code>ajv</code>, <code>check-jsonschema</code>, or any validator — the witness is a contract a third party can verify, not a log you&rsquo;re asked to trust. And it&rsquo;s built to be handed over: every event&rsquo;s payload passes one redactor at the write boundary, so a known secret shape never lands in the record. Shapes it doesn&rsquo;t know, events written before v1.96, and raw worker logs are named limits.
         </p>
       </div>
     </div>
@@ -769,8 +769,10 @@ observed to exit nonzero.</code></pre>
     padding: var(--m-space-4) var(--m-space-5);
     background: var(--m-bg-2);
     border: 1px solid var(--m-line);
-    border-left: 2px solid var(--m-accent);
     border-radius: var(--m-radius);
+    --m-tone: var(--m-accent);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
   }
   .loop-num {
     font-family: var(--m-font-mono);
@@ -795,7 +797,6 @@ observed to exit nonzero.</code></pre>
   .trust-line {
     font-size: 13.5px;
     color: var(--m-fg-2);
-    max-width: 70ch;
     line-height: 1.6;
   }
   .trust-line a { color: var(--m-accent); }
@@ -900,14 +901,17 @@ observed to exit nonzero.</code></pre>
     border: 1px solid rgba(86, 184, 255, 0.3); border-radius: var(--m-radius);
     padding: 8px 14px; margin-bottom: var(--m-space-3); max-width: 100%; overflow-x: auto;
   }
-  .contract-artifact p { max-width: min(74ch, 100%); color: var(--m-fg-1); font-size: 14px; line-height: 1.6; }
+  .contract-artifact p { color: var(--m-fg-1); font-size: 14px; line-height: 1.6; }
 
   /* Acceptance proofs — the claim, the two readouts, how + limits */
   .proof-claim {
     padding: var(--m-space-5); margin-bottom: var(--m-space-5);
-    background: radial-gradient(120% 90% at 0% 0%, var(--m-accent-glow-bg), transparent 60%), var(--m-bg-2);
-    border: 1px solid var(--m-line); border-left: 2px solid var(--m-accent);
+    background-color: var(--m-bg-2);
+    border: 1px solid var(--m-line);
     border-radius: var(--m-radius-lg);
+    --m-tone: var(--m-accent);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
   }
   .proof-claim-label {
     display: block; font-family: var(--m-font-mono); font-size: 10.5px;
@@ -961,8 +965,11 @@ observed to exit nonzero.</code></pre>
     margin: 0 0 var(--m-space-5); padding: var(--m-space-4) var(--m-space-5);
     color: var(--m-fg-1); font-size: 14px; line-height: 1.6;
     background: var(--m-bg-1); border: 1px solid var(--m-line);
-    border-left: 2px solid var(--m-accent-2); border-radius: var(--m-radius);
+     border-radius: var(--m-radius);
     max-width: none; /* a bounded box: the measure law leaves it uncapped */
+    --m-tone: var(--m-accent-2);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
   }
   .proof-nobaseline b { color: var(--m-fg-0); font-weight: 600; }
   @media (max-width: 860px) {

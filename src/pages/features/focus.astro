@@ -108,13 +108,15 @@ turn tagged: away · anchors=[drawer, entity] · anchorHits=0</code></pre>
     padding: var(--m-space-4) var(--m-space-5);
     background: var(--m-bg-2);
     border: 1px solid var(--m-line);
-    border-left: 2px solid var(--m-accent);
     border-radius: var(--m-radius);
     font-family: var(--m-font-mono);
     font-size: 13px;
     line-height: 1.7;
     color: var(--m-fg-1);
     overflow-x: auto;
+    --m-tone: var(--m-accent);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
   }
   .feat-note {
     margin-top: var(--m-space-5);

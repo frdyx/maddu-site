@@ -55,9 +55,9 @@ import EventStream from '../../../components/EventStream.astro';
     eyebrow="Session start to close, checkpoint in between"
     source=".maddu/events/2026-07-05.ndjson"
     entries={[
-      { time: '08:31:04.212', type: 'SESSION_REGISTERED',      tone: 'session',  payload: 'role=implementer · trigger=SessionStart',              actor: 'claude-code' },
-      { time: '09:02:47.883', type: 'SLICE_STOPPED',           tone: 'approval', payload: 'targets=discipline.astro · gates=7 pass',              actor: 'claude-code' },
-      { time: '09:18:22.109', type: 'COMPACTION_CHECKPOINT',   tone: 'accent',   payload: 'trigger=auto · anchor=SLICE_STOPPED@09:02 · approvals=0', actor: 'claude-code' },
+      { time: '08:31:04.212', type: 'SESSION_AUTO_REGISTERED', tone: 'session',  payload: 'role=implementer · source=SessionStart',              actor: 'claude-code' },
+      { time: '09:02:47.883', type: 'SLICE_STOP',           tone: 'approval', payload: 'targets=discipline.astro · gates=7 pass',              actor: 'claude-code' },
+      { time: '09:18:22.109', type: 'COMPACTION_CHECKPOINT',   tone: 'accent',   payload: 'trigger=auto · anchor=SLICE_STOP@09:02 · approvals=0', actor: 'claude-code' },
       { time: '09:44:51.640', type: 'SESSION_CLOSED',          tone: 'session',  payload: 'trigger=SessionEnd · duration=73m',                    actor: 'claude-code' },
     ]}
   />

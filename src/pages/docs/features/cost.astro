@@ -47,20 +47,18 @@ maddu cost <span class="tok-s">--by day</span>
 
   <h2>On the record</h2>
   <p>
-    A budget crossing writes its own trail to the spine: usage reported, the rollup computed, the
-    budget evaluated, and &mdash; only when the ceiling is passed &mdash; a WARN-tier event that
-    notes the build was <em>not</em> blocked.
+    <code>maddu cost</code> is a read-only rollup and writes nothing. Usage arrives as
+    <code>TOKEN_USAGE_REPORTED</code> rows (live, or backfilled by an import), and the budget is the
+    <code>cost-budget</code> gate: past the ceiling its <code>GATE_RAN</code> says warn, never fail.
   </p>
 
   <EventStream
-    eyebrow="Cost rollup, ledger to warning"
+    eyebrow="Usage rows to a budget warning"
     source=".maddu/events/2026-07-06.ndjson"
     entries={[
-      { time: '15:20:11.003', type: 'TOKEN_USAGE_REPORTED', tone: 'session',   payload: 'in=48120 · out=9204 · model=claude-fable-5',  actor: 'worker-1' },
-      { time: '15:20:11.061', type: 'COST_ROLLED_UP',       tone: 'framework', payload: 'by=day · window=7d · total_in=303K',           actor: 'operator' },
-      { time: '15:20:11.088', type: 'BUDGET_EVALUATED',     tone: 'accent',    payload: 'metric=tokens · limit=280K · used=303K',       actor: 'doctor' },
-      { time: '15:20:11.104', type: 'BUDGET_EXCEEDED',      tone: 'warn',      payload: 'over=23K · tier=warn · build=not-blocked',     actor: 'doctor' },
-      { time: '15:21:44.902', type: 'LEDGER_BACKFILLED',    tone: 'ok',        payload: 'source=import · sessions=18 · added=1.2M',     actor: 'operator' },
+      { time: '15:20:11.003', type: 'TOKEN_USAGE_REPORTED', tone: 'session', payload: 'inputTokens=48120 · outputTokens=9204',        actor: 'worker-1' },
+      { time: '15:20:11.088', type: 'GATE_RAN',             tone: 'warn',    payload: 'gateId=cost-budget · status=warn · severity=warn', actor: 'doctor' },
+      { time: '15:21:44.902', type: 'TOKEN_USAGE_REPORTED', tone: 'ok',      payload: 'costProvenance=import · importHash=9c1f…',       actor: 'operator' },
     ]}
   />
 

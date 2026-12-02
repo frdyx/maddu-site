@@ -79,7 +79,7 @@ lane claimed · worktree .maddu/worktrees/cockpit-shell/ · branch maddu/lane/co
         entries={[
           { time: '09:14:02.101', type: 'LANE_CLAIMED',       tone: 'lane',     payload: 'lane=cockpit-shell · focus="drawer polish"',            actor: 'claude-code' },
           { time: '09:14:02.688', type: 'WORKTREE_ATTACHED',  tone: 'accent',   payload: 'path=.maddu/worktrees/cockpit-shell · branch=maddu/lane/cockpit-shell', actor: 'claude-code' },
-          { time: '09:41:17.240', type: 'SLICE_STOPPED',      tone: 'approval', payload: 'diff scoped to work root · gates green',                actor: 'claude-code' },
+          { time: '09:41:17.240', type: 'SLICE_STOP',      tone: 'approval', payload: 'diff scoped to work root · gates green',                actor: 'claude-code' },
           { time: '09:44:03.512', type: 'WORKTREE_DETACHED',  tone: 'ok',       payload: 'disposition=merged · ancestor-check=pass',              actor: 'operator' },
           { time: '09:44:03.530', type: 'LANE_RELEASED',      tone: 'lane',     payload: 'lane=cockpit-shell',                                    actor: 'operator' },
         ]}
@@ -148,13 +148,15 @@ lane claimed · worktree .maddu/worktrees/cockpit-shell/ · branch maddu/lane/co
     padding: var(--m-space-4) var(--m-space-5);
     background: var(--m-bg-2);
     border: 1px solid var(--m-line);
-    border-left: 2px solid var(--m-accent);
     border-radius: var(--m-radius);
     font-family: var(--m-font-mono);
     font-size: 13px;
     line-height: 1.7;
     color: var(--m-fg-1);
     overflow-x: auto;
+    --m-tone: var(--m-accent);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
   }
   .feat-note {
     margin-top: var(--m-space-5);

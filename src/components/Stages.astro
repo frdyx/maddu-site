@@ -71,13 +71,15 @@ const { stages, arrow = '▸', wrap = true, numbered = false } = Astro.props;
     background: var(--m-bg-2);
     border: 1px solid var(--m-line);
     border-radius: var(--m-radius);
-    border-left: 2px solid var(--m-fg-4);
     min-width: 0;
     flex-shrink: 0;
     transition: border-color 120ms, background 120ms, color 120ms;
     position: relative;
+    --m-tone: var(--m-fg-4);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
   }
-  .stage:hover { background: var(--m-bg-3); }
+  .stage:hover { background-color: var(--m-bg-3); }
   .stage.is-active {
     background: var(--m-bg-3);
     box-shadow: 0 0 0 1px var(--m-accent-dim), 0 0 24px rgba(208, 255, 0, 0.12);
@@ -114,16 +116,16 @@ const { stages, arrow = '▸', wrap = true, numbered = false } = Astro.props;
   }
 
   /* Tone variants — left bar color comes from the brand palette */
-  .stage--accent     { border-left-color: var(--m-accent); }
-  .stage--accent-2   { border-left-color: var(--m-accent-2); }
-  .stage--framework  { border-left-color: var(--m-event-framework); }
-  .stage--session    { border-left-color: var(--m-event-session); }
-  .stage--lane       { border-left-color: var(--m-event-lane); }
-  .stage--approval   { border-left-color: var(--m-event-approval); }
-  .stage--ok         { border-left-color: var(--m-ok); }
-  .stage--warn       { border-left-color: var(--m-warn); }
-  .stage--danger     { border-left-color: var(--m-danger); }
-  .stage--neutral    { border-left-color: var(--m-line); }
+  .stage--accent     { --m-tone: var(--m-accent); }
+  .stage--accent-2   { --m-tone: var(--m-accent-2); }
+  .stage--framework  { --m-tone: var(--m-event-framework); }
+  .stage--session    { --m-tone: var(--m-event-session); }
+  .stage--lane       { --m-tone: var(--m-event-lane); }
+  .stage--approval   { --m-tone: var(--m-event-approval); }
+  .stage--ok         { --m-tone: var(--m-ok); }
+  .stage--warn       { --m-tone: var(--m-warn); }
+  .stage--danger     { --m-tone: var(--m-danger); }
+  .stage--neutral    { --m-tone: var(--m-line); }
 
   .stage--accent     .stage-label,
   .stage--accent     .stage-num   { color: var(--m-accent); }

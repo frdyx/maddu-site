@@ -1,6 +1,5 @@
 ---
 import DocsLayout from '../../../layouts/DocsLayout.astro';
-import EventStream from '../../../components/EventStream.astro';
 ---
 
 <DocsLayout title="Fleet view" pathname="/docs/features/fleet" section="Features">
@@ -48,23 +47,15 @@ snyggare         v1.86.0    abandoned   7 releases</code></pre>
 
   <h2>On the record</h2>
   <p>
-    A staged upgrade writes one event per transition to the spine &mdash; the scan, the rendered
-    plan, a per-repo snapshot, the upgrade, and the doctor verdict. When a doctor comes back red the
-    run halts and the halt is recorded, so the whole delivery replays end to end.
+    <code>maddu fleet</code> itself is read-only and appends nothing. Each repo it upgrades runs
+    <code>maddu upgrade</code> and its doctor inside that repo, so the record of the upgrade lives on that
+    repo&rsquo;s own spine. The run stops at the first repo whose doctor comes back red.
   </p>
 
-  <EventStream
-    eyebrow="Fleet upgrade, plan to verify"
-    source=".maddu/events/2026-07-06.ndjson"
-    entries={[
-      { time: '08:31:04.210', type: 'FLEET_SCANNED',       tone: 'framework', payload: 'installs=9 · stale=4 · abandoned=1',              actor: 'operator' },
-      { time: '08:31:59.077', type: 'FLEET_PLAN_RENDERED', tone: 'accent',    payload: 'eligible=3 · blocked=2 · delta=+184KB',           actor: 'operator' },
-      { time: '08:32:40.512', type: 'FLEET_SNAPSHOT_TAKEN', tone: 'session',  payload: 'repo=frdyx · managed_bytes · spine=excluded',     actor: 'operator' },
-      { time: '08:32:41.883', type: 'FLEET_REPO_UPGRADED', tone: 'ok',        payload: 'repo=frdyx · v1.91.2→v1.93.0',                    actor: 'operator' },
-      { time: '08:32:44.601', type: 'DOCTOR_RAN',          tone: 'ok',        payload: 'repo=frdyx · gates=70 pass · 0 fail',             actor: 'doctor' },
-      { time: '08:33:12.940', type: 'FLEET_HALTED',        tone: 'danger',    payload: 'repo=snyggare · doctor=red · run stopped',        actor: 'doctor' },
-    ]}
-  />
+  <pre><code>$ maddu fleet                              # every registered install: version, stage, stale or not
+  $ maddu fleet upgrade --plan               # what would change in each repo, nothing written
+  $ maddu fleet upgrade --apply --only frdyx # runs maddu upgrade inside that repo, then its doctor
+  $ maddu fleet upgrade --apply --all        # repo by repo; stops at the first red doctor</code></pre>
 
   <h2>Related verbs</h2>
   <div class="dx-cards">

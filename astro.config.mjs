@@ -18,6 +18,8 @@ export default defineConfig({
     '/governance': '/docs/governance',
     '/hard-rules': '/docs/hard-rules',
     '/security': '/docs/security',
+    // /compare/temporal retired 2026-12-02 (compare audit) — keep inbound links working.
+    '/compare/temporal': '/compare',
   },
   markdown: {
     // The mirrored corpus is the only markdown we render. Shiki's default

@@ -4,7 +4,7 @@ import DocsLayout from '../../layouts/DocsLayout.astro';
 <DocsLayout title="Security" pathname="/docs/security" section="Core concepts">
   <h1>Security</h1>
   <p class="dx-lede">
-    Security here is structural, not advisory. The posture is load-bearing — if the rules don't hold, <code>maddu doctor</code> refuses to start. There's no "secure mode" toggle, because there's no other mode.
+    Security here is structural, not advisory. The posture is load-bearing — if the rules don't hold, <code>maddu doctor</code> fails, loudly, and names the rule. There's no "secure mode" toggle, because there's no other mode.
   </p>
 
   <div class="dx-note">
@@ -17,12 +17,12 @@ import DocsLayout from '../../layouts/DocsLayout.astro';
   <p>Isolation bounds blast radius — it doesn't eliminate compromise. A compromised worker can still leak its own credentials, so pair it with least-privilege keys.</p>
 
   <h2>Worker environment allowlist</h2>
-  <p>Spawned workers don't inherit your shell. The allowlist is default-deny: secret-keyed env vars — anything matching <code>*_TOKEN</code>, <code>*_KEY</code>, or <code>*_SECRET</code> patterns, plus provider-specific prefixes — are stripped at spawn unless explicitly allowed in the workspace governance config (<code>.maddu/config/governance.json</code>). The emitted <code>WORKER_ENV_APPLIED</code> event records how many vars were stripped and how many allowed.</p>
+  <p>Spawned workers don't inherit your shell. The allowlist is default-deny: provider credentials (<code>AWS_*</code>, <code>OPENAI_*</code>, <code>ANTHROPIC_API_KEY</code>, <code>GITHUB_TOKEN</code>, <code>GH_TOKEN</code>, <code>GITLAB_*</code>, <code>AZURE_*</code>, <code>GCP_*</code>, <code>STRIPE_*</code>) are stripped at spawn. The policy lives in <code>worker-env.json</code>; a lane gets an exception with <code>maddu trust env-allow &lt;VAR&gt; --lane &lt;id&gt;</code>, and the <code>worker-env-policy-coherent</code> gate fails doctor if a required deny prefix goes missing. The emitted <code>WORKER_ENV_FILTERED</code> event records which keys were denied and how many were allowed, keys only, never values.</p>
   <p>Vars the operator explicitly allowlists reach the worker at full scope. The allowlist is the contract; it doesn't protect you from a permissive allowlist you wrote yourself.</p>
 
   <h2>Secret scan on tool arguments</h2>
-  <p>Tool arguments pass a pattern scanner before any logging. AWS, OpenAI, Anthropic, GitHub, GitLab, and Slack token shapes are detected and the tool call is refused. Raw values never reach the spine — only a <code>SECRET_SCAN_BLOCKED</code> event carrying the pattern name, never the matched content, plus an operator notification.</p>
-  <p>Tokens that don't match a known pattern slip through. The pattern set is deliberately conservative — check the full threat model before relying on it for a novel provider.</p>
+  <p>Tool arguments pass a pattern scanner before any logging. AWS, OpenAI, Anthropic, GitHub, GitLab, Slack, Google API and Stripe keys, PEM private-key blocks, a high-entropy value next to a secret-looking key, and (since v1.156.0) five more shapes are detected, and the tool call is refused. Raw values never reach the spine: the refusal is a <code>TOOL_REFUSED</code> event with <code>reason: secret-detected</code> and the pattern type, never the matched content.</p>
+  <p>Tokens that don't match a known pattern slip through, and a worker's own stdout/stderr log files are not redacted: treat them as untrusted and rotate any credential a worker echoed. The pattern set is deliberately conservative, so check the full threat model before relying on it for a novel provider.</p>
   <p>Since v1.96.0 a <strong>central write-boundary sweep</strong> backs this up: every event's <code>data</code> is routed through the canonical redactor inside <code>spine.append</code> — one choke point covering every emit site, present and future — before the line is built and hashed. A key-aware rule redacts a long token under a sensitive key name (<code>password</code>, <code>apiKey</code>, …) that a value-only scan structurally misses. Clean data — the normal case — passes through by reference: zero clones, zero byte changes.</p>
 
   <h3>Five more shapes in the shared redactor (v1.156.0)</h3>
@@ -38,7 +38,7 @@ import DocsLayout from '../../layouts/DocsLayout.astro';
   <p>The near-misses are named and left alone: the shell&rsquo;s <code>pwd: error</code> line, <code>/etc/passwd</code>, <code>PWD=</code> and <code>OLDPWD=</code> paths, and env names like <code>npm_config_cache</code> or <code>hf_hub_download</code>. On the operator&rsquo;s 19,897-line spine the new patterns flag nothing. The stated cost runs the other way: code or prose that spells out a credential shape, such as <code>password: required</code>, can be over-redacted.</p>
 
   <h2>Device-bound OAuth tokens</h2>
-  <p>Tokens live in OS device-bound paths: <code>~/.config/maddu/auth/</code> with restrictive permissions on Linux/macOS, <code>%APPDATA%\maddu\auth\</code> on Windows. There is no cross-machine sync, by design — that's what turns one compromised laptop into N compromised sessions. <code>maddu export</code> scrubs auth paths from any bundle; <code>maddu import</code> refuses to overwrite an existing token path (Rule #6).</p>
+  <p>Tokens live in OS device-bound paths: <code>~/.config/maddu/auth/</code> with restrictive permissions on Linux/macOS, <code>%APPDATA%\maddu\auth\</code> on Windows. There is no cross-machine sync, by design — that's what turns one compromised laptop into N compromised sessions. There is no token-export path: <code>maddu export</code> emits OpenTelemetry logs only, and keys are added locally with <code>maddu auth add</code> (Rule #6).</p>
   <p>A user who manually copies the token file across machines defeats this. The framework refuses; the operator can always reach around it. Treat the policy as the contract, not the wall.</p>
 
   <h2>Supply-chain pinning</h2>
@@ -46,18 +46,17 @@ import DocsLayout from '../../layouts/DocsLayout.astro';
   <p>Pinning protects against post-release tamper of a specific version. It doesn't catch a dependency that was published malicious from day one — that's the review-before-install problem, not the pin-on-install problem.</p>
 
   <h2>MCP gallery provenance</h2>
-  <p>MCP servers are tools agents reach for at runtime. If an agent could pull an arbitrary MCP server from npm or a URL, it would bypass dependency pinning entirely. Instead, servers come from a curated template gallery shipping JSON descriptors with SHA256 provenance. The operator installs via <code>maddu mcp install &lt;template&gt;</code>; anything else is refused. The gallery is small, hand-curated, and version-pinned.</p>
-  <p>Anything in the gallery is trusted by definition — curation is the bottleneck. Treat the gallery list as a security-critical surface.</p>
+  <p>MCP servers are tools agents reach for at runtime. If an agent could pull an arbitrary MCP server from npm or a URL, it would bypass dependency pinning entirely. Instead, MCP ingress is approval-gated. Gallery templates (<code>maddu mcp install &lt;template&gt;</code>) ship with SHA256 provenance, and a tampered template records <code>MCP_PROVENANCE_MISMATCH</code>. A server the operator registers by hand (<code>maddu mcp register</code>) is tagged operator-trusted and stays <strong>disabled until <code>maddu mcp approve &lt;name&gt;</code></strong>, recorded as <code>MCP_APPROVAL_GRANTED</code>. The <code>mcp-provenance-verified</code> gate fails doctor on an enabled server without approved provenance.</p>
+  <p>Provenance catches tampering at install; it says nothing about how an approved server behaves at runtime. The approval is the operator's judgment, and it is on the record.</p>
 
   <h2>The gauntlet</h2>
-  <p>The defenses above bound the blast radius of any single action. They don't stop a confidently wrong agent from chaining legitimate-looking actions — rolling back a deploy, dropping a table, force-pushing over your work. The gauntlet is the behavioral defense (Rule #9). Read-only actions pass through, still logged. Anything that mutates state must:</p>
+  <p>The defenses above bound the blast radius of any single action. They don't stop a confidently wrong agent from chaining legitimate-looking actions — rolling back a deploy, dropping a table, force-pushing over your work. The gauntlet (Rule #9) covers what fires <em>on its own</em>: a schedule, a daemon, a retry loop. Read-only commands may auto-fire freely. A command that mutates state may auto-fire only if:</p>
   <ul>
-    <li>be on the <code>triggers.json</code> allowlist,</li>
-    <li>respect its cooldown,</li>
-    <li>satisfy the active governance tier, and</li>
-    <li>emit a <code>TRIGGER_FIRED</code> event with <code>triggered_by</code> provenance.</li>
+    <li>it is declared <code>tier: 'mutating'</code> in the command registry (the <code>command-tier-discipline</code> gate checks this),</li>
+    <li>it has an explicit allowlist entry in <code>.maddu/config/triggers.json</code>, and</li>
+    <li>its cooldown since the last <code>TRIGGER_FIRED</code> for that trigger has passed.</li>
   </ul>
-  <p>Auto-fire without all four is structurally impossible. The gauntlet stops auto-fires; it doesn't stop an operator who manually approves every refusal in a panic. The point is to make confidently-wrong propagation visible and intentional. See <a href="/docs/governance">Governance</a> for the three tiers built on it &mdash; and, since v1.97.0, the <code>PreToolUse</code> discipline hook that <em>blocks</em> a mutating edit when the session ritual is stale.</p>
+  <p>The fire-time check in <code>schedule tick</code> enforces the last two, and a successful fire records <code>TRIGGER_FIRED</code> with <code>triggered_by</code> provenance. An agent's ordinary edits and tool calls go through approvals and the discipline hook instead. The gauntlet stops auto-fires; it doesn't stop an operator who manually approves every refusal in a panic. The point is to make confidently-wrong propagation visible and intentional. See <a href="/docs/governance">Governance</a> for the three tiers built on it &mdash; and, since v1.97.0, the <code>PreToolUse</code> discipline hook that <em>blocks</em> a mutating edit when the session ritual is stale.</p>
 
   <h2>Oversight &mdash; fed vs withheld</h2>
   <p>A defense that fires silently is invisible to the person accountable for the agent. When an auto-injectable skill is <strong>withheld</strong> &mdash; for example the URL-swap guard refuses a skill that points its body at an off-box, unreviewed link (<code>SKILL_INJECTION_REFUSED</code>) &mdash; that refusal used to live in the record but surface nowhere. The <strong>oversight surface</strong> (<code>maddu spine oversight</code> and the cockpit <code>oversight</code> route) lists each skill the agent was <em>fed</em> and each one <em>withheld</em>, with a per-item plain-language reason, so a non-technical operator can see what the agent was and wasn't handed &mdash; on a record they can verify themselves.</p>

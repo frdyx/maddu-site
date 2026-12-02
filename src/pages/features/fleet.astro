@@ -1,7 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import Callout from '../../components/Callout.astro';
-import EventStream from '../../components/EventStream.astro';
 import PageNext from '../../components/PageNext.astro';
 import CtaBlock from '../../components/CtaBlock.astro';
 ---
@@ -74,20 +73,13 @@ snyggare         v1.86.0    abandoned   7 releases</code></pre>
     <div class="container">
       <header class="section-head">
         <span class="eyebrow">§ 02 · On the record</span>
-        <h2>What a staged fleet upgrade looks like on the spine.</h2>
+        <h2>A staged fleet upgrade, from plan to halt.</h2>
+        <p><code>maddu fleet</code> itself is read-only and appends nothing. Each repo it upgrades records its own upgrade and doctor run on its own spine, and the run stops at the first repo whose doctor comes back red.</p>
       </header>
-      <EventStream
-        eyebrow="Fleet upgrade, plan to verify"
-        source=".maddu/events/2026-07-06.ndjson"
-        entries={[
-          { time: '08:31:04.210', type: 'FLEET_SCANNED',       tone: 'framework', payload: 'installs=9 · stale=4 · abandoned=1',              actor: 'operator' },
-          { time: '08:31:59.077', type: 'FLEET_PLAN_RENDERED', tone: 'accent',    payload: 'eligible=3 · blocked=2 · delta=+184KB',           actor: 'operator' },
-          { time: '08:32:40.512', type: 'FLEET_SNAPSHOT_TAKEN', tone: 'session',  payload: 'repo=frdyx · managed_bytes · spine=excluded',     actor: 'operator' },
-          { time: '08:32:41.883', type: 'FLEET_REPO_UPGRADED', tone: 'ok',        payload: 'repo=frdyx · v1.91.2→v1.93.0',                    actor: 'operator' },
-          { time: '08:32:44.601', type: 'DOCTOR_RAN',          tone: 'ok',        payload: 'repo=frdyx · gates=70 pass · 0 fail',             actor: 'doctor' },
-          { time: '08:33:12.940', type: 'FLEET_HALTED',        tone: 'danger',    payload: 'repo=snyggare · doctor=red · run stopped',        actor: 'doctor' },
-        ]}
-      />
+      <pre><code>$ maddu fleet                              # every registered install: version, stage, stale or not
+      $ maddu fleet upgrade --plan               # what would change in each repo, nothing written
+      $ maddu fleet upgrade --apply --only frdyx # runs maddu upgrade inside that repo, then its doctor
+      $ maddu fleet upgrade --apply --all        # repo by repo; stops at the first red doctor</code></pre>
       <p class="feat-note">
         Related verbs: <a href="/capabilities/fleet"><code>maddu fleet</code></a> · <a href="/capabilities/doctor"><code>maddu doctor</code></a> · <a href="/capabilities/upgrade"><code>maddu upgrade</code></a> · <a href="/capabilities/workspace"><code>maddu workspace</code></a>
       </p>
@@ -116,13 +108,15 @@ snyggare         v1.86.0    abandoned   7 releases</code></pre>
     padding: var(--m-space-4) var(--m-space-5);
     background: var(--m-bg-2);
     border: 1px solid var(--m-line);
-    border-left: 2px solid var(--m-accent);
     border-radius: var(--m-radius);
     font-family: var(--m-font-mono);
     font-size: 13px;
     line-height: 1.7;
     color: var(--m-fg-1);
     overflow-x: auto;
+    --m-tone: var(--m-accent);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
   }
   .feat-note {
     margin-top: var(--m-space-5);

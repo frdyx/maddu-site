@@ -9,16 +9,15 @@ import DocsLayout from '../../layouts/DocsLayout.astro';
 
   <h2>The gauntlet</h2>
   <p>
-    Every state-mutating auto-trigger walks the gauntlet before it can fire. It is the brake on the failure mode where an agent confidently propagates a wrong call across handoffs with nothing to stop it. Read-only actions pass straight through &mdash; still logged as events &mdash; while mutating actions walk every gate:
+    Every state-mutating <em>auto</em>-trigger (a schedule, a daemon, a retry loop) walks the gauntlet before it can fire. It is the brake on the failure mode where work keeps running away with nobody watching. Read-only commands may auto-fire freely; a mutating one has to clear three checks:
   </p>
   <ul>
-    <li><strong>Allowlist</strong> &mdash; the action must be listed in <code>triggers.json</code>, or it is refused with an <code>APPROVAL_REQUESTED</code> event.</li>
-    <li><strong>Cooldown</strong> &mdash; the trigger's cooldown must be respected, or it is refused.</li>
-    <li><strong>Tier</strong> &mdash; the governance tier decides whether the action needs operator approval, a conditional slice-stop check, or an auto-fire.</li>
-    <li><strong>Fire</strong> &mdash; a <code>TRIGGER_FIRED</code> event lands on the spine with a <code>triggered_by</code> provenance stamp.</li>
+    <li><strong>Command tier</strong> &mdash; the command is declared <code>tier: 'mutating'</code> in the command registry; the <code>command-tier-discipline</code> gate checks it.</li>
+    <li><strong>Allowlist</strong> &mdash; the command has an explicit entry in <code>.maddu/config/triggers.json</code>.</li>
+    <li><strong>Cooldown</strong> &mdash; the cooldown since the last <code>TRIGGER_FIRED</code> for that trigger has passed.</li>
   </ul>
   <p>
-    Either way, every mutating action ends up on the spine, with or without operator approval upstream. This is Rule #9, permanent since v0.19.0.
+    The fire-time check in <code>schedule tick</code> enforces the allowlist and cooldown, and a fire that succeeds records <code>TRIGGER_FIRED</code> with <code>triggered_by</code> provenance. This is Rule #9, permanent since v0.19.0. It governs what fires on its own; an agent's ordinary edits go through approvals and the discipline hook, and the governance tiers below are a separate layer.
   </p>
 
   <h2>The three tiers</h2>
@@ -108,11 +107,11 @@ plan new refused by 1 pre-plan gate; no plan was created</code></pre>
 
   <h2>The approval flow</h2>
   <p>
-    In strict and standard tiers, the approval gate runs at slice-stop. When a worker proposes a mutating action, the gauntlet records an <code>APPROVAL_REQUESTED</code> event (tool, args-shape, and why) and surfaces an approval card in the cockpit. The operator's call is logged on both sides:
+    When an agent wants to do something the operator should sanction &mdash; spawn a subprocess, write outside its lane, call an external API, run a destructive command &mdash; it asks first. The request lands on the spine as <code>APPROVAL_REQUESTED</code> (tool, summary) and shows up in the cockpit and in <code>maddu approval</code>. The answer is one event either way:
   </p>
   <ul>
-    <li><strong>Granted</strong> &mdash; <code>APPROVAL_GRANTED</code> lands, the worker proceeds, and it emits <code>TRIGGER_FIRED</code> with <code>triggered_by</code> provenance.</li>
-    <li><strong>Denied</strong> &mdash; <code>APPROVAL_DENIED</code> lands and the slice closes.</li>
+    <li><strong>Decided</strong> &mdash; <code>APPROVAL_DECIDED</code> lands with the <code>decision</code> (<code>allow-once</code>, <code>allow-always</code>, <code>deny</code>, <code>deny-always</code>) and the decider: the operator, or a standing policy that matched.</li>
+    <li><strong>Standing policy</strong> &mdash; an <code>allow-always</code> or <code>deny-always</code> answers future matching requests automatically, and each of those auto-decisions is still written as its own <code>APPROVAL_DECIDED</code>.</li>
   </ul>
   <p>
     A relaxed-tier workspace skips real-time gating, but the audit ledger reads the same way at the end. Replay reconstructs the full approval history deterministically.

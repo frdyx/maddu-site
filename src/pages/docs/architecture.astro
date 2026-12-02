@@ -67,12 +67,11 @@ flowchart TB
     end
 
     subgraph GAUNT["LAYER 6 · GAUNTLET (Rule #9)"]
-        G1{tier?}:::gate
+        G1{command tier?}:::gate
         G2{allowlist?}:::gate
         G3{cooldown?}:::gate
-        G4{governance tier}:::gate
         GFIRE["TRIGGER_FIRED + triggered_by"]:::approval
-        G1 -->|mutating| G2 --> G3 --> G4 --> GFIRE
+        G1 -->|mutating| G2 --> G3 --> GFIRE
     end
 
     subgraph WORK["LAYER 7 · WORKER ISOLATION"]
@@ -183,7 +182,7 @@ flowchart TB
 
   <h3>Layer 4 &mdash; Substrate loop</h3>
   <p>
-    The one mental model: register, claim, slice, stop, release, close. Every transition is exactly one event. Pipelines, coordinator, and autopilot all reduce to this loop at higher altitudes, which is what makes replay deterministic.
+    The one mental model: register, claim, slice, stop, release, close. Every step but the slice itself is exactly one event; the slice is the work, recorded by its stop. Pipelines, coordinator, and autopilot all reduce to this loop at higher altitudes, which is what makes replay deterministic.
   </p>
 
   <h3>Layer 5 &mdash; Lanes</h3>
@@ -193,7 +192,7 @@ flowchart TB
 
   <h3>Layer 6 &mdash; The gauntlet</h3>
   <p>
-    Rule #9 made operable. Read-only actions pass through and are still logged. State-mutating actions must be allowlisted, must respect cooldowns, must satisfy the governance tier, and must emit a <code>TRIGGER_FIRED</code> event with provenance. It is the brake on confidently-wrong propagation.
+    Rule #9 made operable, for what fires on its own (schedules, daemons, retry loops). Read-only commands may auto-fire freely. A state-mutating command auto-fires only if it is declared mutating, is allowlisted in <code>triggers.json</code> and has waited out its cooldown, and each fire records <code>TRIGGER_FIRED</code> with provenance. It is the brake on work running away unsupervised.
   </p>
 
   <h3>Layer 7 &mdash; Worker isolation</h3>

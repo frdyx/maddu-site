@@ -51,9 +51,9 @@ import DocsLayout from '../../layouts/DocsLayout.astro';
   </ul>
 
   <h3>6. No token export</h3>
-  <p>OAuth tokens live in OS device-bound paths — <code>~/.config/maddu/auth/</code> on Linux/macOS, <code>%APPDATA%\maddu\auth\</code> on Windows. <code>maddu export</code> scrubs them; <code>maddu import</code> refuses to overwrite them.</p>
+  <p>OAuth tokens live in OS device-bound paths — <code>~/.config/maddu/auth/</code> on Linux/macOS, <code>%APPDATA%\maddu\auth\</code> on Windows. There is no export path for them: <code>maddu export</code> emits OpenTelemetry logs only, and keys are added on the machine with <code>maddu auth add</code>.</p>
   <ul>
-    <li><strong>Enforced by:</strong> device-bound paths plus export/import contracts.</li>
+    <li><strong>Enforced by:</strong> device-bound paths and the absence of any token-export verb.</li>
     <li><strong>Deliberately absent:</strong> no cross-machine token sync, by design.</li>
   </ul>
 
@@ -74,16 +74,15 @@ import DocsLayout from '../../layouts/DocsLayout.astro';
   <h2>+1 — the permanent addition</h2>
 
   <h3>9. Every auto-trigger crosses the gauntlet</h3>
-  <p>Permanent since v0.19.0. No spine-, state-, or workspace-mutating command auto-fires without all four of:</p>
+  <p>Permanent since v0.19.0. No spine-, state-, or workspace-mutating command auto-fires (cron, schedule, daemon, retry loop) without all three of:</p>
   <ul>
     <li>a <code>tier:'mutating'</code> entry,</li>
     <li>an allowlist entry in <code>.maddu/config/triggers.json</code>,</li>
-    <li>a respected cooldown, and</li>
-    <li>a <code>TRIGGER_FIRED</code> event carrying <code>triggered_by</code> provenance.</li>
+    <li>a respected cooldown since the last <code>TRIGGER_FIRED</code> for that trigger.</li>
   </ul>
-  <p>This is the rule that prevents the "confidently wrong, unsupervised, running away" failure mode. Read-only actions pass through (still logged); anything that mutates state must satisfy every gate. See <a href="/docs/governance">Governance</a> for the gauntlet in full.</p>
+  <p>This is the rule that prevents the "confidently wrong, unsupervised, running away" failure mode. Read-only commands may auto-fire freely; a mutating auto-fire must clear all three, and a successful fire records <code>TRIGGER_FIRED</code> with <code>triggered_by</code> provenance. See <a href="/docs/governance">Governance</a> for the gauntlet in full.</p>
   <ul>
-    <li><strong>Enforced by:</strong> <code>strict-mode-approval-active</code> plus <code>triggers.json</code>.</li>
+    <li><strong>Enforced by:</strong> the <code>command-tier-discipline</code> gate, plus the fire-time check in <code>schedule tick</code> against <code>triggers.json</code>.</li>
     <li><strong>Deliberately absent:</strong> no unsupervised auto-fire path around the gauntlet.</li>
   </ul>
 

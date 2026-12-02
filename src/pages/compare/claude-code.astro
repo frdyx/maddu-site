@@ -3,8 +3,19 @@ import Layout from '../../layouts/Layout.astro';
 import Callout from '../../components/Callout.astro';
 import PageNext from '../../components/PageNext.astro';
 import CtaBlock from '../../components/CtaBlock.astro';
-import CapabilityMatrix from '../../components/CapabilityMatrix.astro';
 import { DOCTOR_GATES } from '../../data/stats';
+
+// Competitor facts on this page were re-checked 2026-12-02 against Anthropic's
+// own docs (see the § 03 table and the inline comments). Máddu facts are read
+// from framework tag v1.158.0 (README, CHANGELOG, docs/44-session-hooks.md).
+const facts = [
+  { claim: 'Lifecycle hooks span roughly thirty events; a PreToolUse hook can block a tool call', src: 'code.claude.com/docs/en/hooks', href: 'https://code.claude.com/docs/en/hooks' },
+  { claim: 'Agent teams are experimental and disabled by default', src: 'code.claude.com/docs/en/agent-teams', href: 'https://code.claude.com/docs/en/agent-teams' },
+  { claim: 'CLAUDE.md plus auto memory that Claude writes from your corrections', src: 'code.claude.com/docs/en/memory', href: 'https://code.claude.com/docs/en/memory' },
+  { claim: 'Native OpenTelemetry export of metrics and events', src: 'code.claude.com/docs/en/monitoring-usage', href: 'https://code.claude.com/docs/en/monitoring-usage' },
+  { claim: 'Compliance API exposes session transcripts — Enterprise only, some coverage in beta', src: 'platform.claude.com · compliance-sessions', href: 'https://platform.claude.com/docs/en/manage-claude/compliance-sessions' },
+  { claim: 'Not open source — the repository licence reserves all rights', src: 'github.com/anthropics/claude-code · LICENSE.md', href: 'https://github.com/anthropics/claude-code/blob/main/LICENSE.md' },
+];
 ---
 
 <Layout title="Máddu + Claude Code" pathname="/compare/claude-code">
@@ -17,9 +28,9 @@ import { DOCTOR_GATES } from '../../data/stats';
         <span class="eyebrow-sep">·</span>
         <span class="eyebrow-dim">layer on top</span>
       </div>
-      <h1>Máddu + Claude Code. <span class="dim-h1">The agent, and the record it leaves.</span></h1>
+      <h1>Máddu + Claude Code. <span class="dim-h1">The agent, and an account it doesn't write alone.</span></h1>
       <p class="lede">
-        This isn't a versus. Claude Code is the best CLI coding agent shipping, and Máddu is the governance layer its own hooks attach to. The agent does the work; the spine remembers what was allowed.
+        Keep Claude Code as the agent. Add Máddu so its work lands on a hash-chained record in your repo, checked by gates the agent doesn't grade itself. Claude Code's own hooks are the attachment point.
       </p>
     </div>
   </section>
@@ -28,18 +39,21 @@ import { DOCTOR_GATES } from '../../data/stats';
     <div class="container">
       <header class="section-head">
         <span class="eyebrow">§ 01 · What Claude Code is</span>
-        <h2>A best-in-class agent with native governance hooks.</h2>
+        <h2>A strong agent with a deep hook surface.</h2>
+        <!-- checked 2026-12-02 · sources: code.claude.com/docs/en/{hooks,agent-teams,sub-agents,memory,monitoring-usage}; platform.claude.com compliance-sessions; github.com/anthropics/claude-code LICENSE.md -->
         <p>
-          Claude Code is Anthropic's terminal coding agent, and it already ships a real orchestration surface: lifecycle hooks (SessionStart, SessionEnd, PreCompact and more), subagents, agent teams, and a memory system. Anthropic Dispatch — in beta for Pro and Max — lets you hand a task off from your phone and have Claude execute it on your desktop against your own files. Platform-native orchestration is not hypothetical; it is actively shipping. Máddu never competes with any of that.
+          Claude Code is Anthropic's terminal coding agent. It ships subagents, an experimental agent-teams mode, CLAUDE.md and auto memory, native OpenTelemetry export, and a lifecycle hook surface of roughly thirty events, where a PreToolUse hook can block a tool call outright. Enterprise plans add a Compliance API that exposes session transcripts. It is not open source. Máddu competes with none of this; it attaches to it.
         </p>
       </header>
 
       <div class="vs-honest">
         <h4>Where Claude Code is stronger — plainly</h4>
         <ul>
-          <li>It is a best-in-class agent — the reasoning, tool use, and editing quality are the reason you're here.</li>
-          <li>Its native hooks are deterministic, first-party, and free — no extra layer needed to fire them.</li>
-          <li>Its ecosystem and release velocity dwarf Máddu's, and Dispatch is extending it into phone-to-desktop orchestration.</li>
+          <li>It is the agent. Reasoning, tool use and editing are why you're here; Máddu writes no code.</li>
+          <li>Its hooks run in-process and can block a tool call. Máddu's own enforcement rides on them.</li>
+          <!-- checked 2026-12-02 · code.claude.com/docs/en/monitoring-usage, /analytics; platform.claude.com compliance-sessions -->
+          <li>Native OpenTelemetry, team analytics and an Enterprise Compliance API give org-level visibility Máddu doesn't attempt.</li>
+          <li>Its release pace and user base are far beyond a young project's.</li>
         </ul>
       </div>
     </div>
@@ -49,35 +63,35 @@ import { DOCTOR_GATES } from '../../data/stats';
     <div class="container">
       <header class="section-head">
         <span class="eyebrow">§ 02 · Where Máddu differs</span>
-        <h2>Hooks fire in the session. The spine outlives it.</h2>
+        <h2>Hooks fire in the session. The record outlives it.</h2>
       </header>
       <div class="grid-3">
         <div class="panel">
           <div class="panel-head">
-            <span class="panel-title">A record that survives the tool</span>
+            <span class="panel-title">A record the agent doesn't own</span>
             <span class="panel-aside">tamper-detecting</span>
           </div>
-          <p>Hooks and memory live inside Claude Code's world. Máddu's governance history is a hash-chained, append-only spine in <code>.maddu/</code> — it travels with <code>git clone</code>, verifies with <code>maddu spine verify</code>, and is still there after you swap the agent or the vendor churns.</p>
+          <p>Transcripts and telemetry are the agent's own account. Máddu appends sessions, lane claims, approvals and gate results to a hash-chained spine in <code>.maddu/</code>. <code>maddu spine verify</code> fails on an interior edit; the chain is unkeyed, so it detects edits rather than preventing them.</p>
         </div>
         <div class="panel">
           <div class="panel-head">
-            <span class="panel-title">One policy across runtimes</span>
-            <span class="panel-aside">Codex · Gemini too</span>
-          </div>
-          <p>Native hooks bind you to one agent. Máddu is the same spine, the same {DOCTOR_GATES} deterministic gates, and the same approvals ledger whether the work ran under Claude Code, Codex, or Gemini. Your governance doesn't get rewritten when the tool does.</p>
-        </div>
-        <div class="panel">
-          <div class="panel-head">
-            <span class="panel-title">Hooks wired to the spine</span>
+            <span class="panel-title">Hooks wired to the loop</span>
             <span class="panel-aside">maddu hooks install</span>
           </div>
-          <p>Máddu uses Claude Code's own machinery: <code>maddu hooks install</code> wires SessionStart to auto-register a session on the spine and PreCompact to checkpoint governance before context is compacted. Nothing intercepted, nothing proxied — the agent's hooks feed the record cooperatively.</p>
+          <p>One command wires SessionStart, SessionEnd, PreCompact and PreToolUse. Sessions register themselves, a governance checkpoint lands before compaction, and a mutating edit is held when the ritual is stale. Tier-scaled, fails open, and never blocks the remedy.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Checks the agent doesn't grade</span>
+            <span class="panel-aside">{DOCTOR_GATES} gates + ci</span>
+          </div>
+          <p><code>maddu ci</code> runs the deterministic gates headlessly, with no LLM and no network, and goes red only on gates you pinned. <code>maddu spine verify --replay &lt;sha&gt;</code> re-runs your declared checks in a clean checkout of that exact commit.</p>
         </div>
       </div>
 
       <Callout tone="accent" title="Layer on top, never against" tag="the framing">
         <p>
-          Everything Anthropic ships to make Claude Code a better agent makes Máddu more useful, not less — more sessions, more subagents, more Dispatch handoffs are more events worth recording. Máddu's job starts exactly where Claude Code's session ends: keeping a durable, repo-owned account of what happened after the tab closes.
+          Everything Anthropic ships to make Claude Code better makes Máddu more useful. The split is about witnesses: Claude Code reports what it did, and Máddu keeps a repo-owned record and runs the checks, so the agent isn't the sole narrator of its own work. It is cooperative, though. The hooks fail open, and work done outside them can still happen off the record.
         </p>
       </Callout>
     </div>
@@ -85,12 +99,21 @@ import { DOCTOR_GATES } from '../../data/stats';
 
   <section class="section">
     <div class="container">
-      <CapabilityMatrix
-        players={['claude-code']}
-        eyebrow="§ 03 · The matrix"
-        title="Axis by axis."
-        subtitle="The fifteen research axes, focused on this matchup. Conservative marks — shipped, documented surfaces only."
-      />
+      <header class="section-head">
+        <span class="eyebrow">§ 03 · Checked facts</span>
+        <h2>What we checked, and where.</h2>
+        <p>Read from Anthropic's own documentation on 2 December 2026. Products move fast; re-check a row before you rely on it.</p>
+      </header>
+      <div class="facts-wrap">
+        <table class="facts">
+          <thead><tr><th scope="col">Claude Code, as documented</th><th scope="col">Source</th></tr></thead>
+          <tbody>
+            {facts.map((f) => (
+              <tr><td>{f.claim}</td><td class="src"><a href={f.href} rel="noopener">{f.src}</a></td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 
@@ -106,9 +129,9 @@ import { DOCTOR_GATES } from '../../data/stats';
             <span class="panel-title">Claude Code alone is enough when</span>
           </div>
           <ul class="vs-list">
-            <li>You're a single developer on a single tool, not switching runtimes</li>
-            <li>There is no audit requirement — nobody will ever ask what was allowed and when</li>
-            <li>The session's own memory and hooks cover everything you need to remember</li>
+            <li>You're one developer on one tool, and nobody will ask for an account of the work</li>
+            <li>Transcripts and telemetry answer every question you have</li>
+            <li>You'd rather not run a session ritual at all</li>
           </ul>
         </div>
         <div class="panel">
@@ -116,14 +139,14 @@ import { DOCTOR_GATES } from '../../data/stats';
             <span class="panel-title">Add Máddu when</span>
           </div>
           <ul class="vs-list">
-            <li>The governance record must outlive the session — and the vendor</li>
-            <li>You run more than one runtime and want one policy across all of them</li>
-            <li>You're running parallel lanes and need exclusive claims, not colliding sessions</li>
+            <li>Someone other than the agent has to be able to check what happened</li>
+            <li>You want gates and a CI rail that read the record, not the chat summary</li>
+            <li>The record must survive the session, the tool, and a move to Codex</li>
           </ul>
         </div>
       </div>
       <p class="feat-note">
-        Related: <a href="/features/worktrees">worktree lanes</a> · <a href="/features/autonomy">earned autonomy</a> · <a href="/features/ci">governance in CI</a> · <a href="/hard-rules">the hard rules</a>
+        Related: <a href="/features/discipline">session discipline</a> · <a href="/features/ci">governance in CI</a> · <a href="/threat-model">the threat model</a> · <a href="/hard-rules">the hard rules</a>
       </p>
     </div>
   </section>
@@ -131,7 +154,7 @@ import { DOCTOR_GATES } from '../../data/stats';
   <PageNext
     eyebrow="Next comparison"
     title="Máddu + Codex CLI."
-    hint="The governance mode OpenAI declined to build — and the hooks that make it possible anyway."
+    hint="The sandbox bounds the agent. The record checks it."
     href="/compare/codex-cli"
     tone="accent"
   />
@@ -143,9 +166,10 @@ import { DOCTOR_GATES } from '../../data/stats';
     padding: var(--m-space-4) var(--m-space-5);
     background: var(--m-bg-2);
     border: 1px solid var(--m-line);
-    border-left: 2px solid var(--m-warn);
     border-radius: var(--m-radius);
-    max-width: 720px;
+    --m-tone: var(--m-warn);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
   }
   .vs-honest h4 {
     margin: 0 0 var(--m-space-2);
@@ -159,6 +183,22 @@ import { DOCTOR_GATES } from '../../data/stats';
   .vs-honest li { font-size: 13.5px; color: var(--m-fg-1); }
   .vs-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
   .vs-list li { font-size: 13.5px; color: var(--m-fg-1); line-height: 1.5; }
+  .facts-wrap { overflow-x: auto; }
+  .facts-wrap + .vs-honest { margin-top: var(--m-space-5); }
+  .facts td.name { font-weight: 600; color: var(--m-fg-0); white-space: nowrap; }
+  .facts { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 13.5px; }
+  .facts th, .facts td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--m-line); }
+  .facts th {
+    font-family: var(--m-font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--m-fg-3);
+  }
+  .facts td { color: var(--m-fg-1); line-height: 1.5; }
+  .facts td.src { font-family: var(--m-font-mono); font-size: 11.5px; color: var(--m-fg-3); }
+  .facts td.src a { color: inherit; }
   .feat-note {
     margin-top: var(--m-space-5);
     font-size: 13px;

@@ -300,7 +300,7 @@ const totalVerbs = areas.reduce((sum, a) => sum + a.verbs.length, 0);
 
 <style>
   .page-head { padding: var(--m-space-16) 0 var(--m-space-8); }
-  .lede { font-size: 17px; color: var(--m-fg-0); max-width: 68ch; }
+  .lede { font-size: 17px; color: var(--m-fg-0); max-width: min(80ch, 100%); }
   .dim-h1 { color: var(--m-fg-3); font-weight: 400; }
 
   .cap-stats {
@@ -484,8 +484,10 @@ const totalVerbs = areas.reduce((sum, a) => sum + a.verbs.length, 0);
     color: var(--m-fg-2);
     font-size: 12.5px;
     line-height: 1.6;
-    border-left: 2px solid var(--m-line);
     padding-left: var(--m-space-3);
+    --m-tone: var(--m-line);
+    border-top: 1px solid color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
   }
   .cap-verbs {
     list-style: none;

@@ -71,15 +71,16 @@ distilled 4 corrections · 2 project facts → CLAUDE.md · 2 patterns → memor
     <div class="container">
       <header class="section-head">
         <span class="eyebrow">§ 02 · On the record</span>
-        <h2>What learning and federating looks like on the spine.</h2>
+        <h2>What learning looks like on the spine.</h2>
       </header>
       <EventStream
-        eyebrow="Distil, import, then federate"
+        eyebrow="Mine, judge, write, import"
         source=".maddu/events/2026-07-05.ndjson"
         entries={[
-          { time: '15:41:12.006', type: 'LESSON_DISTILLED',         tone: 'accent',   payload: 'pair=eslint-flat-config · target=CLAUDE.md · type=project-fact', actor: 'claude-code' },
+          { time: '15:41:11.204', type: 'LEARN_MINED',              tone: 'framework', payload: 'mined=41 · paired=6 · candidates=6',                        actor: 'claude-code' },
+          { time: '15:41:11.880', type: 'LEARN_JUDGED',             tone: 'accent',   payload: 'category=project-fact · verdict=keep · destination=agent-file', actor: 'worker-1' },
+          { time: '15:41:12.006', type: 'LEARN_CORRECTION_WRITTEN', tone: 'ok',       payload: 'category=project-fact · file=CLAUDE.md',                     actor: 'claude-code' },
           { time: '15:41:12.220', type: 'VENDOR_MEMORY_IMPORTED',   tone: 'session',  payload: 'source=claude-memory · adopted=3 · deduped=5 · preview=false', actor: 'claude-code' },
-          { time: '15:52:03.771', type: 'LESSON_FEDERATED',         tone: 'ok',        payload: 'lesson=win-path-quoting · repos=3 · redacted · approved', actor: 'operator' },
         ]}
       />
       <p class="feat-note">
@@ -107,13 +108,15 @@ distilled 4 corrections · 2 project facts → CLAUDE.md · 2 patterns → memor
     padding: var(--m-space-4) var(--m-space-5);
     background: var(--m-bg-2);
     border: 1px solid var(--m-line);
-    border-left: 2px solid var(--m-accent);
     border-radius: var(--m-radius);
     font-family: var(--m-font-mono);
     font-size: 13px;
     line-height: 1.7;
     color: var(--m-fg-1);
     overflow-x: auto;
+    --m-tone: var(--m-accent);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
   }
   .feat-note {
     margin-top: var(--m-space-5);

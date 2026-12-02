@@ -119,9 +119,9 @@ wired SessionStart · SessionEnd · PreCompact · PreToolUse into .claude/settin
         eyebrow="Session start to close, checkpoint in between"
         source=".maddu/events/2026-07-05.ndjson"
         entries={[
-          { time: '08:31:04.212', type: 'SESSION_REGISTERED',      tone: 'session',  payload: 'role=implementer · trigger=SessionStart',              actor: 'claude-code' },
-          { time: '09:02:47.883', type: 'SLICE_STOPPED',           tone: 'approval', payload: 'targets=discipline.astro · gates=7 pass',              actor: 'claude-code' },
-          { time: '09:18:22.109', type: 'COMPACTION_CHECKPOINT',   tone: 'accent',   payload: 'trigger=auto · anchor=SLICE_STOPPED@09:02 · approvals=0', actor: 'claude-code' },
+          { time: '08:31:04.212', type: 'SESSION_AUTO_REGISTERED', tone: 'session',  payload: 'role=implementer · source=SessionStart',              actor: 'claude-code' },
+          { time: '09:02:47.883', type: 'SLICE_STOP',           tone: 'approval', payload: 'targets=discipline.astro · gates=7 pass',              actor: 'claude-code' },
+          { time: '09:18:22.109', type: 'COMPACTION_CHECKPOINT',   tone: 'accent',   payload: 'trigger=auto · anchor=SLICE_STOP@09:02 · approvals=0', actor: 'claude-code' },
           { time: '09:44:51.640', type: 'SESSION_CLOSED',          tone: 'session',  payload: 'trigger=SessionEnd · duration=73m',                    actor: 'claude-code' },
         ]}
       />
@@ -156,13 +156,15 @@ wired SessionStart · SessionEnd · PreCompact · PreToolUse into .claude/settin
     padding: var(--m-space-4) var(--m-space-5);
     background: var(--m-bg-2);
     border: 1px solid var(--m-line);
-    border-left: 2px solid var(--m-accent);
     border-radius: var(--m-radius);
     font-family: var(--m-font-mono);
     font-size: 13px;
     line-height: 1.7;
     color: var(--m-fg-1);
     overflow-x: auto;
+    --m-tone: var(--m-accent);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
   }
   .feat-note {
     margin-top: var(--m-space-5);

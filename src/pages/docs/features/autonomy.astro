@@ -48,7 +48,7 @@ import EventStream from '../../../components/EventStream.astro';
     entries={[
       { time: '11:20:08.114', type: 'AUTONOMY_SCORED',          tone: 'accent',   payload: 'lane=cockpit-shell · wilson=0.79 · clean=41 · dirty=3',   actor: 'operator' },
       { time: '11:20:08.142', type: 'AUTONOMY_RECOMMENDATION',  tone: 'approval', payload: 'lane=cockpit-shell · observe→established · thresholds=hash:9f2c', actor: 'operator' },
-      { time: '11:22:47.663', type: 'GOVERNANCE_SET',           tone: 'ok',       payload: 'tier=standard · by=operator · source=recommendation',    actor: 'operator' },
+      { time: '11:22:47.663', type: 'GOVERNANCE_MODE_CHANGED',  tone: 'ok',       payload: 'from=strict · to=standard · by=operator',    actor: 'operator' },
     ]}
   />
 

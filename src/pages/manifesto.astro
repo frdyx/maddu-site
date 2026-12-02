@@ -82,7 +82,7 @@ import PageNext from '../components/PageNext.astro';
           The most dangerous failure mode in agentic systems isn't crashes. It's confident, unsupervised propagation: a triage agent misdiagnoses a database timeout as a bad deployment, hands off to a deployment agent, which rolls back a perfectly fine change. By the time a human looks up, there are three downstream actions to undo and nobody can say where the chain went wrong.
         </p>
         <p>
-          So Máddu has the gauntlet — Rule #9. Anything that mutates state must be on an allowlist, must respect its cooldown, must satisfy the active governance tier, and must leave a provenance-stamped event behind. Confidence costs a checkpoint. Auto-fire without all four is structurally impossible.
+          So Máddu has the gauntlet — Rule #9. Nothing that mutates state fires on its own unless it is declared mutating, is on an allowlist, and has waited out its cooldown, and every fire leaves a provenance-stamped event behind. Confidence costs a checkpoint.
         </p>
         <p>
           This doesn't prevent the bad decision. No orchestrator can. It prevents the bad decision from <em>running away unsupervised</em>, and makes the cleanup a replay rather than a forensic argument. The point is to make confidently-wrong propagation <strong>visible and intentional</strong>, not to physically stop the operator from authoring damage.
@@ -159,7 +159,6 @@ import PageNext from '../components/PageNext.astro';
     letter-spacing: -0.025em;
     color: var(--m-fg-0);
     margin: 0 0 var(--m-space-6);
-    max-width: 18ch;
   }
   .m-title em {
     color: var(--m-accent);
@@ -172,7 +171,6 @@ import PageNext from '../components/PageNext.astro';
     font-size: 14px;
     color: var(--m-accent-2);
     letter-spacing: 0.04em;
-    max-width: 60ch;
     margin: 0;
     padding-top: var(--m-space-5);
     border-top: 1px solid var(--m-line-soft);
@@ -205,7 +203,6 @@ import PageNext from '../components/PageNext.astro';
     color: var(--m-fg-0);
     text-transform: none;
     margin: 0 0 var(--m-space-6);
-    max-width: 22ch;
   }
 
   .m-section p {
@@ -213,7 +210,7 @@ import PageNext from '../components/PageNext.astro';
     font-size: 17px;
     line-height: 1.65;
     color: var(--m-fg-1);
-    max-width: 64ch;
+    max-width: min(66ch, 100%);
     margin: 0 0 var(--m-space-4);
   }
   .m-section p strong { color: var(--m-fg-0); font-weight: 600; }

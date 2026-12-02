@@ -171,7 +171,7 @@ const desc = v.summary
   .page-head { padding: var(--m-space-16) 0 var(--m-space-8); }
   .eyebrow-link { text-decoration: none; }
   .eyebrow-link:hover { color: var(--m-accent); }
-  .lede { font-size: 17px; color: var(--m-fg-0); max-width: 70ch; }
+  .lede { font-size: 17px; color: var(--m-fg-0); max-width: min(80ch, 100%); }
 
   .verb-h1 { margin: 0 0 var(--m-space-5); }
   .verb-cmd {
@@ -187,7 +187,6 @@ const desc = v.summary
     border-top: 1px solid var(--m-line-soft);
     padding-top: var(--m-space-5);
     margin-bottom: var(--m-space-8);
-    max-width: 76ch;
   }
   .ent-head { margin-bottom: var(--m-space-4); }
   .ent-prose { font-size: 15px; line-height: 1.6; color: var(--m-fg-1); margin: 0 0 var(--m-space-3); }
@@ -204,22 +203,27 @@ const desc = v.summary
   .ent-charter summary:hover { color: var(--m-accent-2); }
   .ent-charter[open] summary { color: var(--m-accent-2); margin-bottom: var(--m-space-2); }
   .ent-charter p {
+    max-width: min(80ch, 100%); /* running prose on a wide page */
     margin: 0;
     color: var(--m-fg-2);
     font-size: 13px;
     line-height: 1.6;
-    border-left: 2px solid var(--m-line);
     padding-left: var(--m-space-3);
+    --m-tone: var(--m-line);
+    border-top: 1px solid color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
   }
 
   .ent-cli {
     background: var(--m-bg-1);
     border: 1px solid var(--m-line);
-    border-left: 2px solid var(--m-accent);
     border-radius: var(--m-radius);
     padding: var(--m-space-4) var(--m-space-5);
     overflow-x: auto;
     margin: 0 0 var(--m-space-3);
+    --m-tone: var(--m-accent);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
   }
   .ent-cli code {
     font-family: var(--m-font-mono);
@@ -237,7 +241,7 @@ const desc = v.summary
   .ent-src a { color: var(--m-accent-2); text-decoration: none; }
   .ent-src a:hover { text-decoration: underline; }
 
-  .ent-note { font-size: 13.5px; line-height: 1.6; color: var(--m-fg-2); margin: 0; }
+  .ent-note { font-size: 13.5px; line-height: 1.6; color: var(--m-fg-2); margin: 0; max-width: min(72ch, 100%); }
   .ent-note--canonical {
     background: var(--m-bg-2);
     border: 1px dashed var(--m-line);
@@ -267,13 +271,15 @@ const desc = v.summary
     gap: var(--m-space-4);
     background: var(--m-bg-2);
     border: 1px solid var(--m-line);
-    border-left: 2px solid var(--m-accent-2);
     border-radius: var(--m-radius);
     padding: var(--m-space-4) var(--m-space-5);
     text-decoration: none;
     transition: background 120ms, border-color 120ms;
+    --m-tone: var(--m-accent-2);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
   }
-  .ent-doc:hover { background: var(--m-bg-3); border-left-color: var(--m-accent); }
+  .ent-doc:hover { background-color: var(--m-bg-3); --m-tone: var(--m-accent); }
   .ent-doc-glyph { font-family: var(--m-font-mono); font-size: 22px; color: var(--m-accent-2); }
   .ent-doc-body { display: flex; flex-direction: column; gap: 2px; }
   .ent-doc-file { font-family: var(--m-font-mono); font-size: 14px; color: var(--m-fg-0); }
@@ -285,7 +291,6 @@ const desc = v.summary
     gap: var(--m-space-4);
     border-top: 1px solid var(--m-line-soft);
     padding-top: var(--m-space-5);
-    max-width: 76ch;
   }
   .ent-nav-link {
     display: flex;

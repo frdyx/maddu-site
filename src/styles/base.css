@@ -3,6 +3,27 @@
 
 @import './tokens.css';
 
+/* ── Toned surfaces (replaces side stripes) ───────────────────────
+ * A surface says accent / ok / warn / danger with a 1 px top hairline
+ * plus a top-left corner glow of the same hue. Glow and border come from
+ * one --m-tone, so they're always one light source. Each rule sets
+ * --m-tone, border-top-color and the radial background-image; variants
+ * change only --m-tone. A thick coloured border down one side is the
+ * generated-UI tell this replaces (same move as cockpit v1.153.0). */
+@property --m-tone {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: transparent;
+}
+
+/* ── Measure (line length) ────────────────────────────────────────
+ * A ch cap is a reading-comfort device for running prose ONLY. Headings,
+ * leads, labels and anything already inside a card get no cap. Each cap
+ * uses min(…, 100%) so it switches itself off in narrow containers. */
+.measure        { max-width: min(66ch, 100%); }
+.measure-narrow { max-width: min(52ch, 100%); }
+.measure-wide   { max-width: min(80ch, 100%); }
+
 /* ── Self-hosted IBM Plex ─────────────────────────────────────────
  * Files live in public/fonts/, fetched by scripts/fetch-fonts.sh.
  * `font-display: swap` keeps text visible while the binary loads;
@@ -149,7 +170,7 @@ h1 { font-size: var(--m-type-h1); letter-spacing: -0.015em; }
 h2 { font-size: var(--m-type-h2); margin-top: var(--m-space-12); }
 h3 { font-size: var(--m-type-h3); margin-top: var(--m-space-8); color: var(--m-fg-0); text-transform: uppercase; letter-spacing: 0.06em; font-size: 13px; }
 
-p { margin: 0 0 var(--m-space-4); max-width: 72ch; color: var(--m-fg-1); }
+p { margin: 0 0 var(--m-space-4); color: var(--m-fg-1); }
 p strong { color: var(--m-fg-0); font-weight: 600; }
 em { color: var(--m-fg-0); font-style: normal; border-bottom: 1px dashed var(--m-line); padding-bottom: 1px; }
 
@@ -172,13 +193,15 @@ code, pre {
 pre {
   background: var(--m-bg-2);
   border: 1px solid var(--m-line);
-  border-left: 2px solid var(--m-accent);
   padding: var(--m-space-4) var(--m-space-5);
   overflow-x: auto;
   margin: 0 0 var(--m-space-5);
   line-height: 1.55;
   color: var(--m-fg-0);
   border-radius: var(--m-radius);
+  --m-tone: var(--m-accent);
+  border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+  background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
 }
 
 hr {
@@ -418,7 +441,7 @@ hr {
   margin-top: var(--m-space-3);
   font-size: 15px;
   color: var(--m-fg-1);
-  max-width: 68ch;
+  max-width: min(80ch, 100%); /* a section deck, not body copy */
 }
 
 /* ── Two-up split — "what fails / what works" pattern ──────────────── */
@@ -445,9 +468,9 @@ hr {
   color: var(--m-fg-3);
   margin: 0 0 var(--m-space-3);
 }
-.split-col--fails { border-left: 2px solid var(--m-danger); }
+.split-col--fails { --m-tone: var(--m-danger); border-top: 1px solid color-mix(in srgb, var(--m-tone) 65%, var(--m-line)); background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%); }
 .split-col--fails h4 { color: var(--m-danger); }
-.split-col--works { border-left: 2px solid var(--m-ok); }
+.split-col--works { --m-tone: var(--m-ok); border-top: 1px solid color-mix(in srgb, var(--m-tone) 65%, var(--m-line)); background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%); }
 .split-col--works h4 { color: var(--m-ok); }
 .split-col ul { margin: 0; padding-left: 18px; }
 .split-col li { color: var(--m-fg-1); font-size: 13.5px; margin-bottom: 6px; }

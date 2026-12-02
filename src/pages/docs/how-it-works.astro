@@ -14,8 +14,9 @@ import EventStream from '../../components/EventStream.astro';
 
   <h2>The substrate loop</h2>
   <p>
-    Six transitions bound every unit of work. Each one writes exactly one event to the
-    <strong>spine</strong> &mdash; the append-only event log on disk &mdash; so any run
+    Six steps bound every unit of work. Five of them append one event each to the
+    <strong>spine</strong> &mdash; the append-only event log on disk &mdash; and the slice itself is the work between
+    <code>LANE_CLAIMED</code> and <code>SLICE_STOP</code>, recorded when it stops. A run
     replays deterministically from the spine alone.
   </p>
   <ul>
@@ -52,14 +53,13 @@ flowchart LR
 `}
   />
 
-  <p>Each transition maps to one spine event:</p>
+  <p>The five events, in order (a scope-locked slice also records <code>SLICE_SCOPE_DECLARED</code>):</p>
 
   <div class="dx-code">
     <div class="dx-code-head"><span class="dx-code-dot"></span> spine event</div>
     <pre><code>SESSION_REGISTERED
 LANE_CLAIMED
-SLICE_STARTED
-SLICE_STOPPED
+SLICE_STOP
 LANE_RELEASED
 SESSION_CLOSED</code></pre>
   </div>
@@ -125,16 +125,16 @@ sequenceDiagram
     rect rgba(208, 255, 0, 0.06)
     Note over W1,Sp: Phase 1 · lane A
     Co->>W1: spawn(runtime, phase 1)
-    W1->>Sp: SESSION_REGISTERED · LANE_CLAIMED · SLICE_STARTED
+    W1->>Sp: SESSION_REGISTERED · LANE_CLAIMED
     W1-->>Co: heartbeat
-    W1->>Sp: SLICE_STOPPED + LANE_RELEASED
+    W1->>Sp: SLICE_STOP + LANE_RELEASED
     Co->>Sp: COORDINATOR_PHASE_COMPLETED
     end
     rect rgba(86, 184, 255, 0.06)
     Note over W2,Sp: Phase 2 · lane B
     Co->>W2: spawn(runtime, phase 2)
-    W2->>Sp: SESSION_REGISTERED · LANE_CLAIMED · SLICE_STARTED
-    W2->>Sp: SLICE_STOPPED + LANE_RELEASED
+    W2->>Sp: SESSION_REGISTERED · LANE_CLAIMED
+    W2->>Sp: SLICE_STOP + LANE_RELEASED
     Co->>Sp: COORDINATOR_PHASE_COMPLETED
     end
     Co->>Sp: COORDINATOR_COMPLETED

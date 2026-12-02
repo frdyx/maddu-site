@@ -47,12 +47,14 @@ const { href, eyebrow, title, hint, tone = 'accent' } = Astro.props;
       radial-gradient(circle at bottom left, var(--m-accent-glow-bg), transparent 50%),
       var(--m-bg-2);
     border: 1px solid var(--m-line);
-    border-right: 2px solid var(--m-accent);
     border-radius: var(--m-radius);
     color: var(--m-fg-1);
     text-decoration: none;
     border-bottom: 1px solid var(--m-line);
     transition: border-color 120ms, transform 120ms, box-shadow 120ms, background 120ms;
+    --m-tone: var(--m-accent);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
   }
   .page-next:hover {
     transform: translateY(-2px);
@@ -76,7 +78,7 @@ const { href, eyebrow, title, hint, tone = 'accent' } = Astro.props;
     color: var(--m-fg-0);
     line-height: 1.15;
   }
-  .page-next-hint { font-size: 13px; color: var(--m-fg-2); max-width: 60ch; }
+  .page-next-hint { font-size: 13px; color: var(--m-fg-2); }
 
   .page-next-cta {
     display: flex;
@@ -102,31 +104,31 @@ const { href, eyebrow, title, hint, tone = 'accent' } = Astro.props;
   .page-next:hover .page-next-arrow { transform: translateX(4px); }
 
   /* Tone variants */
-  .page-next--accent     { border-right-color: var(--m-accent); }
+  .page-next--accent     { --m-tone: var(--m-accent); }
   .page-next--accent     .page-next-eyebrow,
   .page-next--accent     .page-next-arrow { color: var(--m-accent); }
   .page-next--accent:hover { border-color: var(--m-accent); box-shadow: var(--m-glow-accent); }
 
-  .page-next--accent-2   { border-right-color: var(--m-accent-2); }
+  .page-next--accent-2   { --m-tone: var(--m-accent-2); }
   .page-next--accent-2   .page-next-eyebrow,
   .page-next--accent-2   .page-next-arrow { color: var(--m-accent-2); }
   .page-next--accent-2:hover { border-color: var(--m-accent-2); box-shadow: var(--m-glow-accent-2); }
 
-  .page-next--warn       { border-right-color: var(--m-warn); }
+  .page-next--warn       { --m-tone: var(--m-warn); }
   .page-next--warn       .page-next-eyebrow,
   .page-next--warn       .page-next-arrow { color: var(--m-warn); }
   .page-next--warn:hover { border-color: var(--m-warn); box-shadow: var(--m-glow-warn); }
 
-  .page-next--danger     { border-right-color: var(--m-danger); }
+  .page-next--danger     { --m-tone: var(--m-danger); }
   .page-next--danger     .page-next-eyebrow,
   .page-next--danger     .page-next-arrow { color: var(--m-danger); }
   .page-next--danger:hover { border-color: var(--m-danger); box-shadow: var(--m-glow-danger); }
 
-  .page-next--ok         { border-right-color: var(--m-ok); }
+  .page-next--ok         { --m-tone: var(--m-ok); }
   .page-next--ok         .page-next-eyebrow,
   .page-next--ok         .page-next-arrow { color: var(--m-ok); }
 
-  .page-next--brand      { border-right-color: var(--m-brand); }
+  .page-next--brand      { --m-tone: var(--m-brand); }
   .page-next--brand      .page-next-eyebrow,
   .page-next--brand      .page-next-arrow { color: var(--m-brand); }
   .page-next--brand:hover { border-color: var(--m-brand); box-shadow: var(--m-glow-brand); }

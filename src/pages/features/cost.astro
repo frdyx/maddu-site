@@ -72,17 +72,16 @@ import CtaBlock from '../../components/CtaBlock.astro';
     <div class="container">
       <header class="section-head">
         <span class="eyebrow">§ 02 · On the record</span>
-        <h2>What a budget crossing looks like on the spine.</h2>
+        <h2>What a budget crossing leaves on the spine.</h2>
+        <p><code>maddu cost</code> is a read-only rollup and writes nothing. The budget is the <code>cost-budget</code> gate: over the limit it records a warn, never a fail. Imported history lands as ordinary usage rows.</p>
       </header>
       <EventStream
-        eyebrow="Cost rollup, ledger to warning"
+        eyebrow="Usage rows to a budget warning"
         source=".maddu/events/2026-07-06.ndjson"
         entries={[
-          { time: '15:20:11.003', type: 'TOKEN_USAGE_REPORTED', tone: 'session',   payload: 'in=48120 · out=9204 · model=claude-fable-5',  actor: 'worker-1' },
-          { time: '15:20:11.061', type: 'COST_ROLLED_UP',       tone: 'framework', payload: 'by=day · window=7d · total_in=303K',           actor: 'operator' },
-          { time: '15:20:11.088', type: 'BUDGET_EVALUATED',     tone: 'accent',    payload: 'metric=tokens · limit=280K · used=303K',       actor: 'doctor' },
-          { time: '15:20:11.104', type: 'BUDGET_EXCEEDED',      tone: 'warn',      payload: 'over=23K · tier=warn · build=not-blocked',     actor: 'doctor' },
-          { time: '15:21:44.902', type: 'LEDGER_BACKFILLED',    tone: 'ok',        payload: 'source=import · sessions=18 · added=1.2M',     actor: 'operator' },
+          { time: '15:20:11.003', type: 'TOKEN_USAGE_REPORTED', tone: 'session', payload: 'inputTokens=48120 · outputTokens=9204',        actor: 'worker-1' },
+          { time: '15:20:11.088', type: 'GATE_RAN',             tone: 'warn',    payload: 'gateId=cost-budget · status=warn · severity=warn', actor: 'doctor' },
+          { time: '15:21:44.902', type: 'TOKEN_USAGE_REPORTED', tone: 'ok',      payload: 'costProvenance=import · importHash=9c1f…',       actor: 'operator' },
         ]}
       />
       <p class="feat-note">
@@ -113,13 +112,15 @@ import CtaBlock from '../../components/CtaBlock.astro';
     padding: var(--m-space-4) var(--m-space-5);
     background: var(--m-bg-2);
     border: 1px solid var(--m-line);
-    border-left: 2px solid var(--m-accent);
     border-radius: var(--m-radius);
     font-family: var(--m-font-mono);
     font-size: 13px;
     line-height: 1.7;
     color: var(--m-fg-1);
     overflow-x: auto;
+    --m-tone: var(--m-accent);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
   }
   .feat-note {
     margin-top: var(--m-space-5);

@@ -59,7 +59,7 @@ for (const f of FEATURE_SLUGS) {
 
 // Comparison pages — the honest landscape map + per-matchup pages.
 PAGES.push({ path: '/compare', priority: 0.9, changefreq: 'monthly' });
-const COMPARE_SLUGS = ['claude-code', 'codex-cli', 'paperclip', 'orchestrators', 'langgraph', 'langfuse', 'temporal', 'enterprise'];
+const COMPARE_SLUGS = ['claude-code', 'codex-cli', 'entire', 'paperclip', 'orchestrators', 'sonar', 'langfuse', 'enterprise', 'langgraph'];
 for (const c of COMPARE_SLUGS) {
   PAGES.push({ path: '/compare/' + c, priority: 0.7, changefreq: 'monthly' });
 }

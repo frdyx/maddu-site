@@ -486,7 +486,7 @@ const VERB_SLUGS = capabilities.verbs.map((v) => v.verb);
     }
     .dx-article .dx-lede {
       font-size: 17px; line-height: 1.6; color: var(--m-fg-1);
-      margin: 0 0 var(--m-space-8); max-width: min(72ch, 100%);
+      margin: 0 0 var(--m-space-8); max-width: min(80ch, 100%);
     }
     .dx-article h2 {
       font-family: var(--m-font-cond); font-weight: 600; font-size: var(--m-type-h2);
@@ -543,11 +543,13 @@ const VERB_SLUGS = capabilities.verbs.map((v) => v.verb);
          --astro-code-background; both resolve to true black. */
       background: var(--m-bg-true-black);
       border: 1px solid var(--m-line);
-      border-left: 2px solid var(--m-accent);
       border-radius: var(--m-radius);
       padding: var(--m-space-4) var(--m-space-5);
       margin: 0 0 var(--m-space-5);
       overflow-x: auto;
+      --m-tone: var(--m-accent);
+      border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+      background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
     }
     .dx-md pre code {
       font-family: var(--m-font-mono); font-size: 12.5px; line-height: 1.7;
@@ -557,10 +559,12 @@ const VERB_SLUGS = capabilities.verbs.map((v) => v.verb);
     .dx-md blockquote {
       margin: 0 0 var(--m-space-5);
       padding: var(--m-space-3) var(--m-space-5);
-      border-left: 2px solid var(--m-accent-2);
       background: var(--m-bg-2);
-      border-radius: 0 var(--m-radius) var(--m-radius) 0;
+      border-radius: var(--m-radius);
       max-width: min(72ch, 100%);
+      --m-tone: var(--m-accent-2);
+      border-top: 1px solid color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+      background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
     }
     .dx-md blockquote p:last-child { margin-bottom: 0; }
     .dx-md .dx-table-scroll { overflow-x: auto; margin: 0 0 var(--m-space-5); }
@@ -609,8 +613,11 @@ const VERB_SLUGS = capabilities.verbs.map((v) => v.verb);
     .dx-note {
       display: flex; gap: 12px; padding: 14px 16px;
       background: var(--m-accent-2-glow-bg); border: 1px solid rgba(86, 184, 255, 0.28);
-      border-left: 2px solid var(--m-accent-2); border-radius: var(--m-radius);
+       border-radius: var(--m-radius);
       margin: 0 0 var(--m-space-6);
+      --m-tone: var(--m-accent-2);
+      border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+      background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
     }
     .dx-note-glyph { color: var(--m-accent-2); flex-shrink: 0; font-size: 14px; margin-top: 2px; }
     .dx-note p { margin: 0; font-size: 14px; color: var(--m-fg-1); }

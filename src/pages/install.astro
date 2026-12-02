@@ -184,7 +184,7 @@ import { DOCTOR_GATES, VERBS_TOTAL, PURPOSE_AREAS } from '../data/stats';
 
 <style>
   .page-head { padding: var(--m-space-16) 0 var(--m-space-8); }
-  .lede { font-size: 17px; color: var(--m-fg-0); max-width: 64ch; }
+  .lede { font-size: 17px; color: var(--m-fg-0); max-width: min(80ch, 100%); }
   .dim-h1 { color: var(--m-fg-3); font-weight: 400; }
   .eyebrow-warn { color: var(--m-warn); }
 
@@ -198,11 +198,13 @@ import { DOCTOR_GATES, VERBS_TOTAL, PURPOSE_AREAS } from '../data/stats';
   .install-card {
     background: var(--m-bg-1);
     border: 1px solid var(--m-line);
-    border-left: 2px solid var(--m-accent-2);
     border-radius: var(--m-radius);
     padding: var(--m-space-4) var(--m-space-5);
+    --m-tone: var(--m-accent-2);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
   }
-  .install-card--primary { border-left-color: var(--m-accent); }
+  .install-card--primary { --m-tone: var(--m-accent); }
   .install-card-head {
     display: flex;
     align-items: baseline;
@@ -333,8 +335,10 @@ import { DOCTOR_GATES, VERBS_TOTAL, PURPOSE_AREAS } from '../data/stats';
     padding: var(--m-space-4) var(--m-space-5);
     background: var(--m-bg-2);
     border: 1px solid var(--m-line);
-    border-left: 2px solid var(--m-accent);
     border-radius: var(--m-radius);
+    --m-tone: var(--m-accent);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
   }
   .ready-n {
     font-family: var(--m-font-cond);

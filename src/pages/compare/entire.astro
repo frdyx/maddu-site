@@ -1,0 +1,209 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Callout from '../../components/Callout.astro';
+import PageNext from '../../components/PageNext.astro';
+import CtaBlock from '../../components/CtaBlock.astro';
+import { DOCTOR_GATES } from '../../data/stats';
+
+// Added 2026-12-02. Competitor facts checked that day against Entire's own
+// repository README (github.com/entireio/cli) and docs (docs.entire.com), with
+// repo metadata from the GitHub API. The "no hash chain or signing" row is an
+// absence finding in those two sources, stated as such on the page.
+// git-ai and SpecStory rows: their own READMEs + GitHub API, same day.
+const facts = [
+  { claim: 'Open-source CLI under MIT, created January 2026, actively developed', src: 'github.com/entireio/cli', href: 'https://github.com/entireio/cli' },
+  { claim: 'Captures each session\'s prompts, transcript and files touched, linked to commits by an Entire-Checkpoint trailer', src: 'entireio/cli · README', href: 'https://github.com/entireio/cli' },
+  { claim: 'Checkpoints are stored as their own git refs and pushed with your remote; secret redaction is best effort', src: 'entireio/cli · README', href: 'https://github.com/entireio/cli' },
+  { claim: 'Supports Claude Code, Codex, Cursor, Copilot CLI, OpenCode and more', src: 'entireio/cli · README', href: 'https://github.com/entireio/cli' },
+  { claim: 'No hash chain, signing or gates mentioned in the README or docs', src: 'entireio/cli · docs.entire.com', href: 'https://docs.entire.com' },
+  { claim: 'git-ai stores line-level AI attribution in git notes (Apache-2.0)', src: 'github.com/git-ai-project/git-ai', href: 'https://github.com/git-ai-project/git-ai' },
+  { claim: 'SpecStory captures and indexes agent interactions into the repo (Apache-2.0)', src: 'github.com/specstoryai/getspecstory', href: 'https://github.com/specstoryai/getspecstory' },
+];
+---
+
+<Layout title="Máddu vs Entire" pathname="/compare/entire">
+  <section class="page-head">
+    <div class="container">
+      <div class="eyebrow-chain">
+        <span class="eyebrow">Compare</span>
+        <span class="eyebrow-sep">·</span>
+        <span class="eyebrow-dim">session capture</span>
+        <span class="eyebrow-sep">·</span>
+        <span class="eyebrow-dim">closest neighbour</span>
+      </div>
+      <h1>Máddu vs Entire. <span class="dim-h1">Both keep agent history in git. They keep different things.</span></h1>
+      <p class="lede">
+        Entire saves what the agent saw and said beside your commits. Máddu records what was claimed, approved and checked, on a hash-chained spine with gates. Pick by the question you need answered later.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <header class="section-head">
+        <span class="eyebrow">§ 01 · What Entire is</span>
+        <h2>Agent sessions, checkpointed into git.</h2>
+        <!-- checked 2026-12-02 · sources: github.com/entireio/cli README + GitHub API (MIT, created 2026-01-02, pushed 2026-12-02); docs.entire.com; entire.com (entire.io redirects there) -->
+        <p>
+          Entire's open-source CLI captures each agent session's prompts, transcript and touched files as checkpoints. They live in their own git refs, link to commits through a trailer, and travel with your remote. It works with most of the popular coding agents, and the company also runs a hosted forge for agent and human collaboration. Of everything we reviewed, it is the nearest neighbour to Máddu: beside the agent rather than inside it, git-native and agent-agnostic.
+        </p>
+      </header>
+
+      <div class="vs-honest">
+        <h4>Where Entire is stronger — plainly</h4>
+        <ul>
+          <li>Full conversational context: the prompts and transcript behind each commit. Máddu deliberately captures no prompts.</li>
+          <li>Broad agent support out of the box, with no session ritual for the agent to follow.</li>
+          <li>A hosted forge for reviewing agent work as a team, if you want one. Máddu has no hosted option, by rule.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <header class="section-head">
+        <span class="eyebrow">§ 02 · Where Máddu differs</span>
+        <h2>A transcript says what was said. A record says what held.</h2>
+      </header>
+      <div class="grid-3">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Edits show up</span>
+            <span class="panel-aside">tamper-detecting</span>
+          </div>
+          <p>Each Máddu event links to the one before it by hash, and <code>maddu spine verify</code> fails on an interior edit, deletion or insertion. We found no hash chain or signing in Entire's README or docs. Máddu's chain is unkeyed: it detects edits, it doesn't prevent them.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Gates, not only history</span>
+            <span class="panel-aside">{DOCTOR_GATES} gates + ci</span>
+          </div>
+          <p>A checkpoint shows what happened. Máddu also decides whether it passes: deterministic gates, approvals held for risky changes, and <code>maddu ci</code> exiting nonzero when evidence you pinned as required is missing.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Checks re-run, not retold</span>
+            <span class="panel-aside">spine verify --replay</span>
+          </div>
+          <p><code>maddu spine verify --replay &lt;sha&gt;</code> re-runs the repo's declared checks in a clean checkout of that exact commit and appends its own receipt. <code>maddu spine anchor</code> can timestamp a receipt outside your machine via OpenTimestamps.</p>
+        </div>
+      </div>
+
+      <Callout tone="warn" title="Different questions" tag="the real split">
+        <p>
+          Entire answers "what did the agent see and say?" Máddu answers "what was allowed, claimed and checked, and can someone other than the agent verify that?" Both sit beside the agent, so running them on one repo is plausible. We haven't tested the two together, so treat that pairing as untested.
+        </p>
+      </Callout>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <header class="section-head">
+        <span class="eyebrow">§ 03 · Checked facts</span>
+        <h2>What we checked, and where.</h2>
+        <p>Read from each project's own repository and docs on 2 December 2026. git-ai and SpecStory sit in the same category: attribution and conversation history kept with the code.</p>
+      </header>
+      <div class="facts-wrap">
+        <table class="facts">
+          <thead><tr><th scope="col">As documented</th><th scope="col">Source</th></tr></thead>
+          <tbody>
+            {facts.map((f) => (
+              <tr><td>{f.claim}</td><td class="src"><a href={f.href} rel="noopener">{f.src}</a></td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <header class="section-head">
+        <span class="eyebrow">§ 04 · Choose honestly</span>
+        <h2>Two defensible choices.</h2>
+      </header>
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Choose Entire when</span>
+          </div>
+          <ul class="vs-list">
+            <li>You want the full conversation behind each commit</li>
+            <li>Zero ritual for the agent matters more than gates</li>
+            <li>A hosted forge for team review appeals to you</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Choose Máddu when</span>
+          </div>
+          <ul class="vs-list">
+            <li>You need checks the agent doesn't grade for itself</li>
+            <li>Edits to the record must be detectable</li>
+            <li>Approvals and CI gates should hold agent work to a bar</li>
+          </ul>
+        </div>
+      </div>
+      <p class="feat-note">
+        Related: <a href="/features/acceptance">acceptance proofs</a> · <a href="/features/ci">governance in CI</a> · <a href="/threat-model">the threat model</a> · <a href="/architecture">the spine</a>
+      </p>
+    </div>
+  </section>
+
+  <PageNext
+    eyebrow="Next comparison"
+    title="Máddu vs Paperclip."
+    hint="Both do approvals. They differ in where the record lives."
+    href="/compare/paperclip"
+    tone="danger"
+  />
+  <CtaBlock />
+</Layout>
+
+<style>
+  .vs-honest {
+    padding: var(--m-space-4) var(--m-space-5);
+    background: var(--m-bg-2);
+    border: 1px solid var(--m-line);
+    border-radius: var(--m-radius);
+    --m-tone: var(--m-warn);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
+  }
+  .vs-honest h4 {
+    margin: 0 0 var(--m-space-2);
+    font-family: var(--m-font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--m-warn);
+  }
+  .vs-honest ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .vs-honest li { font-size: 13.5px; color: var(--m-fg-1); }
+  .vs-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
+  .vs-list li { font-size: 13.5px; color: var(--m-fg-1); line-height: 1.5; }
+  .facts-wrap { overflow-x: auto; }
+  .facts-wrap + .vs-honest { margin-top: var(--m-space-5); }
+  .facts td.name { font-weight: 600; color: var(--m-fg-0); white-space: nowrap; }
+  .facts { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 13.5px; }
+  .facts th, .facts td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--m-line); }
+  .facts th {
+    font-family: var(--m-font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--m-fg-3);
+  }
+  .facts td { color: var(--m-fg-1); line-height: 1.5; }
+  .facts td.src { font-family: var(--m-font-mono); font-size: 11.5px; color: var(--m-fg-3); }
+  .facts td.src a { color: inherit; }
+  .feat-note {
+    margin-top: var(--m-space-5);
+    font-size: 13px;
+    color: var(--m-fg-2);
+  }
+  .feat-note code { font-size: 12px; }
+</style>

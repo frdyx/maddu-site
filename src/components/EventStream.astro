@@ -25,18 +25,17 @@ export interface Props {
 }
 
 const defaultEntries: Entry[] = [
-  { time: '14:02:18.012', type: 'BRIEF_RENDERED',           tone: 'framework', payload: 'turn=abc123 · cycle=12',                    actor: 'claude-code' },
-  { time: '14:02:18.044', type: 'SESSION_REGISTERED',       tone: 'session',   payload: 'role=implementer · lane=cockpit-shell',     actor: 'claude-code' },
+  // Every type below is in the published event contract (docs/event-schema.json);
+  // scripts/check-event-names.mjs fails the build on any name that is not.
+  { time: '14:02:18.044', type: 'SESSION_AUTO_REGISTERED',  tone: 'session',   payload: 'role=implementer · source=SessionStart',      actor: 'claude-code' },
   { time: '14:02:18.061', type: 'LANE_CLAIMED',             tone: 'lane',      payload: 'lane=cockpit-shell · focus="entity drawer"', actor: 'claude-code' },
-  { time: '14:02:18.073', type: 'SLICE_STARTED',            tone: 'framework', payload: 'slice=ship-drawer-step-3',                  actor: 'claude-code' },
-  { time: '14:02:18.182', type: 'APPROVAL_REQUESTED',       tone: 'approval',  payload: 'tool=git_commit · tier=mutating',           actor: 'gauntlet' },
-  { time: '14:02:31.404', type: 'APPROVAL_GRANTED',         tone: 'ok',        payload: 'by=operator · cooldown=respected',          actor: 'operator' },
-  { time: '14:02:31.418', type: 'TRIGGER_FIRED',            tone: 'accent',    payload: 'name=git.commit · triggered_by=approval',   actor: 'gauntlet' },
-  { time: '14:02:31.660', type: 'TOKEN_USAGE_REPORTED',     tone: 'session',   payload: 'in=12440 · out=3128 · cache_hit=0.78',      actor: 'worker-1' },
-  { time: '14:02:31.701', type: 'SECRET_SCAN_BLOCKED',      tone: 'danger',    payload: 'pattern=anthropic_key · target=argv[2]',    actor: 'worker-1' },
-  { time: '14:02:31.844', type: 'REVIEW_RAN',               tone: 'ok',        payload: 'gates=70 pass · 0 warn · 0 fail',           actor: 'doctor' },
-  { time: '14:02:31.902', type: 'SLICE_STOPPED',            tone: 'approval',  payload: 'targets=cockpit.css,cockpit.js · gates=7',  actor: 'claude-code' },
-  { time: '14:02:31.918', type: 'LANE_RELEASED',            tone: 'lane',      payload: 'lane=cockpit-shell',                         actor: 'claude-code' },
+  { time: '14:02:18.182', type: 'APPROVAL_REQUESTED',       tone: 'approval',  payload: 'tool=git_commit · summary="drawer step 3"',   actor: 'claude-code' },
+  { time: '14:02:31.404', type: 'APPROVAL_DECIDED',         tone: 'ok',        payload: 'decision=allow-once · tool=git_commit',       actor: 'operator' },
+  { time: '14:02:31.660', type: 'TOKEN_USAGE_REPORTED',     tone: 'session',   payload: 'in=12440 · out=3128 · cacheRead=9703',         actor: 'worker-1' },
+  { time: '14:02:31.701', type: 'TOOL_REFUSED',             tone: 'danger',    payload: 'reason=secret-detected · argv_index=2',       actor: 'worker-1' },
+  { time: '14:02:31.844', type: 'GATE_RAN',                 tone: 'ok',        payload: 'gateId=spine-integrity · status=pass',         actor: 'doctor' },
+  { time: '14:02:31.902', type: 'SLICE_STOP',               tone: 'approval',  payload: 'targets=cockpit.css,cockpit.js · next=1',      actor: 'claude-code' },
+  { time: '14:02:31.918', type: 'LANE_RELEASED',            tone: 'lane',      payload: 'lane=cockpit-shell',                           actor: 'claude-code' },
 ];
 
 const {

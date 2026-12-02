@@ -565,7 +565,7 @@ const RELEASES: Release[] = [
     id: 'v1-96-0',
     date: '2026-07-07',
     type: 'hardening',
-    headline: 'Central write-boundary payload redaction — the record you share can’t leak a pasted secret',
+    headline: 'Central write-boundary payload redaction — one choke point for every event',
     summary: 'Every event’s `data` is routed through the canonical redactor inside `spine.append` before the line is built and hashed — one choke point covers every emit site, present and future. Clean data (the normal case) passes through **by reference**: 0 clones, 0 byte changes across 2,964 real events. A new key-aware rule redacts a long token under a sensitive key name (`password`, `apiKey`, …) that a value-only or line-wise scan structurally misses. Redaction is write-time only; the export and team-sync refuse-gates remain the defense for history. Event contract untouched at 1.1.0.',
   },
   {
@@ -1913,7 +1913,7 @@ function typeMeta(t: ReleaseType) {
 
 <style>
   .page-head { padding: var(--m-space-16) 0 var(--m-space-8); }
-  .lede { font-size: 17px; color: var(--m-fg-0); max-width: 70ch; }
+  .lede { font-size: 17px; color: var(--m-fg-0); max-width: min(80ch, 100%); }
   .dim-h1 { color: var(--m-fg-3); font-weight: 400; }
 
   .cl-stats {
@@ -1988,16 +1988,18 @@ function typeMeta(t: ReleaseType) {
   .cl-release {
     background: var(--m-bg-2);
     border: 1px solid var(--m-line);
-    border-left: 2px solid var(--m-fg-4);
     border-radius: var(--m-radius);
     padding: var(--m-space-5) var(--m-space-6);
     scroll-margin-top: 80px;
+    --m-tone: var(--m-fg-4);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
   }
-  .cl-release--brand    { border-left-color: var(--m-brand); }
-  .cl-release--accent   { border-left-color: var(--m-accent); }
-  .cl-release--danger   { border-left-color: var(--m-danger); }
-  .cl-release--accent-2 { border-left-color: var(--m-accent-2); }
-  .cl-release--warn     { border-left-color: var(--m-warn); }
+  .cl-release--brand    { --m-tone: var(--m-brand); }
+  .cl-release--accent   { --m-tone: var(--m-accent); }
+  .cl-release--danger   { --m-tone: var(--m-danger); }
+  .cl-release--accent-2 { --m-tone: var(--m-accent-2); }
+  .cl-release--warn     { --m-tone: var(--m-warn); }
 
   .cl-head { margin-bottom: var(--m-space-3); }
   .cl-head-row {
@@ -2091,18 +2093,20 @@ function typeMeta(t: ReleaseType) {
     margin: var(--m-space-3) 0 0;
     padding: var(--m-space-3) var(--m-space-4);
     background: var(--m-bg-1);
-    border-left: 2px solid var(--m-fg-4);
     border-radius: var(--m-radius-sm);
     font-size: 13px;
     color: var(--m-fg-2);
     font-style: italic;
     max-width: none;
+    --m-tone: var(--m-fg-4);
+    border-top: 1px solid color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
   }
-  .cl-release--brand    .cl-note { border-left-color: var(--m-brand); }
-  .cl-release--accent   .cl-note { border-left-color: var(--m-accent); }
-  .cl-release--danger   .cl-note { border-left-color: var(--m-danger); }
-  .cl-release--accent-2 .cl-note { border-left-color: var(--m-accent-2); }
-  .cl-release--warn     .cl-note { border-left-color: var(--m-warn); }
+  .cl-release--brand    .cl-note { --m-tone: var(--m-brand); }
+  .cl-release--accent   .cl-note { --m-tone: var(--m-accent); }
+  .cl-release--danger   .cl-note { --m-tone: var(--m-danger); }
+  .cl-release--accent-2 .cl-note { --m-tone: var(--m-accent-2); }
+  .cl-release--warn     .cl-note { --m-tone: var(--m-warn); }
 
   /* Link from a release to the docs page that documents it. */
   .cl-docs {
