@@ -5,7 +5,7 @@ group: "Memory & learning"
 order: 0
 description: "Two related concepts that feed off slice-stops:"
 sourceFile: "10-skills-and-hindsight.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/10-skills-and-hindsight.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.1/docs/10-skills-and-hindsight.md"
 verb: "memory"
 ---
 Two related concepts that feed off slice-stops:

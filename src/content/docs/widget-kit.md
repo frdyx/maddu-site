@@ -5,7 +5,7 @@ group: "CLI & surfaces"
 order: 5
 description: "The cockpit ships a small pure-SVG widget library — no chart dependency (rule 4: no broad new dependencies). All widgets are defined in maddu/cockpit/cockpit-widgets.js (one of…"
 sourceFile: "16-widget-kit.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/16-widget-kit.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.1/docs/16-widget-kit.md"
 ---
 The cockpit ships a small pure-SVG widget library — no chart dependency
 (rule #4: no broad new dependencies). All widgets are defined in

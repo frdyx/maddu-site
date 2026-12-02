@@ -5,7 +5,7 @@ group: "Concepts"
 order: 2
 description: "This page is the canonical definition of the category Máddu occupies. Every other surface (README, landing, blueprint exports) quotes from here rather than restating it — one…"
 sourceFile: "45-category.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/45-category.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.1/docs/45-category.md"
 ---
 This page is the canonical definition of the category Máddu occupies. Every
 other surface (README, landing, blueprint exports) quotes from here rather

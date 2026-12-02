@@ -5,7 +5,7 @@ group: "Governance & trust"
 order: 0
 description: "Máddu enforces nine invariants. maddu doctor mechanically verifies the seven that have an enforcing gate on every install and every upgrade; Rules 3 (no hosted backends) and 7…"
 sourceFile: "hard-rules.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/hard-rules.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.1/docs/hard-rules.md"
 ---
 Máddu enforces nine invariants. [`maddu doctor`](/capabilities/doctor) mechanically verifies the seven
 that have an enforcing gate on every install and every upgrade; Rules 3 (no

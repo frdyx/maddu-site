@@ -5,7 +5,7 @@ group: "Operations"
 order: 2
 description: "Máddu v1.1.0 (refined in v1.1.1) derives a human-readable operations feed from the append-only event spine."
 sourceFile: "31-operations-log.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/31-operations-log.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.1/docs/31-operations-log.md"
 verb: "cost"
 ---
 Máddu v1.1.0 (refined in v1.1.1) derives a human-readable operations

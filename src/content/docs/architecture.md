@@ -5,8 +5,7 @@ group: "Concepts"
 order: 3
 description: "A deep dive for operators who want to understand how Máddu fits together. The user-facing docs (01-getting-started.md through 13-troubleshooting.md) cover the surface; this page…"
 sourceFile: "15-architecture.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/15-architecture.md"
-verb: "spine"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.1/docs/15-architecture.md"
 ---
 A deep dive for operators who want to understand how Máddu fits together. The user-facing docs ([01-getting-started.md](/docs/reference/getting-started) through [13-troubleshooting.md](/docs/reference/troubleshooting)) cover the surface; this page covers the substrate.
 
@@ -164,7 +163,7 @@ Every transition is one event on the spine. Replay the events and you can recons
 
 [`maddu start`](/capabilities/start) after an unclean shutdown is safe:
 
-- Spine is append-only; a `kill -9` can leave at most a single **torn final line** (a write interrupted before the OS flushed it). That is detected — not auto-repaired — by `maddu spine verify` (see *Concurrency and durability* below).
+- Spine is append-only; a `kill -9` can leave at most a single **torn final line** (a write interrupted before the OS flushed it). That is detected — not auto-repaired — by [`maddu spine verify`](/capabilities/spine) (see *Concurrency and durability* below).
 - Projections rebuild on first read.
 - Active sessions and claims remain in the spine; the bridge reads them on boot.
 - A `FRAMEWORK_BOOTED` event is appended.

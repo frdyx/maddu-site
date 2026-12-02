@@ -5,7 +5,7 @@ group: "Embedded runtime"
 order: 0
 description: "Scope of this page. It describes what the opt-in runtime does, the modes that are tested, and the limits that are stated rather than assumed. Every claim below maps to a test…"
 sourceFile: "58-embedded-runtime.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/58-embedded-runtime.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.1/docs/58-embedded-runtime.md"
 ---
 > **Scope of this page.** It describes what the opt-in runtime does, the
 > modes that are tested, and the limits that are stated rather than
@@ -42,7 +42,7 @@ The runtime ships inside the existing `maddu` package as one subpath export
 (ADR-002). No separate package name is claimed.
 
 ```bash
-npm install maddu        # or: npm pack in a checkout → npm install ./maddu-<version>.tgz
+npm install github:frdyx/maddu   # not on the npm registry yet; or: npm pack in a checkout → npm install ./maddu-<version>.tgz
 ```
 
 ```js

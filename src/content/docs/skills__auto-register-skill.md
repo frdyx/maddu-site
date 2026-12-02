@@ -5,7 +5,7 @@ group: "Recipes"
 order: 500
 description: "Copy this file to .maddu/skills/auto-register-skill.md in any repo where you want agents to bootstrap a session at turn start without operator hand-holding."
 sourceFile: "skills/auto-register-skill.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/skills/auto-register-skill.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.1/docs/skills/auto-register-skill.md"
 ---
 > **Copy this file to `.maddu/skills/auto-register-skill.md` in any repo where you want agents to bootstrap a session at turn start without operator hand-holding.**
 

@@ -23,6 +23,14 @@ interface Release {
 
 const RELEASES: Release[] = [
   {
+    version: 'v1.158.1',
+    id: 'v1-158-1',
+    date: '2026-12-02',
+    type: 'patch',
+    headline: 'Docs say what ships: install line, bridges, deep-dive links, pipelines',
+    summary: 'Documentation only. An audit of this site against v1.158.0 found five places where the framework’s own docs disagreed with its code, fixed at the source. `docs/58` told embedders to run `npm install maddu`, which fails because the package is not on the npm registry; it now says `npm install github:frdyx/maddu`. The charter said `bridges` “manages live agent connections”; it lists the Máddu bridges running on this device and can stop them all (`list`, `kill-all`). `capability-docs.json` now maps `spine` to the verify-replay doc and `import` to the auth-and-imports doc. The README lists four default pipelines, adding `plan-exec-verify-fix`. The v1.156.0 entry no longer names internal planning work; its facts are unchanged. No code, event, gate or CLI change.',
+  },
+  {
     version: 'v1.158.0',
     id: 'v1-158-0',
     date: '2026-11-13',

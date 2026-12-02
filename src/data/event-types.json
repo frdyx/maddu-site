@@ -1,5 +1,5 @@
 {
-  "version": "1.158.0",
+  "version": "1.158.1",
   "types": [
     "ADVISOR_ARTIFACT_WRITTEN",
     "ADVISOR_INVOKED",

@@ -90,8 +90,8 @@ const SUMMARY_OVERRIDE = {
 // anchor. A verb belongs here only when its mapped doc is the wrong place to
 // read about it — keep the list small.
 const RELATED_DOCS = {
-  // capability-docs.json: spine → 15-architecture.md, which places the spine
-  // in the system but covers none of the subcommands below.
+  // capability-docs.json maps spine → 55-verify-replay.md (since v1.158.1),
+  // which covers one subcommand; this list covers all of them.
   spine: [
     { file: '03-cli-reference.md', hash: 'maddu-spine', note: 'Every spine subcommand: verify, show, anchor, acknowledge, identity, sync, import, oversight.' },
     { file: '54-spine-anchor.md', note: 'spine anchor: stamp a spine receipt into Bitcoin through OpenTimestamps, so the evidence sits outside the agent’s authority.' },
@@ -99,13 +99,6 @@ const RELATED_DOCS = {
     { file: '49-team-sync.md', note: 'spine sync: share the spine through the repo’s own git remote, with per-author partitions and a secret gate before every push.' },
     { file: '52-oversight.md', note: 'spine oversight: a plain-language readout of what an agent was fed or withheld, and whether the record is intact.' },
     { file: '15-architecture.md', note: 'Where the spine sits in the system, and how verify tells a torn final line from interior corruption.' },
-  ],
-  // capability-docs.json: import → 27-transcript-import.md, which documents
-  // `maddu usage import` (token backfill). `maddu import` is the safe import
-  // gateway: submit / scan / list / rejections (commands/import.mjs).
-  import: [
-    { file: '12-auth-and-imports.md', hash: 'the-import-gateway', note: 'The import gateway: submit, scan (dry run), list and rejections. A payload is refused whole when any secret-shaped value is found.' },
-    { file: '03-cli-reference.md', hash: 'maddu-import', note: 'The CLI surface for maddu import.' },
   ],
 };
 

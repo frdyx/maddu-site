@@ -5,7 +5,7 @@ group: "CLI & surfaces"
 order: 1
 description: "Released v0.18.0. This doc is the full reference for Máddu's /maddu- slash commands — the friendly surface added in the no-learning-curve UX shell."
 sourceFile: "22-slash-commands.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/22-slash-commands.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.1/docs/22-slash-commands.md"
 ---
 Released **v0.18.0**. This doc is the full reference for Máddu's
 `/maddu-*` slash commands — the friendly surface added in the

@@ -5,7 +5,7 @@ group: "Governance & trust"
 order: 9
 description: "Two surfaces with overlapping security guarantees:"
 sourceFile: "12-auth-and-imports.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/12-auth-and-imports.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.1/docs/12-auth-and-imports.md"
 verb: "auth"
 ---
 Two surfaces with overlapping security guarantees:

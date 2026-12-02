@@ -5,7 +5,7 @@ group: "Autonomy & orchestration"
 order: 1
 description: "Two related but distinct autonomy primitives:"
 sourceFile: "33-loops-and-coordinator.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/33-loops-and-coordinator.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.1/docs/33-loops-and-coordinator.md"
 verb: "coordinator"
 ---
 Two related but distinct autonomy primitives:

@@ -5,7 +5,7 @@ group: "Operations"
 order: 1
 description: "maddu hooks wires Claude Code session hooks into a repo so that every time an agent starts working, a Máddu session is registered and recorded on the spine — without relying on…"
 sourceFile: "44-session-hooks.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/44-session-hooks.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.1/docs/44-session-hooks.md"
 verb: "hooks"
 ---
 `maddu hooks` wires **Claude Code session hooks** into a repo so that every time

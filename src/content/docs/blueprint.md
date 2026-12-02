@@ -5,7 +5,7 @@ group: "Operations"
 order: 6
 description: "v1.12.0. Export a single portable, agent-ready brief of how a whole project was built, so you can carry it into a NEW (non-Máddu) repo and have an agent reproduce the operation as…"
 sourceFile: "38-blueprint.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/38-blueprint.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.1/docs/38-blueprint.md"
 verb: "blueprint"
 ---
 *v1.12.0.* Export a single portable, agent-ready brief of **how a whole project was built**, so you can carry it into a NEW (non-Máddu) repo and have an agent reproduce the operation as a **variable-driven** system — not a one-off clone.

@@ -5,7 +5,7 @@ group: "Concepts"
 order: 5
 description: "A lane is the unit of mutually-exclusive work in Máddu. Before an agent edits files, it claims a lane. While the lane is claimed, no other agent may edit the same area.…"
 sourceFile: "lanes.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/lanes.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.1/docs/lanes.md"
 ---
 A **lane** is the unit of mutually-exclusive work in Máddu. Before an agent edits files, it claims a lane. While the lane is claimed, no other agent may edit the same area. Coordination across lanes happens through the mailbox bus, never through shared mutation.
 

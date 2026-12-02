@@ -5,7 +5,7 @@ group: "Operations"
 order: 4
 description: "Máddu's hard rules push toward the minimum thing that works — files-only, stdlib, no broad deps — so real projects carry intentional simplifications. The danger isn't the…"
 sourceFile: "41-debt.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/41-debt.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.1/docs/41-debt.md"
 verb: "debt"
 ---
 Máddu's hard rules push toward the *minimum* thing that works — files-only,

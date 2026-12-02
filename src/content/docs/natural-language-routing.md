@@ -5,7 +5,7 @@ group: "CLI & surfaces"
 order: 2
 description: "Released v0.18.0. This doc describes Máddu's natural-language routing pattern: how an operator can type \"ship the login form\" with no / prefix and have the agent dispatch the…"
 sourceFile: "23-natural-language-routing.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/23-natural-language-routing.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.1/docs/23-natural-language-routing.md"
 verb: "suggest"
 ---
 Released **v0.18.0**. This doc describes Máddu's natural-language

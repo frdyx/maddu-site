@@ -5,7 +5,7 @@ group: "Operations"
 order: 5
 description: "maddu export --otel is a read-only mapping from the append-only spine to OpenTelemetry logs (OTLP/JSON). It turns the durable record into a stream a standard observability…"
 sourceFile: "48-otel-export.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/48-otel-export.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.1/docs/48-otel-export.md"
 verb: "export"
 ---
 `maddu export --otel` is a **read-only** mapping from the append-only spine to

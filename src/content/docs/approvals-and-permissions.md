@@ -5,7 +5,7 @@ group: "Governance & trust"
 order: 3
 description: "When an agent wants to do something the operator should sanction — spawn a subprocess, write outside its lane, hit an external API, run a destructive command — it routes through…"
 sourceFile: "09-approvals-and-permissions.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/09-approvals-and-permissions.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.1/docs/09-approvals-and-permissions.md"
 verb: "approval"
 ---
 When an agent wants to do something the operator should sanction — spawn a subprocess, write outside its lane, hit an external API, run a destructive command — it routes through the **approvals ledger**.

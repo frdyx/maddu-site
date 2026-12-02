@@ -5,7 +5,7 @@ group: "CLI & surfaces"
 order: 0
 description: "Every maddu subcommand. Flags shown are read from the actual command sources under commands/."
 sourceFile: "03-cli-reference.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/03-cli-reference.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.1/docs/03-cli-reference.md"
 ---
 Every `maddu` subcommand. Flags shown are read from the actual command sources under `commands/`.
 

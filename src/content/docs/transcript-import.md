@@ -5,8 +5,8 @@ group: "Memory & learning"
 order: 3
 description: "Introduced in v0.19.1. Backfills Máddu's token ledger from your own Claude Code session transcripts, so maddu cost reflects actual usage instead of \"no token usage reported yet\"."
 sourceFile: "27-transcript-import.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/27-transcript-import.md"
-verb: "import"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.1/docs/27-transcript-import.md"
+verb: "usage"
 ---
 Introduced in **v0.19.1**. Backfills Máddu's token ledger from your
 own Claude Code session transcripts, so [`maddu cost`](/capabilities/cost) reflects actual
@@ -24,8 +24,8 @@ This isn't a bug, it's an architectural boundary (the bridge would
 have to attach to arbitrary parent processes to capture them, which
 violates the "files-only, append-only" hard rules). The escape hatch
 is retroactive import: Claude Code stores transcripts as JSONL under
-`~/.claude/projects/<slug>/<session-uuid>.jsonl`, and [`maddu usage
-import`](/capabilities/usage) walks them, extracts usage data from each assistant turn, and
+`~/.claude/projects/<slug>/<session-uuid>.jsonl`, and `maddu usage
+import` walks them, extracts usage data from each assistant turn, and
 emits one `TOKEN_USAGE_REPORTED` event per turn with
 `source: "claude-code-transcript"`.
 

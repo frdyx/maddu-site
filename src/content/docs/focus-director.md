@@ -5,7 +5,7 @@ group: "Autonomy & orchestration"
 order: 2
 description: "The Focus Director is an opt-in, domain-blind instrument that scores the pilot's trajectory against the declared goal and flags sustained, un-returned drift with a swap / revert /…"
 sourceFile: "43-focus-director.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/43-focus-director.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.1/docs/43-focus-director.md"
 verb: "focus"
 ---
 The Focus Director is an **opt-in, domain-blind instrument** that scores the

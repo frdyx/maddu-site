@@ -5,7 +5,7 @@ group: "Verification"
 order: 4
 description: "Team sync shares the append-only event spine between checkouts through the git remote the repo already has. No server, no daemon, no new credentials, no CRDT database — the…"
 sourceFile: "49-team-sync.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/49-team-sync.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.1/docs/49-team-sync.md"
 ---
 Team sync shares the append-only event spine between checkouts **through the
 git remote the repo already has**. No server, no daemon, no new credentials, no

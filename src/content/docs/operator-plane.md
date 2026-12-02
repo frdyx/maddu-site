@@ -5,7 +5,7 @@ group: "CLI & surfaces"
 order: 7
 description: "Máddu's record is complete and verifiable, but historically it spoke to the builder. The Operator Plane is a set of read-only readouts aimed at the operator — the person…"
 sourceFile: "53-operator-plane.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/53-operator-plane.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.1/docs/53-operator-plane.md"
 ---
 Máddu's record is complete and verifiable, but historically it spoke to the *builder*. The
 **Operator Plane** is a set of read-only readouts aimed at the **operator** — the person

@@ -5,7 +5,7 @@ group: "Getting started"
 order: 3
 description: "Released v0.17.0. This doc covers the agent-native bootstrap layer: the friction-removing changes that let a code agent (Claude Code, Codex CLI, Gemini CLI, or any future LLM CLI…"
 sourceFile: "21-agent-onboarding.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/21-agent-onboarding.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.1/docs/21-agent-onboarding.md"
 verb: "brief"
 ---
 Released **v0.17.0**. This doc covers the agent-native bootstrap layer:

@@ -5,7 +5,7 @@ group: "Concepts"
 order: 4
 description: "A session is a registered agent instance. A lane is a mutually-exclusive area of work. Sessions claim lanes. Lanes do not exist without an owning session while claimed."
 sourceFile: "07-lanes-and-sessions.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/07-lanes-and-sessions.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.1/docs/07-lanes-and-sessions.md"
 verb: "lane"
 ---
 A **session** is a registered agent instance. A **lane** is a mutually-exclusive area of work. Sessions claim lanes. Lanes do not exist without an owning session while claimed.

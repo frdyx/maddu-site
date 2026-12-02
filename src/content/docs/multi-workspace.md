@@ -5,7 +5,7 @@ group: "Autonomy & orchestration"
 order: 3
 description: "(v0.13.0)"
 sourceFile: "19-multi-workspace.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/19-multi-workspace.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.1/docs/19-multi-workspace.md"
 verb: "global"
 ---
 *(v0.13.0)*

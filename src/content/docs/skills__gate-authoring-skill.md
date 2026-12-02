@@ -5,7 +5,7 @@ group: "Recipes"
 order: 500
 description: "Copy this file to .maddu/skills/gate-authoring-skill.md to give agents a stable recipe for adding operator gates."
 sourceFile: "skills/gate-authoring-skill.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/skills/gate-authoring-skill.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.1/docs/skills/gate-authoring-skill.md"
 ---
 > **Copy this file to `.maddu/skills/gate-authoring-skill.md` to give agents a stable recipe for adding operator gates.**
 

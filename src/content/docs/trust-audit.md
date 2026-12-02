@@ -5,7 +5,7 @@ group: "Governance & trust"
 order: 5
 description: "maddu trust <verb is the operator-facing surface for the v1.2.0 supply-chain hardening work. It is the verb that gives the audit-then-pin-then-verify cycle a single home."
 sourceFile: "36-trust-audit.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/36-trust-audit.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.1/docs/36-trust-audit.md"
 verb: "trust"
 ---
 `maddu trust <verb>` is the operator-facing surface for the v1.2.0

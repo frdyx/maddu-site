@@ -5,7 +5,7 @@ group: "Memory & learning"
 order: 2
 description: "v1.9.0. Máddu mines your past Claude Code sessions for tool calls that failed and were later resolved, and distils the real lessons into durable corrections — so the next session…"
 sourceFile: "37-failure-learning.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/37-failure-learning.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.1/docs/37-failure-learning.md"
 verb: "learn"
 ---
 *v1.9.0.* Máddu mines your past Claude Code sessions for tool calls that

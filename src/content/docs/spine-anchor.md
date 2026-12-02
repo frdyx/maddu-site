@@ -5,7 +5,7 @@ group: "Verification"
 order: 0
 description: "Everything else in Máddu's record is, in the end, files an agent on this machine could rewrite. An anchor places evidence outside the agent's authority: a canonical payload…"
 sourceFile: "54-spine-anchor.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/54-spine-anchor.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.1/docs/54-spine-anchor.md"
 ---
 Everything else in Máddu's record is, in the end, files an agent on this
 machine could rewrite. An **anchor** places evidence *outside the agent's

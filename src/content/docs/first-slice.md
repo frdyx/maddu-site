@@ -5,7 +5,7 @@ group: "Getting started"
 order: 2
 description: "The 30-second version (v0.18): open Claude Code or Codex CLI in your repo and type /maddu-autopilot fix something small. The agent will register, suggest the right lane, claim it,…"
 sourceFile: "18-first-slice.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/18-first-slice.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.1/docs/18-first-slice.md"
 verb: "slice"
 ---
 **The 30-second version (v0.18):** open Claude Code or Codex CLI in

@@ -5,7 +5,7 @@ group: "Memory & learning"
 order: 4
 description: "A verification and governance feature: the spine, re-read as normalized experience — session trajectories of typed steps with late-bound outcome signals — plus a recommend-only…"
 sourceFile: "50-experience-evolve.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/50-experience-evolve.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.1/docs/50-experience-evolve.md"
 verb: "evolve"
 ---
 A **verification and governance** feature: the spine, re-read as normalized

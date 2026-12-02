@@ -5,7 +5,7 @@ group: "Governance & trust"
 order: 8
 description: "Teams building domain-specific small language models run a factory: curate data, fine-tune (SFT / DPO / GRPO, usually LoRA/QLoRA), benchmark, and promote checkpoints toward…"
 sourceFile: "51-slm-governance.md"
-sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/51-slm-governance.md"
+sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.1/docs/51-slm-governance.md"
 verb: "model"
 ---
 Teams building **domain-specific small language models** run a factory:
