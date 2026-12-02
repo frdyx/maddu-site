@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import Callout from '../components/Callout.astro';
 import PageNext from '../components/PageNext.astro';
+import { VERSION } from '../data/stats';
 ---
 
 <Layout title="Manifesto" pathname="/manifesto" description="Why Máddu exists, what it refuses to be, and why the layer that governs your agents has to outlive them.">
@@ -47,7 +48,7 @@ import PageNext from '../components/PageNext.astro';
         <span class="m-num">II.</span>
         <h2 class="m-h2">The construction-lawsuit model of chain of custody.</h2>
         <p>
-          The mental model that fits the problem isn't database logs or analytics events. It's <em>chain of custody</em> — the way a construction lawsuit reconstructs what happened on a job site, or the way law enforcement tracks evidence from seizure to courtroom. An immutable record of who changed what, when, and why, that survives the people who produced it.
+          The mental model that fits the problem isn't database logs or analytics events. It's <em>chain of custody</em> — the way a construction lawsuit reconstructs what happened on a job site, or the way law enforcement tracks evidence from seizure to courtroom. An append-only, tamper-detecting record of who changed what, when, and why, that survives the people who produced it.
         </p>
         <p>
           So Máddu's spine is append-only NDJSON. Every transition is one event. Projections rebuild from it and are never authoritative. Replay reconstructs past state deterministically. And there is no auto-repair — because a system that quietly heals corruption is a system that can quietly hide a successful attack.
@@ -82,7 +83,7 @@ import PageNext from '../components/PageNext.astro';
           The most dangerous failure mode in agentic systems isn't crashes. It's confident, unsupervised propagation: a triage agent misdiagnoses a database timeout as a bad deployment, hands off to a deployment agent, which rolls back a perfectly fine change. By the time a human looks up, there are three downstream actions to undo and nobody can say where the chain went wrong.
         </p>
         <p>
-          So Máddu has the gauntlet — Rule #9. Anything that mutates state must be on an allowlist, must respect its cooldown, must satisfy the active governance tier, and must leave a provenance-stamped event behind. Confidence costs a checkpoint. Auto-fire without all four is structurally impossible.
+          So Máddu has the gauntlet — Rule #9. Nothing that mutates state fires on its own unless it is declared mutating, is on an allowlist, and has waited out its cooldown, and every fire leaves a provenance-stamped event behind. Confidence costs a checkpoint.
         </p>
         <p>
           This doesn't prevent the bad decision. No orchestrator can. It prevents the bad decision from <em>running away unsupervised</em>, and makes the cleanup a replay rather than a forensic argument. The point is to make confidently-wrong propagation <strong>visible and intentional</strong>, not to physically stop the operator from authoring damage.
@@ -124,10 +125,10 @@ import PageNext from '../components/PageNext.astro';
         <span class="m-num">VII.</span>
         <h2 class="m-h2">Invariants you can't change become invariants you don't have to argue about.</h2>
         <p>
-          Across more than a hundred releases — v0.17.1 through v1.93.0, roughly seven weeks of intense iteration — Máddu kept the layout-refusal gate at 4 of 4 every single time. The 8+1 hard rules graduated from "architectural intent" to "doctor-enforced on every install and upgrade" without any rule ever loosening. The spine format, the slash names, the cockpit routes, the CLI surface — all stable since v1.0.0.
+          Across more than a hundred releases, v0.17.1 through v{VERSION}, the invariants have been written down and checked, not argued. Today seven of the 8+1 hard rules are verified by <code>maddu doctor</code> gates on every install and upgrade; the other two, no hosted backends and the brand boundary, hold by construction, and <code>maddu audit</code> traces each rule to its gate or its construction note.
         </p>
         <p>
-          That stability isn't an accident. It's the consequence of writing invariants down, then refusing to negotiate them. Velocity comes from the freedom <em>around</em> them, not from negotiating <em>them</em>. Every feature has to earn its place against the charter. Anything that fails the audit is either drift to fix or evidence the charter needs to evolve — and even that conversation happens on the record.
+          That isn't an accident. It's the consequence of writing invariants down, then refusing to negotiate them. Velocity comes from the freedom <em>around</em> them, not from negotiating <em>them</em>. Every feature has to earn its place against the charter. Anything that fails the audit is either drift to fix or evidence the charter needs to evolve — and even that conversation happens on the record.
         </p>
         <Callout tone="brand" title="The bet, in one sentence" tag="design north star">
           <p>
@@ -159,7 +160,6 @@ import PageNext from '../components/PageNext.astro';
     letter-spacing: -0.025em;
     color: var(--m-fg-0);
     margin: 0 0 var(--m-space-6);
-    max-width: 18ch;
   }
   .m-title em {
     color: var(--m-accent);
@@ -172,7 +172,6 @@ import PageNext from '../components/PageNext.astro';
     font-size: 14px;
     color: var(--m-accent-2);
     letter-spacing: 0.04em;
-    max-width: 60ch;
     margin: 0;
     padding-top: var(--m-space-5);
     border-top: 1px solid var(--m-line-soft);
@@ -205,7 +204,6 @@ import PageNext from '../components/PageNext.astro';
     color: var(--m-fg-0);
     text-transform: none;
     margin: 0 0 var(--m-space-6);
-    max-width: 22ch;
   }
 
   .m-section p {
@@ -213,7 +211,7 @@ import PageNext from '../components/PageNext.astro';
     font-size: 17px;
     line-height: 1.65;
     color: var(--m-fg-1);
-    max-width: 64ch;
+    max-width: min(66ch, 100%);
     margin: 0 0 var(--m-space-4);
   }
   .m-section p strong { color: var(--m-fg-0); font-weight: 600; }

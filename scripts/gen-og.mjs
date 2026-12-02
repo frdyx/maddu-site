@@ -146,7 +146,7 @@ const PAGES = [
   {
     slug: 'index',
     eyebrow: 'V1.92 · GOVERNANCE · COORDINATION · LOCAL-FIRST',
-    title: ['Your AI agents are temporary.', 'The system that governs', 'them shouldn’t be.'],
+    title: ['Your AI agents are temporary.', 'The record of what they', 'did shouldn’t be.'],
     tone: 'accent',
     stats: [
       { label: 'HARD RULES',       value: '8 + 1' },

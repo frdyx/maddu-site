@@ -14,14 +14,14 @@ import CtaBlock from '../../components/CtaBlock.astro';
         <span class="eyebrow-sep">·</span>
         <span class="eyebrow-dim">maddu hooks install</span>
         <span class="eyebrow-sep">·</span>
-        <span class="eyebrow-dim">since v1.89.0</span>
+        <span class="eyebrow-dim">since v1.74.0</span>
       </div>
       <h1>Every session on the record. <span class="dim-h1">Before the first edit.</span></h1>
       <p class="lede">
-        Hooks register a session the moment it starts and checkpoint governance before every context compaction. You never open a session that the spine didn't witness.
+        Hooks register a session the moment it starts, checkpoint governance before every context compaction, and — since v1.97.0 — <strong>block a mutating edit</strong> when a session ritual is stale. Discipline you have to remember isn't discipline; Máddu enforces it.
       </p>
       <pre class="feat-cli"><code>$ maddu hooks install
-wired SessionStart · SessionEnd · PreCompact into .claude/settings.json</code></pre>
+wired SessionStart · SessionEnd · PreCompact · PreToolUse into .claude/settings.json</code></pre>
     </div>
   </section>
 
@@ -41,7 +41,7 @@ wired SessionStart · SessionEnd · PreCompact into .claude/settings.json</code>
             <span class="panel-title">Start records itself</span>
             <span class="panel-aside">automatic</span>
           </div>
-          <p><code>SessionStart</code> auto-registers a session and writes it to the spine; <code>SessionEnd</code> closes it. No manual <code>--session</code> flag to forget — the record exists before you type the first prompt.</p>
+          <p><code>SessionStart</code> auto-registers a session and writes it to the spine; <code>SessionEnd</code> closes it. No manual <code>--session</code> flag to forget — the record exists before you type the first prompt. <code>session close</code> always prints which session it closed and in which state root.</p>
         </div>
         <div class="panel">
           <div class="panel-head">
@@ -55,7 +55,7 @@ wired SessionStart · SessionEnd · PreCompact into .claude/settings.json</code>
             <span class="panel-title">It never breaks you</span>
             <span class="panel-aside">fails open</span>
           </div>
-          <p>The hooks always exit 0. A governance instrument must never break the session it observes, so a failing checkpoint degrades to a note — never a blocked session.</p>
+          <p>The hooks never exit <code>2</code>. A governance instrument must never crash the session it observes — any evaluator, git, or parse error degrades to allow. Enforcement can only <em>deny an edit through a structured decision</em>, never break the tool.</p>
         </div>
       </div>
 
@@ -70,17 +70,102 @@ wired SessionStart · SessionEnd · PreCompact into .claude/settings.json</code>
   <section class="section">
     <div class="container">
       <header class="section-head">
-        <span class="eyebrow">§ 02 · On the record</span>
+        <span class="eyebrow">§ 02 · The enforcement gate · since v1.97.0</span>
+        <h2>Governance stopped being advisory.</h2>
+        <p>
+          The <code>PreToolUse</code> hook evaluates the session's rituals before every <strong>mutating</strong> tool call — the edit tools always, and <code>Bash</code> only when the command is a recognized write (<code>&gt;</code>/<code>&gt;&gt;</code> redirects, <code>sed -i</code>, <code>tee</code>, <code>mv</code>/<code>cp</code>/<code>rm</code>, PowerShell <code>Set-Content</code>…). If a ritual is stale, it <strong>denies the edit</strong> and names the exact remedy. Reads and the remedy commands themselves are never gated, so a block can't deadlock its own fix.
+        </p>
+      </header>
+
+      <div class="grid-3">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Ordered blockers</span>
+            <span class="panel-aside">first-stale wins</span>
+          </div>
+          <p>session → lane → governing goal/plan → slice-stop freshness → uncommitted pileup. The deny names the <em>first</em> stale ritual only, with its exact remedy — <code>maddu register</code>, <code>lane claim</code>, <code>goal set</code>, <code>plan</code>, or <code>slice-stop</code>.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Tier-scaled</span>
+            <span class="panel-aside">governance mode</span>
+          </div>
+          <p><code>strict</code> blocks at the first threshold; <code>standard</code> is <em>graduated</em> — block a missing session/lane now, warn then block on a stale slice-stop or commit pileup; <code>relaxed</code> only nudges. One governance value, <code>discipline-enforcement</code>, sets it.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Gates before done</span>
+            <span class="panel-aside">strict</span>
+          </div>
+          <p>At enforcing tiers, <code>maddu goal done</code> and <code>maddu plan complete</code> run the gate suite first and refuse to close while a required gate is red. <code>abandon</code>/<code>cancel</code> are honest terminal states and are never gated.</p>
+        </div>
+      </div>
+
+      <Callout tone="accent" title="Block-and-tell — never auto-perform" tag="pre-tool-use">
+        <p>
+          Máddu never auto-slice-stops or auto-commits to satisfy a gate — that would fake the record. Enforcement is <strong>block-and-tell</strong>: it stops the edit and hands you the one command that clears the block. The companion <code>discipline-observed</code> doctor gate flags a repo that pins a tier but never wired the hook — where enforcement silently does nothing. Back out any time with <code>maddu hooks uninstall</code>.
+        </p>
+      </Callout>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <header class="section-head">
+        <span class="eyebrow">§ 03 · Where it looks, and how strong it is</span>
+        <h2>Honest about its reach.</h2>
+        <p>
+          The gate judges writes to this repo, not every write the agent makes. The permission rules beside it are friction, not a wall. And before you lean on a harness, Máddu tells you what that harness is understood to support.
+        </p>
+      </header>
+
+      <div class="grid-3">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Gated by where the write lands</span>
+            <span class="panel-aside">since v1.133.0</span>
+          </div>
+          <p>A write is the gate's business only when it lands inside the repo. A <code>Write</code> to a scratchpad outside it, or <code>echo … &gt; /elsewhere</code>, is allowed, not counted toward the slice-stop clock, and leaves the same footprint in <code>.maddu/</code> as a read-only <code>ls</code>. Anything the classifier can't place with certainty is gated as if it were inside. Since v1.134.0 an unplaceable target is context, never the blocker: the deny adds one line saying so, and still names the real stale ritual and its remedy.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Guardrails are friction, not a wall</span>
+            <span class="panel-aside">since v1.107.0</span>
+          </div>
+          <p><code>hooks install</code> also writes Claude Code permission rules. On a consumer install they are <code>deny Edit(…)</code> rules over <code>maddu/runtime/**</code>, <code>.maddu/config/**</code>, <code>.maddu/gates/**</code> and the two settings files; your own test paths can be declared as <code>ask</code> rules in <code>maddu.json</code>. <code>--no-guardrails</code> skips them. The framework calls this bypassable friction: the rules cover the built-in file tools, and a <code>node -e</code> subprocess is never covered by a permission rule.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Know what each harness can do</span>
+            <span class="panel-aside">since v1.123.0</span>
+          </div>
+          <p><code>maddu runtime doctor</code> compares the installed harness (claude-code, codex, hermes, openhands or gemini) against a repo-versioned capability manifest and records <code>HARNESS_CAPABILITY_OBSERVED</code>. Every capability reads <code>verified</code>, <code>assumed</code> or <code>not-installed</code>, and none is a guarantee; a <code>block</code> claim needs two distinct sources. It observes. It never installs, enforces or edits a harness config.</p>
+        </div>
+      </div>
+
+      <Callout tone="accent-2" title="A block leaves a record" tag="discipline-denied">
+        <p>
+          Since v1.134.0 every blocked edit appends one <code>DISCIPLINE_DENIED</code> with the <code>tool</code>, the <code>blocker</code> (session, lane, goal/plan, slice-stop or commit), the <code>kind</code> of write and its <code>targetScope</code>. It is written before the deny, inside its own guard, so a spine that can't be written loses the record and never the block. Its counterpart <code>DISCIPLINE_SKIPPED</code> records a check that didn't run.
+        </p>
+      </Callout>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <header class="section-head">
+        <span class="eyebrow">§ 04 · On the record</span>
         <h2>What a disciplined session looks like on the spine.</h2>
       </header>
       <EventStream
-        eyebrow="Session start to close, checkpoint in between"
+        eyebrow="Session start to close: a block, a slice-stop, a checkpoint"
         source=".maddu/events/2026-07-05.ndjson"
         entries={[
-          { time: '08:31:04.212', type: 'SESSION_REGISTERED',      tone: 'session',  payload: 'role=implementer · trigger=SessionStart',              actor: 'claude-code' },
-          { time: '09:02:47.883', type: 'SLICE_STOPPED',           tone: 'approval', payload: 'targets=discipline.astro · gates=7 pass',              actor: 'claude-code' },
-          { time: '09:18:22.109', type: 'COMPACTION_CHECKPOINT',   tone: 'accent',   payload: 'trigger=auto · anchor=SLICE_STOPPED@09:02 · approvals=0', actor: 'claude-code' },
-          { time: '09:44:51.640', type: 'SESSION_CLOSED',          tone: 'session',  payload: 'trigger=SessionEnd · duration=73m',                    actor: 'claude-code' },
+          { time: '08:31:04.212', type: 'SESSION_AUTO_REGISTERED', tone: 'session',  payload: 'role=implementer · source=cli',                                actor: 'claude-code' },
+          { time: '08:58:13.407', type: 'DISCIPLINE_DENIED',       tone: 'warn',     payload: 'tool=Edit · blocker=slice-stop · kind=edit · targetScope=inside', actor: 'claude-code' },
+          { time: '09:02:47.883', type: 'SLICE_STOP',              tone: 'approval', payload: 'targets=discipline.astro · gates=7 pass',                      actor: 'claude-code' },
+          { time: '09:18:22.109', type: 'COMPACTION_CHECKPOINT',   tone: 'accent',   payload: 'trigger=auto · lastSliceStop=09:02 · openApprovals=0',        actor: 'claude-code' },
+          { time: '09:44:51.640', type: 'SESSION_CLOSED',          tone: 'session',  payload: 'handoff=null',                                               actor: 'claude-code' },
         ]}
       />
       <p class="feat-note">
@@ -114,13 +199,15 @@ wired SessionStart · SessionEnd · PreCompact into .claude/settings.json</code>
     padding: var(--m-space-4) var(--m-space-5);
     background: var(--m-bg-2);
     border: 1px solid var(--m-line);
-    border-left: 2px solid var(--m-accent);
     border-radius: var(--m-radius);
     font-family: var(--m-font-mono);
     font-size: 13px;
     line-height: 1.7;
     color: var(--m-fg-1);
     overflow-x: auto;
+    --m-tone: var(--m-accent);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
   }
   .feat-note {
     margin-top: var(--m-space-5);

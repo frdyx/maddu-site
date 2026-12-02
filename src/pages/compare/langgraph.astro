@@ -3,7 +3,20 @@ import Layout from '../../layouts/Layout.astro';
 import Callout from '../../components/Callout.astro';
 import PageNext from '../../components/PageNext.astro';
 import CtaBlock from '../../components/CtaBlock.astro';
-import CapabilityMatrix from '../../components/CapabilityMatrix.astro';
+
+// Competitor facts re-checked 2026-12-02 against LangChain's own blog and docs,
+// plus GitHub API metadata for CrewAI and the OpenAI Agents SDK. Máddu runtime
+// facts from tag v1.158.0 docs/58-embedded-runtime.md and README "Two ways in".
+// Not claimed: any LangGraph integration — none is shipped or tested.
+const facts = [
+  { claim: 'LangGraph 1.0 reached GA on 22 October 2025; MIT, Python and JavaScript', src: 'langchain.com/blog · v1.0', href: 'https://www.langchain.com/blog/langchain-langgraph-1dot0' },
+  { claim: 'Durable execution, streaming and human-in-the-loop as core features', src: 'docs.langchain.com · langgraph overview', href: 'https://docs.langchain.com/oss/python/langgraph/overview' },
+  { claim: 'Time travel through checkpoints', src: 'docs.langchain.com · use-time-travel', href: 'https://docs.langchain.com/oss/python/langgraph/use-time-travel' },
+  { claim: 'LangGraph Platform was renamed LangSmith Deployment (October 2025)', src: 'langchain.com/blog · langgraph-platform-ga', href: 'https://www.langchain.com/blog/langgraph-platform-ga' },
+  { claim: 'Context Hub manages agent context centrally in LangSmith (launched May 2026)', src: 'langchain.com/blog · introducing-context-hub', href: 'https://www.langchain.com/blog/introducing-context-hub' },
+  { claim: 'Self-hosted LangSmith is an add-on to the Enterprise plan', src: 'docs.langchain.com · self-hosted', href: 'https://docs.langchain.com/langsmith/self-hosted' },
+  { claim: 'CrewAI (MIT) and the OpenAI Agents SDK (MIT, still pre-1.0) are both actively released', src: 'github.com/crewAIInc · openai-agents-python', href: 'https://github.com/openai/openai-agents-python' },
+];
 ---
 
 <Layout title="Máddu vs LangGraph" pathname="/compare/langgraph">
@@ -18,7 +31,7 @@ import CapabilityMatrix from '../../components/CapabilityMatrix.astro';
       </div>
       <h1>Máddu vs LangGraph. <span class="dim-h1">Different layers of the stack.</span></h1>
       <p class="lede">
-        If you're building programmable agent graphs, durable state machines, or human-in-the-loop interrupts, LangGraph does that far better than Máddu ever will. The split is simpler than a feature fight: LangGraph is what you build <em>inside</em>; Máddu sits <em>outside</em>.
+        Building an agent product? LangGraph, CrewAI and the OpenAI Agents SDK are where you build it. Máddu governs the coding agents in your repo, and its opt-in <code>maddu/runtime</code> is a small evidence library your product code can call.
       </p>
     </div>
   </section>
@@ -28,17 +41,18 @@ import CapabilityMatrix from '../../components/CapabilityMatrix.astro';
       <header class="section-head">
         <span class="eyebrow">§ 01 · What LangGraph is</span>
         <h2>A framework for building agents.</h2>
+        <!-- checked 2026-12-02 · sources: see the § 03 table; all LangChain-owned pages -->
         <p>
-          LangGraph is a code-first framework for authoring agent applications as graphs: nodes, edges, shared state, streaming, human-in-the-loop interrupts, and time-travel debugging, all on its own runtime. Its improvement loop reaches into the cloud — LangSmith ingests traces to hosted sandboxes, and Context Hub is a cloud SaaS repository. It has a large, mature ecosystem, and it is genuinely excellent at what it does. Máddu will never compete on that ground; nor should it.
+          LangGraph is a code-first framework for agent applications built as graphs, with durable execution, streaming, human-in-the-loop interrupts and time travel over checkpoints, in Python and JavaScript. Its hosted side lives in LangSmith: deployment, tracing, and Context Hub for versioned agent context. It is mature, widely used, and excellent at what it does. Máddu doesn't compete on that ground.
         </p>
       </header>
 
       <div class="vs-honest">
         <h4>Where LangGraph is stronger — plainly</h4>
         <ul>
-          <li>Graph orchestration, shared state, and streaming as first-class building blocks.</li>
-          <li>Human-in-the-loop interrupts and time-travel debugging baked into the runtime.</li>
-          <li>A huge ecosystem — integrations, docs, and a hosted platform for the improvement loop.</li>
+          <li>Graph orchestration, durable state and streaming as first-class building blocks.</li>
+          <li>Human-in-the-loop interrupts and time travel built into the runtime.</li>
+          <li>A large ecosystem and a hosted platform for the trace-and-improve loop.</li>
         </ul>
       </div>
     </div>
@@ -48,35 +62,35 @@ import CapabilityMatrix from '../../components/CapabilityMatrix.astro';
     <div class="container">
       <header class="section-head">
         <span class="eyebrow">§ 02 · Where Máddu differs</span>
-        <h2>You build agents in a framework. You govern them from outside one.</h2>
+        <h2>You build agents in a framework. You keep evidence outside one.</h2>
       </header>
       <div class="grid-3">
         <div class="panel">
           <div class="panel-head">
             <span class="panel-title">Outside, not inside</span>
-            <span class="panel-aside">zero code</span>
+            <span class="panel-aside">zero app code</span>
           </div>
-          <p>LangGraph is a runtime your agent lives in — you write code against it. Máddu wraps whatever CLI agent you already run (Claude Code, Codex, Gemini, Aider) without a single line of application code. It governs the work; it isn't the work.</p>
+          <p>For coding agents, Máddu needs no application code: Claude Code and Codex reach it through slash commands, the CLI and, on Claude Code, hooks. It governs the work; it isn't the work.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">An evidence library</span>
+            <span class="panel-aside">maddu/runtime · opt-in</span>
+          </div>
+          <p>A dependency-free module: per-run hash-chained events, checks whose error or timeout never reads as pass, decisions bound to the exact artifact, and an unsigned receipt a verifier re-checks offline. Not a framework, model client or sandbox; the file store is experimental.</p>
         </div>
         <div class="panel">
           <div class="panel-head">
             <span class="panel-title">Local, not cloud</span>
-            <span class="panel-aside">no infrastructure</span>
+            <span class="panel-aside">hard rule #3</span>
           </div>
-          <p>LangGraph's improvement loop is cloud-shaped: traces to LangSmith sandboxes, a SaaS Context Hub. Máddu's learn loop mines local transcripts and writes corrections to files on disk — <code>maddu learn</code> stays on your machine. No cloud, ever.</p>
-        </div>
-        <div class="panel">
-          <div class="panel-head">
-            <span class="panel-title">A record, not a graph</span>
-            <span class="panel-aside">tamper-evident</span>
-          </div>
-          <p>A framework produces application behavior. Máddu produces a governance record: a hash-chained, append-only spine in <code>.maddu/</code>, verifiable with <code>maddu spine verify</code> — what was allowed, claimed, gated, and verified, owned by the repo.</p>
+          <p>LangGraph's improvement loop leans on LangSmith, which self-hosts only on Enterprise. Máddu's learn loop mines local transcripts and writes corrections to files on disk. There is no Máddu cloud, by rule.</p>
         </div>
       </div>
 
       <Callout tone="accent" title="Not a competitor — a different question" tag="the real split">
         <p>
-          LangGraph (with CrewAI and the OpenAI Agents SDK) answers "how do I build an agent?" Máddu answers "how do I govern the coding agents already working on my repo?" You can build with LangGraph and still want the second answer — they don't overlap, and Máddu will never pretend they do.
+          LangGraph answers "how do I build an agent?" Máddu answers "how do I govern the coding agents on my repo, and what evidence does my product keep?" There is no LangGraph integration; <code>maddu/runtime</code> is called from your own code, beside whatever framework you use.
         </p>
       </Callout>
     </div>
@@ -84,12 +98,21 @@ import CapabilityMatrix from '../../components/CapabilityMatrix.astro';
 
   <section class="section">
     <div class="container">
-      <CapabilityMatrix
-        players={['langgraph']}
-        eyebrow="§ 03 · The matrix"
-        title="Axis by axis."
-        subtitle="The fifteen research axes, focused on this matchup. Conservative marks — shipped, documented surfaces only."
-      />
+      <header class="section-head">
+        <span class="eyebrow">§ 03 · Checked facts</span>
+        <h2>What we checked, and where.</h2>
+        <p>Read from LangChain's own blog and docs, and the frameworks' repositories, on 2 December 2026.</p>
+      </header>
+      <div class="facts-wrap">
+        <table class="facts">
+          <thead><tr><th scope="col">As documented</th><th scope="col">Source</th></tr></thead>
+          <tbody>
+            {facts.map((f) => (
+              <tr><td>{f.claim}</td><td class="src"><a href={f.href} rel="noopener">{f.src}</a></td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 
@@ -105,8 +128,8 @@ import CapabilityMatrix from '../../components/CapabilityMatrix.astro';
             <span class="panel-title">Choose LangGraph when</span>
           </div>
           <ul class="vs-list">
-            <li>You're building an agent product — graphs, durable state, interrupts</li>
-            <li>You want time-travel debugging and streaming as runtime primitives</li>
+            <li>You're building an agent product: graphs, durable state, interrupts</li>
+            <li>You want time travel and streaming as runtime primitives</li>
             <li>A hosted platform for the trace-and-improve loop is a feature, not a cost</li>
           </ul>
         </div>
@@ -115,24 +138,24 @@ import CapabilityMatrix from '../../components/CapabilityMatrix.astro';
             <span class="panel-title">Choose Máddu when</span>
           </div>
           <ul class="vs-list">
-            <li>You're governing CLI coding agents working on your existing repos</li>
-            <li>The governance record must live in the repo, with zero code to add</li>
-            <li>No cloud is a requirement — the learn loop stays entirely on disk</li>
+            <li>You're governing CLI coding agents on your existing repos</li>
+            <li>Your product needs a verifiable receipt of what its agent did</li>
+            <li>No cloud is a requirement, not a preference</li>
           </ul>
         </div>
       </div>
       <p class="feat-note">
-        Related: <a href="/features/autonomy">earned autonomy</a> · <a href="/features/learn">the learn loop</a> · <a href="/hard-rules">the hard rules</a>
+        Related: <a href="/features/runtime">the embedded runtime</a> · <a href="/features/learn">the learn loop</a> · <a href="/hard-rules">the hard rules</a>
       </p>
     </div>
   </section>
 
   <PageNext
-    eyebrow="Next comparison"
-    title="Máddu + Langfuse."
-    hint="Traces tell you what the model did; the spine tells you what was allowed."
-    href="/compare/langfuse"
-    tone="accent"
+    eyebrow="Next"
+    title="Everything the discipline loop earns you."
+    hint="The full feature surface: worktree lanes, earned autonomy, CI gates, cost budgets, and the record underneath."
+    href="/features"
+    tone="brand"
   />
   <CtaBlock />
 </Layout>
@@ -142,9 +165,10 @@ import CapabilityMatrix from '../../components/CapabilityMatrix.astro';
     padding: var(--m-space-4) var(--m-space-5);
     background: var(--m-bg-2);
     border: 1px solid var(--m-line);
-    border-left: 2px solid var(--m-warn);
     border-radius: var(--m-radius);
-    max-width: 720px;
+    --m-tone: var(--m-warn);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
   }
   .vs-honest h4 {
     margin: 0 0 var(--m-space-2);
@@ -158,6 +182,22 @@ import CapabilityMatrix from '../../components/CapabilityMatrix.astro';
   .vs-honest li { font-size: 13.5px; color: var(--m-fg-1); }
   .vs-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
   .vs-list li { font-size: 13.5px; color: var(--m-fg-1); line-height: 1.5; }
+  .facts-wrap { overflow-x: auto; }
+  .facts-wrap + .vs-honest { margin-top: var(--m-space-5); }
+  .facts td.name { font-weight: 600; color: var(--m-fg-0); white-space: nowrap; }
+  .facts { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 13.5px; }
+  .facts th, .facts td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--m-line); }
+  .facts th {
+    font-family: var(--m-font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--m-fg-3);
+  }
+  .facts td { color: var(--m-fg-1); line-height: 1.5; }
+  .facts td.src { font-family: var(--m-font-mono); font-size: 11.5px; color: var(--m-fg-3); }
+  .facts td.src a { color: inherit; }
   .feat-note {
     margin-top: var(--m-space-5);
     font-size: 13px;

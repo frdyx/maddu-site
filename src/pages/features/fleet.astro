@@ -1,7 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import Callout from '../../components/Callout.astro';
-import EventStream from '../../components/EventStream.astro';
 import PageNext from '../../components/PageNext.astro';
 import CtaBlock from '../../components/CtaBlock.astro';
 ---
@@ -21,10 +20,13 @@ import CtaBlock from '../../components/CtaBlock.astro';
         Know which of your installs are stale, then push framework updates to them safely — offline, snapshot-protected, halting on the first red doctor.
       </p>
       <pre class="feat-cli"><code>$ maddu fleet
-repo             version    liveness    behind
-maddu-site       v1.93.0    active      —
-frdyx            v1.91.2    dormant     2 releases
-snyggare         v1.86.0    abandoned   7 releases</code></pre>
+Máddu fleet  3 repo(s) · fleet latest v1.158.0 · 2 active
+
+  ● maddu-site       v1.158.0  latest     repeating
+  ● frdyx            v1.156.0  ↓ behind   slice
+  ◐ snyggare         v1.153.0  ↓ behind   healthy
+
+  ⚠ 1/2 active repo(s) behind fleet latest v1.158.0: frdyx</code></pre>
     </div>
   </section>
 
@@ -74,22 +76,54 @@ snyggare         v1.86.0    abandoned   7 releases</code></pre>
     <div class="container">
       <header class="section-head">
         <span class="eyebrow">§ 02 · On the record</span>
-        <h2>What a staged fleet upgrade looks like on the spine.</h2>
+        <h2>A staged fleet upgrade, from plan to halt.</h2>
+        <p><code>maddu fleet</code> itself is read-only and appends nothing. Each repo it upgrades records its own upgrade and doctor run on its own spine, and the run stops at the first repo whose doctor comes back red.</p>
       </header>
-      <EventStream
-        eyebrow="Fleet upgrade, plan to verify"
-        source=".maddu/events/2026-07-06.ndjson"
-        entries={[
-          { time: '08:31:04.210', type: 'FLEET_SCANNED',       tone: 'framework', payload: 'installs=9 · stale=4 · abandoned=1',              actor: 'operator' },
-          { time: '08:31:59.077', type: 'FLEET_PLAN_RENDERED', tone: 'accent',    payload: 'eligible=3 · blocked=2 · delta=+184KB',           actor: 'operator' },
-          { time: '08:32:40.512', type: 'FLEET_SNAPSHOT_TAKEN', tone: 'session',  payload: 'repo=frdyx · managed_bytes · spine=excluded',     actor: 'operator' },
-          { time: '08:32:41.883', type: 'FLEET_REPO_UPGRADED', tone: 'ok',        payload: 'repo=frdyx · v1.91.2→v1.93.0',                    actor: 'operator' },
-          { time: '08:32:44.601', type: 'DOCTOR_RAN',          tone: 'ok',        payload: 'repo=frdyx · gates=70 pass · 0 fail',             actor: 'doctor' },
-          { time: '08:33:12.940', type: 'FLEET_HALTED',        tone: 'danger',    payload: 'repo=snyggare · doctor=red · run stopped',        actor: 'doctor' },
-        ]}
-      />
+      <pre><code>$ maddu fleet                              # every registered install: version, stage, stale or not
+$ maddu fleet upgrade --plan               # what would change in each repo, nothing written
+$ maddu fleet upgrade --apply --only frdyx # runs maddu upgrade inside that repo, then its doctor
+$ maddu fleet upgrade --apply --all        # repo by repo; stops at the first red doctor</code></pre>
       <p class="feat-note">
         Related verbs: <a href="/capabilities/fleet"><code>maddu fleet</code></a> · <a href="/capabilities/doctor"><code>maddu doctor</code></a> · <a href="/capabilities/upgrade"><code>maddu upgrade</code></a> · <a href="/capabilities/workspace"><code>maddu workspace</code></a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <header class="section-head">
+        <span class="eyebrow">§ 03 · Across your repos</span>
+        <h2>One bridge for every repo. Each spine stays its own.</h2>
+        <p>
+          The same registry that feeds the fleet table lets one bridge serve all your repos, and lets you measure which parts of Máddu your projects actually use.
+        </p>
+      </header>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">One bridge, every repo</span>
+            <span class="panel-aside">maddu workspace · since v0.13.0</span>
+          </div>
+          <p><code>maddu workspace add &lt;path&gt;</code> registers a repo in a device-local pointer file, never committed. One <code>maddu start</code> then mounts every registered repo on one port, and reads under <code>/bridge/_all/*</code> fan out across all of them, each row tagged with its workspace.</p>
+          <p class="fl-rec">Writes never fan out: each one lands on exactly one repo&rsquo;s spine, and there is no shared database. A cockpit approval decided in the all-repos view is recorded on the spine of the repo it came from.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">What you actually use</span>
+            <span class="panel-aside">maddu insights · since v1.4.0</span>
+          </div>
+          <p><code>maddu insights</code> reads the spines of every registered repo and classifies each event type as load-bearing, occasional, single-project, dormant or dead, weighted by how many projects use it, so one busy repo can&rsquo;t pass for broad use. <code>insights verbs</code> and <code>insights slashes</code> scan your Claude Code transcripts for command use.</p>
+          <p class="fl-rec">Read-only: it writes nothing, and it is a report, not a gate.</p>
+        </div>
+      </div>
+
+      <pre class="feat-cli"><code>$ maddu workspace add ~/code/frdyx    # register a repo (needs maddu init there first)
+$ maddu workspace list                # what one bridge will mount
+$ maddu start                         # one port, every registered repo
+$ maddu insights dead                 # event types defined but never fired in any repo</code></pre>
+      <p class="feat-note">
+        Docs: <a href="/docs/reference/multi-workspace">multi-workspace (docs/19)</a> · Verbs: <a href="/capabilities/workspace"><code>maddu workspace</code></a> · <a href="/capabilities/start"><code>maddu start</code></a> · <a href="/capabilities/insights"><code>maddu insights</code></a>
       </p>
     </div>
   </section>
@@ -116,13 +150,15 @@ snyggare         v1.86.0    abandoned   7 releases</code></pre>
     padding: var(--m-space-4) var(--m-space-5);
     background: var(--m-bg-2);
     border: 1px solid var(--m-line);
-    border-left: 2px solid var(--m-accent);
     border-radius: var(--m-radius);
     font-family: var(--m-font-mono);
     font-size: 13px;
     line-height: 1.7;
     color: var(--m-fg-1);
     overflow-x: auto;
+    --m-tone: var(--m-accent);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
   }
   .feat-note {
     margin-top: var(--m-space-5);
@@ -130,4 +166,9 @@ snyggare         v1.86.0    abandoned   7 releases</code></pre>
     color: var(--m-fg-2);
   }
   .feat-note code { font-size: 12px; }
+  .fl-rec {
+    margin-top: var(--m-space-3);
+    font-size: 13px;
+    color: var(--m-fg-2);
+  }
 </style>

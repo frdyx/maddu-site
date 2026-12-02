@@ -29,7 +29,7 @@ lane claimed · worktree .maddu/worktrees/cockpit-shell/ · branch maddu/lane/co
     <div class="container">
       <header class="section-head">
         <span class="eyebrow">§ 01 · The problem</span>
-        <h2>Two agents, one checkout, guaranteed collisions.</h2>
+        <h2>Two agents, one checkout, collisions by default.</h2>
         <p>
           Lane ownership keeps agents from claiming the same <em>area</em>. But they still shared one working tree — agent A's half-finished refactor sat in agent B's diff. The moment you run agents in parallel, the filesystem is the contention point.
         </p>
@@ -79,7 +79,7 @@ lane claimed · worktree .maddu/worktrees/cockpit-shell/ · branch maddu/lane/co
         entries={[
           { time: '09:14:02.101', type: 'LANE_CLAIMED',       tone: 'lane',     payload: 'lane=cockpit-shell · focus="drawer polish"',            actor: 'claude-code' },
           { time: '09:14:02.688', type: 'WORKTREE_ATTACHED',  tone: 'accent',   payload: 'path=.maddu/worktrees/cockpit-shell · branch=maddu/lane/cockpit-shell', actor: 'claude-code' },
-          { time: '09:41:17.240', type: 'SLICE_STOPPED',      tone: 'approval', payload: 'diff scoped to work root · gates green',                actor: 'claude-code' },
+          { time: '09:41:17.240', type: 'SLICE_STOP',      tone: 'approval', payload: 'diff scoped to work root · gates green',                actor: 'claude-code' },
           { time: '09:44:03.512', type: 'WORKTREE_DETACHED',  tone: 'ok',       payload: 'disposition=merged · ancestor-check=pass',              actor: 'operator' },
           { time: '09:44:03.530', type: 'LANE_RELEASED',      tone: 'lane',     payload: 'lane=cockpit-shell',                                    actor: 'operator' },
         ]}
@@ -87,6 +87,48 @@ lane claimed · worktree .maddu/worktrees/cockpit-shell/ · branch maddu/lane/co
       <p class="feat-note">
         Related verbs: <a href="/capabilities/lane"><code>maddu lane</code></a> · <a href="/capabilities/doctor"><code>maddu doctor</code></a> · <a href="/capabilities/slice-stop"><code>maddu slice-stop</code></a>
       </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <header class="section-head">
+        <span class="eyebrow">§ 03 · Desktop worktree sessions · since v1.158.0</span>
+        <h2>Parallel worktree sessions get the same discipline as the primary.</h2>
+        <p>
+          The Claude desktop app can run a session in its own git worktree, and it fires that session&rsquo;s hooks from the primary checkout. Before v1.158.0 the hook and the CLI disagreed about where the session lived, so a blocked session couldn&rsquo;t clear its own counter. Now they resolve the same root.
+        </p>
+      </header>
+
+      <div class="grid-3">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">One cwd, one state root</span>
+            <span class="panel-aside">shared</span>
+          </div>
+          <p>The hook resolves its root from the payload <code>cwd</code> through the same <code>resolveRoots</code> the CLI uses. A worktree with its own <code>.maddu/</code> records to its own spine; an attached lane worktree still records to the primary&rsquo;s.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">The root follows the binding</span>
+            <span class="panel-aside">sticky</span>
+          </div>
+          <p>After SessionStart, every hook fire uses the root the session is bound in. A blocked session can&rsquo;t shed its counter by <code>cd</code>-ing into another checkout, and a slice-stop in the worktree clears the block.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Same repository only</span>
+            <span class="panel-aside">scoped</span>
+          </div>
+          <p>The payload root is adopted only when it is a worktree of the same git repository, read from <code>.git</code> and <code>commondir</code> without spawning git. A state-root pointer at an unrelated repo is refused.</p>
+        </div>
+      </div>
+
+      <Callout tone="warn" title="Known residual" tag="stated in the release">
+        <p>
+          If SessionStart never fired and two recovery mints for one session overlap from different checkouts, the earlier-bound session is used and the later one&rsquo;s commit pressure isn&rsquo;t observed. A SessionStart clears it. The discipline gate itself is unchanged: same thresholds, same rungs.
+        </p>
+      </Callout>
     </div>
   </section>
 
@@ -106,13 +148,15 @@ lane claimed · worktree .maddu/worktrees/cockpit-shell/ · branch maddu/lane/co
     padding: var(--m-space-4) var(--m-space-5);
     background: var(--m-bg-2);
     border: 1px solid var(--m-line);
-    border-left: 2px solid var(--m-accent);
     border-radius: var(--m-radius);
     font-family: var(--m-font-mono);
     font-size: 13px;
     line-height: 1.7;
     color: var(--m-fg-1);
     overflow-x: auto;
+    --m-tone: var(--m-accent);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
   }
   .feat-note {
     margin-top: var(--m-space-5);

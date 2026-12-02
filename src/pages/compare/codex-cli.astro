@@ -3,8 +3,21 @@ import Layout from '../../layouts/Layout.astro';
 import Callout from '../../components/Callout.astro';
 import PageNext from '../../components/PageNext.astro';
 import CtaBlock from '../../components/CtaBlock.astro';
-import CapabilityMatrix from '../../components/CapabilityMatrix.astro';
 import { DOCTOR_GATES } from '../../data/stats';
+
+// Competitor facts re-checked 2026-12-02 against OpenAI's own docs and repo.
+// developers.openai.com/codex/* now redirects to learn.chatgpt.com/docs/*.
+// Máddu facts from tag v1.158.0: docs/22-slash-commands.md (init installs
+// /maddu-* into .codex/commands/), docs/11-runtimes-and-mcp.md (runtime doctor
+// codex), README (maddu hooks install is Claude Code-specific).
+const facts = [
+  { claim: 'Lifecycle hooks are enabled by default; PreToolUse can deny a call', src: 'learn.chatgpt.com/docs/hooks', href: 'https://learn.chatgpt.com/docs/hooks' },
+  { claim: 'OS sandbox: Seatbelt on macOS, bubblewrap plus seccomp on Linux; read-only, workspace-write and full-access modes', src: 'learn.chatgpt.com/docs/agent-approvals-security', href: 'https://learn.chatgpt.com/docs/agent-approvals-security' },
+  { claim: 'Local memories exist and are off by default', src: 'learn.chatgpt.com/docs/customization/memories', href: 'https://learn.chatgpt.com/docs/customization/memories?surface=cli' },
+  { claim: 'A persistent /goal can be set, paused, resumed and cleared', src: 'learn.chatgpt.com/use-cases/follow-goals', href: 'https://learn.chatgpt.com/use-cases/follow-goals' },
+  { claim: 'Issue #18273, a "persistent governed repo mode", closed as not planned on 1 July 2026', src: 'github.com/openai/codex/issues/18273', href: 'https://github.com/openai/codex/issues/18273' },
+  { claim: 'Open source under Apache-2.0, about 137k GitHub stars', src: 'github.com/openai/codex', href: 'https://github.com/openai/codex' },
+];
 ---
 
 <Layout title="Máddu + Codex CLI" pathname="/compare/codex-cli">
@@ -17,9 +30,9 @@ import { DOCTOR_GATES } from '../../data/stats';
         <span class="eyebrow-sep">·</span>
         <span class="eyebrow-dim">layer on top</span>
       </div>
-      <h1>Máddu + Codex CLI. <span class="dim-h1">The governance mode OpenAI declined to build.</span></h1>
+      <h1>Máddu + Codex CLI. <span class="dim-h1">A governed repo mode, from outside the agent.</span></h1>
       <p class="lede">
-        In April 2026 someone asked OpenAI for a persistent governed repo mode for long-running local workflows. It was closed as not planned. Codex still shipped the lifecycle hooks — the exact attachment points Máddu uses to build that mode anyway.
+        Codex sandboxes what the agent may touch. Máddu records what it did and checks it, in your repo. Someone asked OpenAI for a persistent governed repo mode; the request was auto-closed as not planned.
       </p>
     </div>
   </section>
@@ -28,18 +41,19 @@ import { DOCTOR_GATES } from '../../data/stats';
     <div class="container">
       <header class="section-head">
         <span class="eyebrow">§ 01 · What Codex CLI is</span>
-        <h2>A strong agent with sandboxing built in.</h2>
+        <h2>A strong, open-source agent with a real sandbox.</h2>
+        <!-- checked 2026-12-02 · sources: github.com/openai/codex; learn.chatgpt.com/docs/{hooks,agent-approvals-security,customization/memories}; learn.chatgpt.com/use-cases/follow-goals; github.com/openai/codex/issues/18273 -->
         <p>
-          Codex CLI is OpenAI's terminal coding agent — roughly 95k GitHub stars as of July 2026 — and a genuinely capable one, with OS-level sandboxing and approval modes shipped in the core. It also ships lifecycle hooks: PreToolUse, PermissionRequest, PostToolUse, PreCompact and PostCompact, SessionStart, UserPromptSubmit, and Stop. What it does not ship is a persistent, governed repo mode. Issue #18273 asked for exactly that in April 2026, and OpenAI closed it as not planned.
+          Codex CLI is OpenAI's terminal coding agent, open source under Apache-2.0. Its core ships OS-level sandboxing with approval policies, lifecycle hooks that are on by default, local memories you can switch on, and a persistent <code>/goal</code>. Issue #18273 asked for a persistent governed repo mode for long-running local work. It was closed as not planned on 1 July 2026 by the repo's low-upvote auto-close rule, not after a design review.
         </p>
       </header>
 
       <div class="vs-honest">
         <h4>Where Codex CLI is stronger — plainly</h4>
         <ul>
-          <li>It is a strong, fast-moving agent with a large community and OpenAI's release cadence behind it.</li>
-          <li>Native OS sandboxing and approval modes ship in the core — real process boundaries Máddu deliberately does not attempt.</li>
-          <li>Its hooks are first-party and free; you don't need Máddu to make them fire.</li>
+          <li>Real OS process boundaries in the core. Máddu deliberately does no sandboxing.</li>
+          <li>Open source, a large community, and OpenAI's release pace behind it.</li>
+          <li>Hooks, memories and goals live in the agent itself, with nothing extra to install.</li>
         </ul>
       </div>
     </div>
@@ -49,35 +63,35 @@ import { DOCTOR_GATES } from '../../data/stats';
     <div class="container">
       <header class="section-head">
         <span class="eyebrow">§ 02 · Where Máddu differs</span>
-        <h2>OpenAI declined the mode. Máddu is the mode.</h2>
+        <h2>The sandbox bounds the agent. The record checks it.</h2>
       </header>
       <div class="grid-3">
         <div class="panel">
           <div class="panel-head">
-            <span class="panel-title">The persistent governed mode</span>
-            <span class="panel-aside">what #18273 asked for</span>
+            <span class="panel-title">How Máddu attaches</span>
+            <span class="panel-aside">slash commands + CLI</span>
           </div>
-          <p>Long-running local workflows that carry state across sessions: exclusive lane claims, an approvals ledger, cost budgets, and a durable record. That is the request OpenAI declined — and it is, almost line for line, what Máddu is. The hooks Codex ships are how Máddu attaches.</p>
+          <p><code>maddu init</code> installs the <code>/maddu-*</code> commands into <code>.codex/commands/</code>, and the agent calls the CLI for sessions, lanes and slice-stops. <code>maddu runtime doctor codex</code> probes Codex's hook surface. <code>maddu hooks install</code> wires Claude Code only today.</p>
         </div>
         <div class="panel">
           <div class="panel-head">
-            <span class="panel-title">Deterministic gates</span>
-            <span class="panel-aside">{DOCTOR_GATES} + ci</span>
+            <span class="panel-title">Checks after the fact</span>
+            <span class="panel-aside">{DOCTOR_GATES} gates + ci</span>
           </div>
-          <p>Sandboxing bounds what the agent <em>may</em> do at the OS boundary. Máddu checks what it <em>did</em>: {DOCTOR_GATES} deterministic gates, a headless <code>maddu ci</code> rail that goes red only on pinned gates, and a completion-claim check that demands observed proof for every "done".</p>
+          <p>Sandbox modes limit what the agent may do. Máddu checks what it did: deterministic gates, a headless <code>maddu ci</code> that goes red only on pinned gates, and "done" claims matched against recorded proof.</p>
         </div>
         <div class="panel">
           <div class="panel-head">
-            <span class="panel-title">A repo-owned spine</span>
-            <span class="panel-aside">tamper-evident</span>
+            <span class="panel-title">A record that changes hands</span>
+            <span class="panel-aside">tamper-detecting</span>
           </div>
-          <p>Máddu's history is a hash-chained, append-only spine in <code>.maddu/</code> — auditable with <code>cat</code>, verified with <code>maddu spine verify</code>, and portable across runtimes. Swap Codex for another agent tomorrow and the record, the policy, and the earned trust all carry over.</p>
+          <p>The history is a hash-chained, append-only spine in <code>.maddu/</code>. It travels with <code>git clone</code>, fails <code>maddu spine verify</code> on an interior edit, and stays the same spine if you move between Codex and Claude Code.</p>
         </div>
       </div>
 
       <Callout tone="accent" title="Cooperative, never a proxy" tag="the framing">
         <p>
-          Máddu doesn't wrap Codex, sit in its request path, or duplicate its sandbox — it records, gates, and verifies from beside the agent, hanging off the same lifecycle hooks Codex already fires. The persistent governed repo mode is real; OpenAI just decided it wasn't theirs to build.
+          Máddu doesn't wrap Codex, sit in its request path or duplicate its sandbox. Without hook wiring on Codex, the record holds what the agent and the slash commands put on it. Gates and CI then check that record, not the agent's summary of it.
         </p>
       </Callout>
     </div>
@@ -85,12 +99,21 @@ import { DOCTOR_GATES } from '../../data/stats';
 
   <section class="section">
     <div class="container">
-      <CapabilityMatrix
-        players={['codex-cli']}
-        eyebrow="§ 03 · The matrix"
-        title="Axis by axis."
-        subtitle="The fifteen research axes, focused on this matchup. Conservative marks — shipped, documented surfaces only."
-      />
+      <header class="section-head">
+        <span class="eyebrow">§ 03 · Checked facts</span>
+        <h2>What we checked, and where.</h2>
+        <p>Read from OpenAI's own docs and repository on 2 December 2026. Products move fast; re-check a row before you rely on it.</p>
+      </header>
+      <div class="facts-wrap">
+        <table class="facts">
+          <thead><tr><th scope="col">Codex CLI, as documented</th><th scope="col">Source</th></tr></thead>
+          <tbody>
+            {facts.map((f) => (
+              <tr><td>{f.claim}</td><td class="src"><a href={f.href} rel="noopener">{f.src}</a></td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 
@@ -98,7 +121,7 @@ import { DOCTOR_GATES } from '../../data/stats';
     <div class="container">
       <header class="section-head">
         <span class="eyebrow">§ 04 · Choose honestly</span>
-        <h2>Keep the agent. Add the mode.</h2>
+        <h2>Keep the agent. Add the record.</h2>
       </header>
       <div class="grid-2">
         <div class="panel">
@@ -107,8 +130,8 @@ import { DOCTOR_GATES } from '../../data/stats';
           </div>
           <ul class="vs-list">
             <li>You want a strong agent with OS sandboxing and nothing more</li>
-            <li>Work is short-lived — no long-running state to carry across sessions</li>
-            <li>No one needs a durable, portable record of what was allowed</li>
+            <li>Work is short-lived, with no state to carry across sessions</li>
+            <li>Nobody needs an account of the work they can check for themselves</li>
           </ul>
         </div>
         <div class="panel">
@@ -116,23 +139,23 @@ import { DOCTOR_GATES } from '../../data/stats';
             <span class="panel-title">Add Máddu when</span>
           </div>
           <ul class="vs-list">
-            <li>You want the persistent governed repo mode #18273 asked for</li>
-            <li>You need lanes, an approvals ledger, and deterministic gates around the work</li>
-            <li>The spine must survive the session and travel with the repo</li>
+            <li>You want lanes, approvals and deterministic gates around the work</li>
+            <li>The record must survive the session and travel with the repo</li>
+            <li>Codex and Claude Code should answer to one spine</li>
           </ul>
         </div>
       </div>
       <p class="feat-note">
-        Related: <a href="/features/worktrees">worktree lanes</a> · <a href="/features/autonomy">earned autonomy</a> · <a href="/features/ci">governance in CI</a> · <a href="/hard-rules">the hard rules</a>
+        Related: <a href="/features/worktrees">worktree lanes</a> · <a href="/features/ci">governance in CI</a> · <a href="/threat-model">the threat model</a> · <a href="/hard-rules">the hard rules</a>
       </p>
     </div>
   </section>
 
   <PageNext
     eyebrow="Next comparison"
-    title="Máddu vs Paperclip."
-    hint="The one head-on competitor — and the record is the difference."
-    href="/compare/paperclip"
+    title="Máddu vs Entire."
+    hint="The closest neighbour: both keep agent history in git, but they record different things."
+    href="/compare/entire"
     tone="danger"
   />
   <CtaBlock />
@@ -143,9 +166,10 @@ import { DOCTOR_GATES } from '../../data/stats';
     padding: var(--m-space-4) var(--m-space-5);
     background: var(--m-bg-2);
     border: 1px solid var(--m-line);
-    border-left: 2px solid var(--m-warn);
     border-radius: var(--m-radius);
-    max-width: 720px;
+    --m-tone: var(--m-warn);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
   }
   .vs-honest h4 {
     margin: 0 0 var(--m-space-2);
@@ -159,6 +183,22 @@ import { DOCTOR_GATES } from '../../data/stats';
   .vs-honest li { font-size: 13.5px; color: var(--m-fg-1); }
   .vs-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
   .vs-list li { font-size: 13.5px; color: var(--m-fg-1); line-height: 1.5; }
+  .facts-wrap { overflow-x: auto; }
+  .facts-wrap + .vs-honest { margin-top: var(--m-space-5); }
+  .facts td.name { font-weight: 600; color: var(--m-fg-0); white-space: nowrap; }
+  .facts { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 13.5px; }
+  .facts th, .facts td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--m-line); }
+  .facts th {
+    font-family: var(--m-font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--m-fg-3);
+  }
+  .facts td { color: var(--m-fg-1); line-height: 1.5; }
+  .facts td.src { font-family: var(--m-font-mono); font-size: 11.5px; color: var(--m-fg-3); }
+  .facts td.src a { color: inherit; }
   .feat-note {
     margin-top: var(--m-space-5);
     font-size: 13px;

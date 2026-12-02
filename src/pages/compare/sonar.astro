@@ -1,0 +1,204 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Callout from '../../components/Callout.astro';
+import PageNext from '../../components/PageNext.astro';
+import CtaBlock from '../../components/CtaBlock.astro';
+import { DOCTOR_GATES } from '../../data/stats';
+
+// Added 2026-12-02. Sonar facts checked that day against Sonar's own press
+// releases on sonarsource.com. Not used, because they could not be re-verified
+// from Sonar's own pages: how Vortex results reach the agent, Vortex pricing,
+// and any claim about what audit records Sonar does or doesn't keep.
+const facts = [
+  { claim: 'Sonar Vortex launched on 30 June 2026 to bring verification into the coding agent\'s loop', src: 'sonarsource.com · press release, 2026-06-30', href: 'https://www.sonarsource.com/company/press-releases/sonar-launches-sonar-vortex-and-sonarqube-remediation-agent/' },
+  { claim: 'The SonarQube Remediation Agent fixes code issues at scale and raises pull requests', src: 'sonarsource.com · press release, 2026-06-30', href: 'https://www.sonarsource.com/company/press-releases/sonar-launches-sonar-vortex-and-sonarqube-remediation-agent/' },
+  { claim: 'Sonar acquired Gitar on 21 May 2026; Gitar stays available standalone', src: 'sonarsource.com · press release, 2026-05-21', href: 'https://www.sonarsource.com/company/press-releases/sonar-acquires-gitar/' },
+];
+---
+
+<Layout title="Máddu + Sonar" pathname="/compare/sonar">
+  <section class="page-head">
+    <div class="container">
+      <div class="eyebrow-chain">
+        <span class="eyebrow">Compare</span>
+        <span class="eyebrow-sep">·</span>
+        <span class="eyebrow-dim">code verification</span>
+        <span class="eyebrow-sep">·</span>
+        <span class="eyebrow-dim">complement</span>
+      </div>
+      <h1>Máddu + Sonar. <span class="dim-h1">Sonar checks the code. Máddu checks that the checking happened.</span></h1>
+      <p class="lede">
+        Sonar verifies the artifact: is this code acceptable? Máddu verifies the account around it: which checks ran, on which commit, and whether the record is intact. Different objects of verification, so they stack rather than compete.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <header class="section-head">
+        <span class="eyebrow">§ 01 · What Sonar is</span>
+        <h2>Code analysis, now inside the agent loop.</h2>
+        <!-- checked 2026-12-02 · sources: sonarsource.com press releases 2026-06-30 (Vortex, Remediation Agent) and 2026-05-21 (Gitar) -->
+        <p>
+          SonarQube analyses code for quality and security issues. In June 2026 Sonar launched Vortex, which it describes as "Verification as it writes" (Sonar, June 2026), to put that analysis inside the coding agent's loop, alongside a Remediation Agent that fixes issues and opens pull requests. It is the same instinct Máddu starts from, that the agent shouldn't be the sole judge of its own work, applied to a different object.
+        </p>
+      </header>
+
+      <div class="vs-honest">
+        <h4>Where Sonar is stronger — plainly</h4>
+        <ul>
+          <li>It analyses the code itself: bugs, vulnerabilities, quality. Máddu does no static analysis at all.</li>
+          <li>Mature rule sets and language coverage built over many years.</li>
+          <li>Its Remediation Agent proposes fixes. Máddu writes no code.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <header class="section-head">
+        <span class="eyebrow">§ 02 · Where Máddu differs</span>
+        <h2>Different objects of verification.</h2>
+      </header>
+      <div class="grid-3">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">The artifact, or the account</span>
+            <span class="panel-aside">the split</span>
+          </div>
+          <p>A green scan says the code passed. It doesn't tell a reviewer the scan ran on the commit that shipped, or that a red run wasn't retried until green. Máddu appends each gate run to the spine as a receipt, in order, beside the work it judged.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Declared checks, re-run</span>
+            <span class="panel-aside">spine verify --replay</span>
+          </div>
+          <p>Any command you declare as verification can be re-run by <code>maddu spine verify --replay &lt;sha&gt;</code> in a clean checkout of that exact commit. Replay isn't hermetic: it shares the host environment, so a scanner that needs a server still needs it.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Approval on the record</span>
+            <span class="panel-aside">{DOCTOR_GATES} gates + approvals</span>
+          </div>
+          <p>Automated fixes still need someone to say yes. On the spine, approvals are their own events, decided by the operator and kept apart from the work that asked for them.</p>
+        </div>
+      </div>
+
+      <Callout tone="accent" title="Complement, not competitor" tag="the pairing">
+        <p>
+          Sonar judges the code; Máddu keeps the account of which checks ran, when, and on what. Code quality without a trustworthy record leaves an accountability gap. A trustworthy record of bad code is still bad code. You want both halves.
+        </p>
+      </Callout>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <header class="section-head">
+        <span class="eyebrow">§ 03 · Checked facts</span>
+        <h2>What we checked, and where.</h2>
+        <p>Read from Sonar's own press releases on 2 December 2026. We have not tested Máddu with Vortex; nothing here describes a shipped integration.</p>
+      </header>
+      <div class="facts-wrap">
+        <table class="facts">
+          <thead><tr><th scope="col">Sonar, as announced</th><th scope="col">Source</th></tr></thead>
+          <tbody>
+            {facts.map((f) => (
+              <tr><td>{f.claim}</td><td class="src"><a href={f.href} rel="noopener">{f.src}</a></td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <header class="section-head">
+        <span class="eyebrow">§ 04 · Choose honestly</span>
+        <h2>Not either/or — usually both.</h2>
+      </header>
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Sonar alone is enough when</span>
+          </div>
+          <ul class="vs-list">
+            <li>Your question is whether the code is good</li>
+            <li>Nobody needs an account of how the agent got there</li>
+            <li>The scan result in your CI is all the evidence anyone asks for</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Add Máddu when</span>
+          </div>
+          <ul class="vs-list">
+            <li>You must show which checks ran on which commit</li>
+            <li>A reviewer, client or auditor won't take the agent's word for it</li>
+            <li>Agent fix loops need an approval record a human owns</li>
+          </ul>
+        </div>
+      </div>
+      <p class="feat-note">
+        Related: <a href="/features/acceptance">acceptance proofs</a> · <a href="/features/ci">governance in CI</a> · <a href="/threat-model">the threat model</a>
+      </p>
+    </div>
+  </section>
+
+  <PageNext
+    eyebrow="Next comparison"
+    title="Máddu + Langfuse."
+    hint="Traces show what the agent did. The spine shows what held."
+    href="/compare/langfuse"
+    tone="accent"
+  />
+  <CtaBlock />
+</Layout>
+
+<style>
+  .vs-honest {
+    padding: var(--m-space-4) var(--m-space-5);
+    background: var(--m-bg-2);
+    border: 1px solid var(--m-line);
+    border-radius: var(--m-radius);
+    --m-tone: var(--m-warn);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
+  }
+  .vs-honest h4 {
+    margin: 0 0 var(--m-space-2);
+    font-family: var(--m-font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--m-warn);
+  }
+  .vs-honest ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .vs-honest li { font-size: 13.5px; color: var(--m-fg-1); }
+  .vs-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
+  .vs-list li { font-size: 13.5px; color: var(--m-fg-1); line-height: 1.5; }
+  .facts-wrap { overflow-x: auto; }
+  .facts-wrap + .vs-honest { margin-top: var(--m-space-5); }
+  .facts td.name { font-weight: 600; color: var(--m-fg-0); white-space: nowrap; }
+  .facts { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 13.5px; }
+  .facts th, .facts td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--m-line); }
+  .facts th {
+    font-family: var(--m-font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--m-fg-3);
+  }
+  .facts td { color: var(--m-fg-1); line-height: 1.5; }
+  .facts td.src { font-family: var(--m-font-mono); font-size: 11.5px; color: var(--m-fg-3); }
+  .facts td.src a { color: inherit; }
+  .feat-note {
+    margin-top: var(--m-space-5);
+    font-size: 13px;
+    color: var(--m-fg-2);
+  }
+  .feat-note code { font-size: 12px; }
+</style>

@@ -1,5 +1,113 @@
 ---
 import DocsLayout from '../../layouts/DocsLayout.astro';
+import manifest from '../../data/docs-manifest.json';
+
+interface Link { label: string; href: string }
+interface Row { title: string; what: string; docs: Link[]; walkthrough: string | null }
+
+// Features with a framework reference doc but no curated docs page here. Every
+// /docs/reference/<slug> link is checked against the generated mirror below,
+// so a renamed or dropped framework doc fails the build instead of 404ing.
+const rows: Row[] = [
+  {
+    title: 'The record is the witness',
+    what: 'Check the record yourself: spine verify, a replay in a clean checkout, an anchor outside the agent’s authority, and acknowledgements that stay on the record.',
+    docs: [
+      { label: 'Spine anchors', href: '/docs/reference/spine-anchor' },
+      { label: 'Replay', href: '/docs/reference/verify-replay' },
+    ],
+    walkthrough: '/features/verification',
+  },
+  {
+    title: 'Acceptance proofs',
+    what: 'A declared command exited nonzero, then zero, while the oracle bytes stayed identical and the implementation bytes moved. Derived from the record, never stored.',
+    docs: [{ label: 'Acceptance proofs', href: '/docs/reference/acceptance-proof' }],
+    walkthrough: '/features/acceptance',
+  },
+  {
+    title: 'Pre-plan gates',
+    what: 'A gate that declares phase: pre-plan runs before plan new mints a plan, and a failing one refuses it. Nothing but the GATE_RAN receipts is appended.',
+    docs: [
+      { label: 'Gates in your repo', href: '/docs/governance#gates-in-your-repo' },
+      { label: 'Governance', href: '/docs/reference/governance' },
+    ],
+    walkthrough: null,
+  },
+  {
+    title: 'Embedded runtime',
+    what: 'maddu/runtime: a small, dependency-free module your product calls to record what an AI agent did and run registered checks against what the model produced.',
+    docs: [{ label: 'Embedded runtime', href: '/docs/reference/embedded-runtime' }],
+    walkthrough: '/features/runtime',
+  },
+  {
+    title: 'Git-native team sync',
+    what: 'Share the record through your own git remote, with per-author partitions and a secret gate before every push.',
+    docs: [{ label: 'Team sync', href: '/docs/reference/team-sync' }],
+    walkthrough: '/features/team-sync',
+  },
+  {
+    title: 'Memory you can trust',
+    what: 'Recall only what an operator approved, bound to a hash of the whole fact, plus ranked search and a lane wiki that can’t drift.',
+    docs: [{ label: 'maddu memory', href: '/capabilities/memory' }],
+    walkthrough: '/features/memory',
+  },
+  {
+    title: 'The Operator Plane',
+    what: 'Read-only readouts for the person on the hook: status --line, a “while you were away” digest, a decision ledger, a portfolio wall and the oversight readout.',
+    docs: [
+      { label: 'Operator Plane', href: '/docs/reference/operator-plane' },
+      { label: 'Oversight', href: '/docs/reference/oversight' },
+    ],
+    walkthrough: null,
+  },
+  {
+    title: 'Experience ledger',
+    what: 'Read each session as a trajectory with its outcomes, get evolve suggestions only when the evidence clears a bar, and export it as OpenTelemetry logs or an ATDP artifact that refuses on any secret-shaped value.',
+    docs: [
+      { label: 'Experience & evolve', href: '/docs/reference/experience-evolve' },
+      { label: 'OTel export', href: '/docs/reference/otel-export' },
+    ],
+    walkthrough: '/features/experience',
+  },
+  {
+    title: 'Model governance',
+    what: 'maddu model records which dataset, run and eval stand behind each checkpoint, and keeps any model from reaching canary or release without an explicit, recorded decision. Máddu never trains, serves or evaluates.',
+    docs: [{ label: 'SLM governance', href: '/docs/reference/slm-governance' }],
+    walkthrough: '/features/models',
+  },
+  {
+    title: 'Worktree lanes',
+    what: 'A lane claim can provision its own git worktree, so parallel agents stop sharing a checkout.',
+    docs: [{ label: 'Lanes', href: '/docs/reference/lanes' }],
+    walkthrough: '/features/worktrees',
+  },
+  {
+    title: 'Failure learning',
+    what: 'Mine past sessions for failed→succeeded tool calls, then federate the portable corrections across your repos.',
+    docs: [{ label: 'Failure learning', href: '/docs/reference/failure-learning' }],
+    walkthrough: '/features/learn',
+  },
+  {
+    title: 'Governance in CI',
+    what: 'Run every deterministic gate headlessly, with no model call and no spine write, and fail only on the gates the repo pinned as required.',
+    docs: [{ label: 'CI rail', href: '/docs/reference/ci' }],
+    walkthrough: '/features/ci',
+  },
+  {
+    title: 'Focus Director',
+    what: 'An opt-in, domain-blind instrument that flags sustained drift from the declared goal as a choice, never a gate.',
+    docs: [{ label: 'Focus Director', href: '/docs/reference/focus-director' }],
+    walkthrough: '/features/focus',
+  },
+];
+
+const mirrored = new Set(manifest.groups.flatMap((g) => g.items.map((i) => i.url)));
+for (const r of rows) for (const d of r.docs) {
+  const path = d.href.split('#')[0];
+  if (path.startsWith('/docs/reference/') && !mirrored.has(path)) {
+    throw new Error(`docs/features.astro: "${r.title}" links ${path}, which is not in docs-manifest.json`);
+  }
+}
 ---
 <DocsLayout title="Features" pathname="/docs/features" section="Features">
   <h1>Features</h1>
@@ -21,7 +129,7 @@ import DocsLayout from '../../layouts/DocsLayout.astro';
   <div class="dx-cards">
     <a class="dx-card" href="/docs/features/discipline">
       <span class="dx-card-title"><span>Session discipline</span><span>&rarr;</span></span>
-      <p>Hooks auto-register every session, close it cleanly, and checkpoint governance before each context compaction. Never start building unrecorded.</p>
+      <p>Hooks auto-register every session, checkpoint before each compaction, and block a mutating edit when the ritual is stale. Never start building unrecorded.</p>
     </a>
     <a class="dx-card" href="/docs/features/autonomy">
       <span class="dx-card-title"><span>Earned autonomy</span><span>&rarr;</span></span>
@@ -37,16 +145,31 @@ import DocsLayout from '../../layouts/DocsLayout.astro';
     </a>
   </div>
 
-  <h2>More on the marketing pages</h2>
+  <h2>In the framework reference</h2>
   <p>
-    A few features have marketing walkthroughs with the real CLI and spine events but no docs page yet:
+    These features are documented in the framework&rsquo;s own docs, mirrored here, and most have a walkthrough with the real CLI on the features site.
   </p>
-  <ul>
-    <li><a href="/features/worktrees">Worktree lanes</a> — a lane claim can provision its own git worktree, so parallel agents stop sharing a checkout.</li>
-    <li><a href="/features/learn">Failure learning</a> — mine past sessions for failed&rarr;succeeded tool calls, then federate the portable corrections across your repos.</li>
-    <li><a href="/features/ci">Governance in CI</a> — run every deterministic gate headlessly and fail only on the gates the repo pinned as required.</li>
-    <li><a href="/features/focus">Focus Director</a> — an opt-in, domain-blind instrument that flags sustained drift from the declared goal as a choice, never a gate.</li>
-  </ul>
+  <div class="feat-table-scroll">
+    <table class="feat-table">
+      <thead>
+        <tr><th scope="col">Feature</th><th scope="col">What it does</th><th scope="col">Docs</th><th scope="col">Walkthrough</th></tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr>
+            <th scope="row">{r.title}</th>
+            <td>{r.what}</td>
+            <td class="feat-links">
+              {r.docs.map((d, i) => (<>{i > 0 && <br />}<a href={d.href}>{d.label}</a></>))}
+            </td>
+            <td class="feat-links">
+              {r.walkthrough ? <a href={r.walkthrough}>Walkthrough</a> : <span class="feat-none">Docs only</span>}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
   <p>
     The full grid, including every feature above, lives on <a href="/features">the features overview</a>.
   </p>
@@ -62,3 +185,26 @@ import DocsLayout from '../../layouts/DocsLayout.astro';
     </a>
   </div>
 </DocsLayout>
+
+<style>
+  /* Same table pattern as the tier matrix on /docs/governance. */
+  .feat-table-scroll { overflow-x: auto; margin: 0 0 var(--m-space-5); }
+  .feat-table {
+    width: 100%; border-collapse: collapse; font-size: 13.5px;
+    border: 1px solid var(--m-line); border-radius: var(--m-radius);
+  }
+  .feat-table th, .feat-table td {
+    text-align: left; padding: 8px 12px; vertical-align: top;
+    border-bottom: 1px solid var(--m-line-soft);
+  }
+  .feat-table thead th {
+    font-family: var(--m-font-mono); font-size: 10.5px; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--m-fg-3);
+    background: var(--m-bg-2); white-space: nowrap;
+  }
+  .feat-table tbody th { font-weight: 600; color: var(--m-fg-0); min-width: 9rem; }
+  .feat-table td { color: var(--m-fg-2); line-height: 1.55; min-width: 16rem; }
+  .feat-table td.feat-links { min-width: 0; white-space: nowrap; font-size: 13px; }
+  .feat-none { color: var(--m-fg-3); }
+  .feat-table tr:last-child th, .feat-table tr:last-child td { border-bottom: 0; }
+</style>

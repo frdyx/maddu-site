@@ -1,0 +1,235 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Callout from '../../components/Callout.astro';
+import PageNext from '../../components/PageNext.astro';
+import CtaBlock from '../../components/CtaBlock.astro';
+
+// Checked against framework v1.158.0: docs/50-experience-evolve.md,
+// docs/48-otel-export.md, commands/experience.mjs, commands/evolve.mjs,
+// commands/export.mjs and the v1.94.0 CHANGELOG entry.
+const DETECTORS = [
+  { name: 'tool-correction', what: 'a refused tool call later completed' },
+  { name: 'gate-flap', what: 'a gate that went from fail to ok' },
+  { name: 'recurring learning', what: 'the same learning in repeated slice-stops' },
+  { name: 'uncorrected gate', what: 'a gate that keeps failing with no adopted correction' },
+];
+const SIGNALS = [
+  { name: 'explicit-ref', what: 'An event that names the step it judged, such as a review verdict on a slice.' },
+  { name: 'gate-window', what: 'A gate run binds forward to the next slice-stop, the same rule earned autonomy uses.' },
+  { name: 'derived', what: 'The completion-claim check from learn scan, replayed deterministically.' },
+  { name: 'trajectory-scope', what: 'Signals about a whole session, shown on the trajectory itself.' },
+];
+---
+
+<Layout
+  title="Experience ledger — the record, read as trajectories"
+  description="maddu experience re-reads the spine as session trajectories with outcomes attached, maddu evolve recommends evidence-gated improvements you adopt by hand, and exports leave only through a refuse-on-hit secret gate."
+  pathname="/features/experience"
+>
+  <section class="page-head">
+    <div class="container">
+      <div class="eyebrow-chain">
+        <span class="eyebrow">Feature</span>
+        <span class="eyebrow-sep">·</span>
+        <span class="eyebrow-dim">maddu experience · evolve · export</span>
+        <span class="eyebrow-sep">·</span>
+        <span class="eyebrow-dim">since v1.94.0</span>
+      </div>
+      <h1>Your record, read as experience. <span class="dim-h1">Suggestions you adopt. Exports that refuse.</span></h1>
+      <p class="lede">
+        See each session as a trajectory with its outcomes attached, get improvement suggestions only when the evidence clears a bar, and share the record outward only through a gate that refuses on any secret.
+      </p>
+      <pre class="feat-cli"><code>$ maddu experience          # one row per session trajectory, plus env
+$ maddu evolve plan         # evidence-gated recommendations, or an honest no-op
+$ maddu experience export --format atdp --out exp.atdp.json
+$ maddu export --otel       # OpenTelemetry logs for the stack you already run</code></pre>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <header class="section-head">
+        <span class="eyebrow">§ 01 · The problem</span>
+        <h2>The record says what happened. It doesn&rsquo;t say what keeps going wrong.</h2>
+        <p>
+          The spine holds every gate run, refusal and review, but as single events. Seeing that a gate keeps failing across sessions, or handing the record to a team that fine-tunes models or runs an observability stack, takes a second reading, and that reading has to stay as honest as the first.
+        </p>
+      </header>
+
+      <div class="grid-3">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Experience ledger</span>
+            <span class="panel-aside">maddu experience</span>
+          </div>
+          <p>Every event becomes one step, and the step id <em>is</em> the event id. Steps group into trajectories by explicit session links only; anything unlinked lands in an honest <code>env</code> trajectory, never guessed into a session.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Recommend, then stop</span>
+            <span class="panel-aside">maddu evolve</span>
+          </div>
+          <p>Deterministic detectors mine the ledger for improvements. A finding needs at least three occurrences across at least two scopes, and nothing auto-applies. With thin evidence the answer is a first-class no-op: change nothing.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Governed exports</span>
+            <span class="panel-aside">ATDP · OTel</span>
+          </div>
+          <p>A deterministic ATDP artifact for trajectory-curation pipelines, or OpenTelemetry logs for your collector. The artifact refuses on any secret-shaped value, with no flag to skip that, and says <code>trainingEligibility: false</code>.</p>
+        </div>
+      </div>
+
+      <Callout tone="ok" title="A second reading that adds nothing to the record" tag="read-time derivation">
+        <p>
+          The ledger, its signals, the evolve plan and both exports are derived when you ask for them and append nothing to the spine. No model is in the loop, identical inputs give identical output, and the feature added no event types. You can prove the ledger is inert by hashing the spine before and after. Only <code>evolve adopt</code> writes, through paths that already existed.
+        </p>
+      </Callout>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <header class="section-head">
+        <span class="eyebrow">§ 02 · Outcomes attach late</span>
+        <h2>Evidence is joined to the work it judged, by rule, at read time.</h2>
+        <p>
+          A gate result or a review verdict arrives after the step it judges. The ledger attaches it then, using only deterministic links. Gates that ran after the last slice-stop are counted as unattached, never dropped.
+        </p>
+      </header>
+
+      <div class="grid-2 sig">
+        {SIGNALS.map((s) => (
+          <div class="panel">
+            <div class="panel-head"><span class="panel-title"><code>{s.name}</code></span></div>
+            <p>{s.what}</p>
+          </div>
+        ))}
+      </div>
+
+      <p class="feat-note">
+        Absent by design, and stated on every stats view and export: model output, prompt text, token-level observations, environment snapshots and scalar rewards. Máddu&rsquo;s record is the coordination record, not a transcript of the model.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <header class="section-head">
+        <span class="eyebrow">§ 03 · Evolve</span>
+        <h2>Four detectors, one adopt verb, no new write path.</h2>
+        <p>
+          Recommendation ids are content-addressed, so the same evidence always gives the same id, and findings you already adopted are filtered out. Nothing applies until you run <code>evolve adopt</code>, which routes through write paths you already audit.
+        </p>
+      </header>
+
+      <ul class="det" aria-label="Evolve detectors">
+        {DETECTORS.map((d) => (
+          <li><code>{d.name}</code><span>{d.what}</span></li>
+        ))}
+      </ul>
+
+      <pre class="feat-cli"><code>$ maddu evolve plan                       # reads only; recommendations or the no-op
+$ maddu evolve adopt &lt;recId&gt; --to memory  # appends LEARN_CORRECTION_WRITTEN, like a learn correction
+$ maddu evolve adopt &lt;recId&gt; --to agent-file   # the CLAUDE.md marker block, same event
+$ maddu learn digest --spine              # the same pairs as extra candidates for learn</code></pre>
+      <p class="feat-note">
+        Skill-class recommendations go through the skills store. Gate-class ones are printed as a draft for you to review into config; nothing writes a gate for you.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <header class="section-head">
+        <span class="eyebrow">§ 04 · Governed exports</span>
+        <h2>An export is a sharing boundary, so it is gated like one.</h2>
+      </header>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">The ATDP artifact</span>
+            <span class="panel-aside">maddu experience export</span>
+          </div>
+          <p>A secret-shaped value anywhere in the range refuses the whole export and names the event ids and pattern types; unknown flags like <code>--force</code> are usage errors. On a clean scan every outgoing string is still passed through the redactor. <code>--out</code> must resolve inside the repo, never into <code>.maddu/</code>.</p>
+          <p class="exp-rec">There is no clock in the artifact, so a re-run reproduces the bytes, and <code>--until &lt;eventId&gt;</code> reproduces a past export after the spine grows. That reproducibility is the audit trail, so no export event is recorded. Free prose can still carry a secret no pattern matches; that judgment stays yours.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">OpenTelemetry logs</span>
+            <span class="panel-aside">maddu export --otel</span>
+          </div>
+          <p>A read-only mapping from the spine to OTLP/JSON logs. Each record&rsquo;s body is the event&rsquo;s contract summary and its name is a stable dotted form, so <code>LANE_CLAIMED</code> becomes <code>maddu.lane.claimed</code>. Failed safety gates and hard refusals are raised to ERROR.</p>
+          <p class="exp-rec">Writes to stdout by default. <code>--endpoint</code> and <code>--header</code> apply to that one call only: no daemon, no stored credentials. <code>--follow</code> polls the append-only files and streams each new batch.</p>
+        </div>
+      </div>
+
+      <p class="feat-note">
+        A building block for record-keeping, not a compliance product and not a dataset grab. Related verbs: <a href="/capabilities/experience"><code>maddu experience</code></a> · <a href="/capabilities/evolve"><code>maddu evolve</code></a> · <a href="/capabilities/export"><code>maddu export</code></a> · <a href="/capabilities/learn"><code>maddu learn</code></a> · Docs: <a href="/docs/reference/experience-evolve">experience &amp; evolve (docs/50)</a> · <a href="/docs/reference/otel-export">OTel export (docs/48)</a>
+      </p>
+    </div>
+  </section>
+
+  <PageNext
+    eyebrow="Next feature"
+    title="Fleet view — know which of your installs are stale, offline."
+    hint="One glance across every registered workspace: version, freshness, last activity."
+    href="/features/fleet"
+    tone="accent"
+  />
+  <CtaBlock />
+</Layout>
+
+<style>
+  .feat-cli {
+    margin: var(--m-space-5) 0 0;
+    padding: var(--m-space-4) var(--m-space-5);
+    background: var(--m-bg-2);
+    border: 1px solid var(--m-line);
+    border-radius: var(--m-radius);
+    font-family: var(--m-font-mono);
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--m-fg-1);
+    overflow-x: auto;
+    white-space: pre;
+    --m-tone: var(--m-accent);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
+  }
+  .feat-note {
+    margin-top: var(--m-space-5);
+    font-size: 13px;
+    color: var(--m-fg-2);
+    line-height: 1.6;
+  }
+  .feat-note code { font-size: 12px; }
+  .exp-rec {
+    margin-top: var(--m-space-3);
+    font-size: 13px;
+    color: var(--m-fg-2);
+  }
+  .sig .panel-title code { font-size: 13px; }
+  .sig .panel p { margin: 0; }
+
+  .det {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--m-space-3);
+  }
+  .det li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--m-space-1);
+    padding: var(--m-space-3) var(--m-space-4);
+    background: var(--m-bg-2);
+    border: 1px solid var(--m-line);
+    border-radius: var(--m-radius-sm);
+  }
+  .det code { font-size: 12px; color: var(--m-accent); }
+  .det span { font-size: 13px; color: var(--m-fg-2); }
+</style>

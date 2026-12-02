@@ -3,8 +3,19 @@ import Layout from '../../layouts/Layout.astro';
 import Callout from '../../components/Callout.astro';
 import PageNext from '../../components/PageNext.astro';
 import CtaBlock from '../../components/CtaBlock.astro';
-import CapabilityMatrix from '../../components/CapabilityMatrix.astro';
 import { DOCTOR_GATES } from '../../data/stats';
+
+// Competitor facts re-checked 2026-12-02 against Paperclip's own README
+// (github.com/paperclipai/paperclip) plus GitHub API metadata that day.
+// Máddu's cost-budget gate WARNs (README, "Cost accounting" row, v1.158.0).
+const facts = [
+  { claim: 'Open source under MIT, self-hosted, about 119k GitHub stars, actively developed', src: 'github.com/paperclipai/paperclip', href: 'https://github.com/paperclipai/paperclip' },
+  { claim: 'A single assignee and execution locks keep competing runs off the same task', src: 'paperclip · README', href: 'https://github.com/paperclipai/paperclip' },
+  { claim: 'Company, agent and project budgets with warning thresholds and hard stops', src: 'paperclip · README', href: 'https://github.com/paperclipai/paperclip' },
+  { claim: 'Board approval workflows and execution policies with review stages', src: 'paperclip · README', href: 'https://github.com/paperclipai/paperclip' },
+  { claim: 'Actions recorded as durable activity so operators can audit what happened', src: 'paperclip · README', href: 'https://github.com/paperclipai/paperclip' },
+  { claim: 'An embedded PostgreSQL by default; a cloud version is on a waitlist', src: 'paperclip · README', href: 'https://github.com/paperclipai/paperclip' },
+];
 ---
 
 <Layout title="Máddu vs Paperclip" pathname="/compare/paperclip">
@@ -13,13 +24,13 @@ import { DOCTOR_GATES } from '../../data/stats';
       <div class="eyebrow-chain">
         <span class="eyebrow">Compare</span>
         <span class="eyebrow-sep">·</span>
-        <span class="eyebrow-dim">agent control planes</span>
+        <span class="eyebrow-dim">agent managers</span>
         <span class="eyebrow-sep">·</span>
         <span class="eyebrow-dim">head-on</span>
       </div>
-      <h1>Máddu vs Paperclip. <span class="dim-h1">The record is the difference.</span></h1>
+      <h1>Máddu vs Paperclip. <span class="dim-h1">Where the record lives, and who checks it.</span></h1>
       <p class="lede">
-        Paperclip is the closest thing to a direct competitor Máddu has — and a good tool. Both do locks, budgets, and approvals. The split is <em>where the truth lives</em>: their control plane, or your repo.
+        Paperclip runs a company of agents: roles, budgets, task locks and approvals. Máddu keeps a repo-owned, hash-chained record of agent work and checks it with deterministic gates. Both do approvals; they differ in where the truth lives.
       </p>
     </div>
   </section>
@@ -28,18 +39,20 @@ import { DOCTOR_GATES } from '../../data/stats';
     <div class="container">
       <header class="section-head">
         <span class="eyebrow">§ 01 · What Paperclip is</span>
-        <h2>An org chart for agent teams.</h2>
+        <h2>An app for running agent teams.</h2>
+        <!-- checked 2026-12-02 · source: github.com/paperclipai/paperclip README + GitHub API (MIT, ~118.8k stars, pushed 2026-12-02) -->
         <p>
-          Paperclip is an open-source orchestration platform for managing teams of AI agents: org-chart roles and reporting lines, atomic task checkout with execution locks, per-agent budgets, heartbeat scheduling, and approval workflows. It drives Claude Code, Codex, Cursor, Gemini, and bash-based agents. At roughly 70k+ GitHub stars as of July 2026, its ecosystem is orders of magnitude larger than Máddu's.
+          Paperclip is an open-source, self-hosted app for managing agents at work. It models them as an org chart with roles and reporting lines, gives each task one assignee behind execution locks, enforces budgets with hard stops, wakes agents from a queue or on optional heartbeats, and runs approval workflows. It drives Claude Code, Codex, Cursor, Gemini, bash and HTTP agents, and records durable activity for audit in its own database.
         </p>
       </header>
 
       <div class="vs-honest">
         <h4>Where Paperclip is stronger — plainly</h4>
         <ul>
-          <li>Ecosystem and community size — ~1000× Máddu's, with the contributor depth that brings.</li>
-          <li>Organizational modeling — roles, reporting lines, and permissions as first-class visual structure.</li>
-          <li>Scheduling — heartbeat-driven agent teams out of the box.</li>
+          <li>Organisational modelling: roles, reporting lines and per-agent budgets as first-class structure.</li>
+          <li>Budgets that stop an agent at a hard cap. Máddu's cost-budget gate only warns.</li>
+          <li>Scheduling and a task queue for a standing team of agents.</li>
+          <li>A far larger, very active community.</li>
         </ul>
       </div>
     </div>
@@ -49,35 +62,35 @@ import { DOCTOR_GATES } from '../../data/stats';
     <div class="container">
       <header class="section-head">
         <span class="eyebrow">§ 02 · Where Máddu differs</span>
-        <h2>Their locks manage the work. The spine survives it.</h2>
+        <h2>Their activity log lives in the app. The spine lives in the repo.</h2>
       </header>
       <div class="grid-3">
         <div class="panel">
           <div class="panel-head">
-            <span class="panel-title">Repo-owned record</span>
-            <span class="panel-aside">tamper-evident</span>
+            <span class="panel-title">A repo-owned record</span>
+            <span class="panel-aside">tamper-detecting</span>
           </div>
-          <p>Máddu's governance history is a hash-chained, append-only spine in <code>.maddu/</code> — it travels with <code>git clone</code>, survives the platform, and verifies with <code>maddu spine verify</code>. A control plane's history lives in the control plane.</p>
+          <p>Máddu's history is append-only files in <code>.maddu/</code>. No database to run, it travels with <code>git clone</code>, and <code>maddu spine verify</code> fails on an interior edit. The chain is unkeyed: it detects edits rather than preventing them.</p>
         </div>
         <div class="panel">
           <div class="panel-head">
             <span class="panel-title">Deterministic gates</span>
-            <span class="panel-aside">{DOCTOR_GATES} + ci</span>
+            <span class="panel-aside">{DOCTOR_GATES} gates + ci</span>
           </div>
-          <p>Locks and budgets bound what agents <em>may</em> do. Máddu also checks what they <em>did</em>: {DOCTOR_GATES} deterministic gates, a headless <code>maddu ci</code> rail, and a completion-claim check that demands observed proof for every "done".</p>
+          <p>Locks and budgets bound what agents <em>may</em> do. Máddu also checks what they <em>did</em>: deterministic gates, a headless <code>maddu ci</code> rail, and "done" claims matched against recorded proof.</p>
         </div>
         <div class="panel">
           <div class="panel-head">
             <span class="panel-title">Trust that's earned</span>
             <span class="panel-aside">recommend-only</span>
           </div>
-          <p>Per-lane autonomy is scored from verified slice outcomes and only ever <em>recommended</em> — the operator applies it. Permissions you assign are a policy; trust computed from the record is evidence.</p>
+          <p>Per-lane autonomy is scored from verified slice outcomes and only ever <em>recommended</em>; the operator applies it. Permissions you assign are policy. Trust computed from the record is evidence.</p>
         </div>
       </div>
 
-      <Callout tone="warn" title="Same wedge, opposite center of gravity" tag="the real split">
+      <Callout tone="warn" title="Same wedge, opposite centre of gravity" tag="the real split">
         <p>
-          If you want a mission-control platform that runs your agent org, Paperclip is built for that. If you want the governance record to belong to the repository — auditable with <code>cat</code>, alive after any tool dies — that is the entire reason Máddu exists.
+          If you want a platform that runs your agent org, Paperclip is built for that. If you want the account of agent work to belong to the repository, readable with <code>cat</code> and checkable without any app running, that is Máddu's job.
         </p>
       </Callout>
     </div>
@@ -85,12 +98,21 @@ import { DOCTOR_GATES } from '../../data/stats';
 
   <section class="section">
     <div class="container">
-      <CapabilityMatrix
-        players={['paperclip']}
-        eyebrow="§ 03 · The matrix"
-        title="Axis by axis."
-        subtitle="The fifteen research axes, focused on this matchup. Conservative marks — shipped, documented surfaces only."
-      />
+      <header class="section-head">
+        <span class="eyebrow">§ 03 · Checked facts</span>
+        <h2>What we checked, and where.</h2>
+        <p>Read from Paperclip's own repository on 2 December 2026. Products move fast; re-check a row before you rely on it.</p>
+      </header>
+      <div class="facts-wrap">
+        <table class="facts">
+          <thead><tr><th scope="col">Paperclip, as documented</th><th scope="col">Source</th></tr></thead>
+          <tbody>
+            {facts.map((f) => (
+              <tr><td>{f.claim}</td><td class="src"><a href={f.href} rel="noopener">{f.src}</a></td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 
@@ -106,9 +128,9 @@ import { DOCTOR_GATES } from '../../data/stats';
             <span class="panel-title">Choose Paperclip when</span>
           </div>
           <ul class="vs-list">
-            <li>You're running a standing team of agents with roles and schedules</li>
-            <li>Visual org management matters more than a portable audit trail</li>
-            <li>You want the largest possible community around the tool</li>
+            <li>You run a standing team of agents with roles, schedules and budgets</li>
+            <li>Hard spending caps matter more than a portable record</li>
+            <li>You want a large community around the tool</li>
           </ul>
         </div>
         <div class="panel">
@@ -116,22 +138,22 @@ import { DOCTOR_GATES } from '../../data/stats';
             <span class="panel-title">Choose Máddu when</span>
           </div>
           <ul class="vs-list">
-            <li>The audit record must live in the repo and survive every tool swap</li>
+            <li>The record must live in the repo and survive every tool swap</li>
             <li>You want deterministic verification, not just permission boundaries</li>
-            <li>Zero infrastructure is a requirement, not a preference</li>
+            <li>No database and no server is a requirement</li>
           </ul>
         </div>
       </div>
       <p class="feat-note">
-        Related: <a href="/features/worktrees">worktree lanes</a> · <a href="/features/autonomy">earned autonomy</a> · <a href="/features/ci">governance in CI</a> · <a href="/hard-rules">the hard rules</a>
+        Related: <a href="/features/worktrees">worktree lanes</a> · <a href="/features/autonomy">earned autonomy</a> · <a href="/features/cost">cost budgets</a> · <a href="/hard-rules">the hard rules</a>
       </p>
     </div>
   </section>
 
   <PageNext
     eyebrow="Next comparison"
-    title="Máddu vs the worktree orchestrators."
-    hint="Vibe Kanban, Claude Squad, oh-my-claudecode, Ruflo, kodo — session managers vs a governance record."
+    title="Máddu vs the agent session managers."
+    hint="Orca, Conductor, oh-my-claudecode, Ruflo, Claude Squad: running agents is not the same as checking them."
     href="/compare/orchestrators"
     tone="accent"
   />
@@ -143,9 +165,10 @@ import { DOCTOR_GATES } from '../../data/stats';
     padding: var(--m-space-4) var(--m-space-5);
     background: var(--m-bg-2);
     border: 1px solid var(--m-line);
-    border-left: 2px solid var(--m-warn);
     border-radius: var(--m-radius);
-    max-width: 720px;
+    --m-tone: var(--m-warn);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
   }
   .vs-honest h4 {
     margin: 0 0 var(--m-space-2);
@@ -159,6 +182,22 @@ import { DOCTOR_GATES } from '../../data/stats';
   .vs-honest li { font-size: 13.5px; color: var(--m-fg-1); }
   .vs-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
   .vs-list li { font-size: 13.5px; color: var(--m-fg-1); line-height: 1.5; }
+  .facts-wrap { overflow-x: auto; }
+  .facts-wrap + .vs-honest { margin-top: var(--m-space-5); }
+  .facts td.name { font-weight: 600; color: var(--m-fg-0); white-space: nowrap; }
+  .facts { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 13.5px; }
+  .facts th, .facts td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--m-line); }
+  .facts th {
+    font-family: var(--m-font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--m-fg-3);
+  }
+  .facts td { color: var(--m-fg-1); line-height: 1.5; }
+  .facts td.src { font-family: var(--m-font-mono); font-size: 11.5px; color: var(--m-fg-3); }
+  .facts td.src a { color: inherit; }
   .feat-note {
     margin-top: var(--m-space-5);
     font-size: 13px;

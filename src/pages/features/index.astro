@@ -3,7 +3,34 @@ import Layout from '../../layouts/Layout.astro';
 import CtaBlock from '../../components/CtaBlock.astro';
 import { VERSION_SHORT } from '../../data/stats';
 
-const features = [
+const features: { slug: string; href?: string; glyph: string; tone: string; title: string; hook: string; blurb: string }[] = [
+  {
+    slug: 'verification',
+    glyph: '⛓',
+    tone: 'ok',
+    title: 'The record is the witness',
+    hook: "Don't let the agent be the sole witness to its own work.",
+    blurb:
+      'A hash-chained record anyone can re-check, a clean-checkout replay of the commands your repo declares, and an optional OpenTimestamps anchor in Bitcoin. Plus a witness that turns success with no record into a failure, and read-only Operator Plane readouts for the person on the hook.',
+  },
+  {
+    slug: 'runtime',
+    glyph: '◇',
+    tone: 'accent-2',
+    title: 'Embedded runtime',
+    hook: 'The second way in: Máddu inside the product.',
+    blurb:
+      'Import maddu/runtime and your AI-powered product records what the model did, runs checks against exactly that output, and releases side effects only behind a single-use, host-signed handle. Unsigned receipts, stated limits.',
+  },
+  {
+    slug: 'acceptance',
+    glyph: '⇄',
+    tone: 'ok',
+    title: 'Acceptance proofs',
+    hook: 'A check that never rejected anything never showed it can.',
+    blurb:
+      'Declare an oracle and an implementation set on the goal, and a condition can carry a derived proof that its command was observed to exit nonzero before it exited zero — while the thing judging it did not change.',
+  },
   {
     slug: 'discipline',
     glyph: '⌗',
@@ -20,7 +47,16 @@ const features = [
     title: 'Worktree lanes',
     hook: 'Parallel agents, isolated checkouts, one spine.',
     blurb:
-      'A lane claim can provision its own git worktree — agents stop sharing a checkout, release is a verified disposition, and the record never forks. New in 1.93.',
+      'A lane claim can provision its own git worktree — agents stop sharing a checkout, release is a verified disposition, and the record never forks.',
+  },
+  {
+    slug: 'team-sync',
+    glyph: '⇆',
+    tone: 'accent',
+    title: 'Team sync',
+    hook: 'One record, many machines, through the git remote you already have.',
+    blurb:
+      'Each checkout writes only its own partition of the spine. A secret gate runs before anything is shared, and every push is audited first. No server, no daemon, no new credentials. Opt-in.',
   },
   {
     slug: 'autonomy',
@@ -38,7 +74,25 @@ const features = [
     title: 'Failure learning',
     hook: 'A fix learned once propagates across the fleet.',
     blurb:
-      'Mines past sessions for failed→succeeded tool calls and distils typed corrections. learn sync federates the portable ones across your repos, approval-only and redacted.',
+      'Mines past sessions for failed→succeeded tool calls and distils typed corrections. learn sync federates the portable ones across your repos, approval-only and redacted. Plus blueprints of a whole build and a ledger of deliberate shortcuts.',
+  },
+  {
+    slug: 'experience',
+    glyph: '⤳',
+    tone: 'accent-2',
+    title: 'Experience ledger + governed exports',
+    hook: 'Your record, read as trajectories.',
+    blurb:
+      'Sessions as trajectories with outcomes attached, recommend-only evolution that can honestly say change nothing, and ATDP or OpenTelemetry exports behind a refuse-on-hit secret gate.',
+  },
+  {
+    slug: 'memory',
+    glyph: '⌘',
+    tone: 'accent-2',
+    title: 'Memory you can trust',
+    hook: 'Only what you approved reaches the agent.',
+    blurb:
+      'memory approve binds to a hash of the whole fact; unapproved facts stay searchable only, and every feed is witnessed on the spine. BM25 search, a lane wiki that backfills what it missed, and a read-only MCP server.',
   },
   {
     slug: 'fleet',
@@ -47,7 +101,7 @@ const features = [
     title: 'Fleet view + staged upgrades',
     hook: 'Know which of your installs are stale — offline.',
     blurb:
-      'Every Máddu install on your machine at a glance: version, liveness, drift from fleet-latest. Staged delivery snapshots first and stops on the first red doctor.',
+      'Every Máddu install on your machine at a glance: version, liveness, drift from fleet-latest. Staged delivery snapshots first and stops on the first red doctor. One bridge mounts every repo, and insights shows what you actually use.',
   },
   {
     slug: 'ci',
@@ -56,7 +110,26 @@ const features = [
     title: 'Governance in CI',
     hook: 'Red only on gates you pinned.',
     blurb:
-      'maddu ci runs every deterministic gate headlessly — no LLM, no network — and exits nonzero only on gates the repo pinned as required. Framework churn never breaks your pipeline.',
+      'maddu ci runs every deterministic gate headlessly — no LLM, no network — and exits nonzero only on gates the repo pinned as required. Framework churn never breaks your pipeline. Architecture-drift and monolith gates included.',
+  },
+  {
+    slug: 'models',
+    glyph: '⚙',
+    tone: 'warn',
+    title: 'Model governance',
+    hook: 'The record between your training tools.',
+    blurb:
+      'maddu model records datasets, runs, evals and promotions as hash-pinned manifests. Stage is derived from the record, and nothing past candidate moves without an explicit decision. It never trains, serves or evaluates.',
+  },
+  {
+    slug: 'pre-plan-gates',
+    href: '/docs/governance#gates-in-your-repo',
+    glyph: '⊘',
+    tone: 'warn',
+    title: 'Pre-plan gates',
+    hook: 'Your rules run before the plan exists.',
+    blurb:
+      'A gate in your repo can refuse maddu plan new, with only its GATE_RAN receipt on the record. Host gates can be tracked in git, and a lane branch can\'t edit the gate that judges its own plan. New in 1.157.',
   },
   {
     slug: 'focus',
@@ -87,11 +160,11 @@ const features = [
         <span class="eyebrow-sep">·</span>
         <span class="eyebrow-dim">{VERSION_SHORT}</span>
         <span class="eyebrow-sep">·</span>
-        <span class="eyebrow-dim">the discipline loop, plus everything it earns you</span>
+        <span class="eyebrow-dim">verification first, then everything the record earns you</span>
       </div>
       <h1>What an install actually gives you.</h1>
       <p class="lede">
-        The always-on loop — register, claim, slice, stop, gate — is the product. These eight are what it earns you on top. Each links to its own page; each page shows the real CLI and the real spine events.
+        It starts with a record anyone can check, not just the agent that wrote it. These {features.length} features build on it. Each links to its own page, and each page shows the real CLI and the real spine events.
       </p>
     </div>
   </section>
@@ -100,12 +173,12 @@ const features = [
     <div class="container">
       <div class="fh-grid">
         {features.map((f) => (
-          <a class:list={['fh-card', `fh-card--${f.tone}`]} href={`/features/${f.slug}`}>
+          <a class:list={['fh-card', `fh-card--${f.tone}`]} href={f.href ?? `/features/${f.slug}`}>
             <span class="fh-glyph" aria-hidden="true">{f.glyph}</span>
             <h3>{f.title}</h3>
             <p class="fh-hook">{f.hook}</p>
             <p class="fh-blurb">{f.blurb}</p>
-            <span class="fh-cta">/features/{f.slug} →</span>
+            <span class="fh-cta">{f.href ? f.href.replace(/#.*/, '') : `/features/${f.slug}`} →</span>
           </a>
         ))}
       </div>

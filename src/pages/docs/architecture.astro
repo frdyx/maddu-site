@@ -2,12 +2,12 @@
 import DocsLayout from '../../layouts/DocsLayout.astro';
 import Mermaid from '../../components/Mermaid.astro';
 import Legend from '../../components/Legend.astro';
-import { EVENT_TYPES, DOCTOR_GATES, AUDIT_CHECKS } from '../../data/stats';
+import { EVENT_TYPES, DOCTOR_GATES, AUDIT_CHECKS, STRESS_SCENARIOS, COCKPIT_ROUTES, SLASH_COMMANDS } from '../../data/stats';
 ---
 <DocsLayout title="Architecture" pathname="/docs/architecture" section="Core concepts">
   <h1>Architecture</h1>
   <p class="dx-lede">
-    Máddu's architecture is an ontology, not a flow chart: every feature is namespaced under a purpose, every purpose answers to an invariant, and every invariant is doctor-enforced on every install and upgrade.
+    Máddu's architecture is an ontology, not a flow chart: every feature is namespaced under a purpose, every purpose answers to an invariant, and the invariants are checked by doctor on every install and upgrade, or hold by construction where there is nothing to scan.
   </p>
 
   <div class="dx-note">
@@ -26,7 +26,7 @@ import { EVENT_TYPES, DOCTOR_GATES, AUDIT_CHECKS } from '../../data/stats';
     minHeight="600px"
     code={`
 flowchart TB
-    subgraph INV["LAYER 0 · INVARIANTS — 8+1 hard rules, doctor-enforced"]
+    subgraph INV["LAYER 0 · INVARIANTS — 8+1 hard rules"]
         direction LR
         R1["#1 Files-only state"]:::invariant
         R2["#2 Append-only spine"]:::invariant
@@ -50,7 +50,7 @@ flowchart TB
     end
 
     subgraph EXEC["LAYER 3 · EXECUTION"]
-        PIPES["pipelines × 3"]:::accent
+        PIPES["pipelines × 4"]:::accent
         COORDP["coordinator"]:::accent
     end
 
@@ -67,12 +67,11 @@ flowchart TB
     end
 
     subgraph GAUNT["LAYER 6 · GAUNTLET (Rule #9)"]
-        G1{tier?}:::gate
+        G1{command tier?}:::gate
         G2{allowlist?}:::gate
         G3{cooldown?}:::gate
-        G4{governance tier}:::gate
         GFIRE["TRIGGER_FIRED + triggered_by"]:::approval
-        G1 -->|mutating| G2 --> G3 --> G4 --> GFIRE
+        G1 -->|mutating| G2 --> G3 --> GFIRE
     end
 
     subgraph WORK["LAYER 7 · WORKER ISOLATION"]
@@ -92,7 +91,7 @@ flowchart TB
 
     subgraph SEC["LAYER 10 · SECURITY"]
         T1["maddu trust · SHA256"]:::danger
-        T2["MCP gallery"]:::danger
+        T2["MCP approval"]:::danger
         T3["governance tiers"]:::warn
     end
 
@@ -109,7 +108,7 @@ flowchart TB
     end
 
     subgraph COCK["LAYER 13 · COCKPIT"]
-        UI["static page · observe + replay"]:::accent2
+        UI["local page · mostly reads"]:::accent2
     end
 
     OP --> RT
@@ -157,18 +156,18 @@ flowchart TB
       { tone: 'worker',    label: 'workers + security' },
       { tone: 'spine',     label: 'the spine' },
       { tone: 'ok',        label: 'quality · doctor + audit' },
-      { tone: 'accent2',   label: 'cockpit · observe + replay' },
+      { tone: 'accent2',   label: 'cockpit · mostly reads' },
     ]}
   />
 
   <h3>Layer 0 &mdash; Invariants</h3>
   <p>
-    The 8+1 hard rules: files-only state, append-only spine, no hosted backend, no broad new deps, no provider SDKs in app code, no token export, brand boundary, lane ownership, and the auto-trigger gauntlet. These are not policy layered on top of features &mdash; they are the things every feature has to be compatible with in order to exist. Doctor-enforced on every install and upgrade.
+    The 8+1 hard rules: files-only state, append-only spine, no hosted backend, no broad new deps, no provider SDKs in app code, no token export, brand boundary, lane ownership, and the auto-trigger gauntlet. These are not policy layered on top of features &mdash; they are the things every feature has to be compatible with in order to exist. Seven are checked by doctor gates on every install and upgrade; no hosted backends and the brand boundary hold by construction, because there is no project surface for a gate to scan.
   </p>
 
   <h3>Layer 1 &mdash; Operator surface</h3>
   <p>
-    The operator types a slash command or a plain sentence; the verbose CLI stays for scripting. No one memorizes <code>maddu cmd subcmd --flag value</code>. There are 40 slash on-ramps installed per repo. The bar is that a brand-new user ships a slice without opening the docs.
+    The operator types a slash command or a plain sentence; the verbose CLI stays for scripting. No one memorizes <code>maddu cmd subcmd --flag value</code>. There are {SLASH_COMMANDS} slash on-ramps installed per repo. The bar is that a brand-new user ships a slice without opening the docs.
   </p>
 
   <h3>Layer 2 &mdash; Agent runtime</h3>
@@ -178,22 +177,22 @@ flowchart TB
 
   <h3>Layer 3 &mdash; Execution topology</h3>
   <p>
-    Three default pipelines, the coordinator primitive, the team verb, and ad-hoc <code>/maddu-autopilot</code> for one-offs. Rule of thumb: prefer a pipeline; ad-hoc is reserved for genuinely one-off changes.
+    Four shipped pipelines (<code>ship-a-feature</code>, <code>fix-a-bug</code>, <code>plan-and-delegate</code>, <code>plan-exec-verify-fix</code>), the coordinator primitive, the team verb, and ad-hoc <code>/maddu-autopilot</code> for one-offs. Rule of thumb: prefer a pipeline; ad-hoc is reserved for genuinely one-off changes.
   </p>
 
   <h3>Layer 4 &mdash; Substrate loop</h3>
   <p>
-    The one mental model: register, claim, slice, stop, release, close. Every transition is exactly one event. Pipelines, coordinator, and autopilot all reduce to this loop at higher altitudes, which is what makes replay deterministic.
+    The one mental model: register, claim, slice, stop, release, close. Five of the six steps append one event each; the slice is the work between <code>LANE_CLAIMED</code> and <code>SLICE_STOP</code>, recorded by its stop. Pipelines, coordinator, and autopilot all reduce to this loop at higher altitudes, which is what makes replay deterministic.
   </p>
 
   <h3>Layer 5 &mdash; Lanes</h3>
   <p>
-    Concurrency without locks. Claim a lane before editing its file area; no two agents hold the same lane. Cross-lane work goes through a mailbox NDJSON, never shared mutation. Force-claims leave a contested-claim audit. This is Rule #8 made operable.
+    Lane claims, not locks, keep agents apart. Claim a lane before editing its file area; no two agents hold the same lane. Cross-lane work goes through a mailbox NDJSON, never shared mutation. Force-claims leave a contested-claim audit. This is Rule #8 made operable.
   </p>
 
   <h3>Layer 6 &mdash; The gauntlet</h3>
   <p>
-    Rule #9 made operable. Read-only actions pass through and are still logged. State-mutating actions must be allowlisted, must respect cooldowns, must satisfy the governance tier, and must emit a <code>TRIGGER_FIRED</code> event with provenance. It is the brake on confidently-wrong propagation.
+    Rule #9 made operable, for what fires on its own (schedules, daemons, retry loops). Read-only commands may auto-fire freely. A state-mutating command auto-fires only if it is declared mutating, is allowlisted in <code>triggers.json</code> and has waited out its cooldown, and each fire records <code>TRIGGER_FIRED</code> with provenance. It is the brake on work running away unsupervised.
   </p>
 
   <h3>Layer 7 &mdash; Worker isolation</h3>
@@ -218,7 +217,7 @@ flowchart TB
 
   <h3>Layer 10 &mdash; Security &amp; supply chain</h3>
   <p>
-    Structural, not advisory. <code>maddu trust</code> pins dependencies with SHA256, MCP servers come from an allowlisted gallery, skill imports require the <code>--trust</code> flag, and sources and approvals gate provenance. The threat-model doc is the operator's security manual.
+    Structural, not advisory. <code>maddu trust</code> pins dependencies with SHA256, an MCP server stays disabled until the operator approves it, skill imports require the <code>--trust</code> flag, and sources and approvals gate provenance. The threat-model doc is the operator's security manual.
   </p>
 
   <h3>Layer 11 &mdash; Quality &amp; invariant enforcement</h3>
@@ -227,8 +226,8 @@ flowchart TB
   </p>
   <ul>
     <li>{DOCTOR_GATES} doctor gates on every install and upgrade</li>
-    <li>16-check charter-drift audit, now including architecture-drift</li>
-    <li>15-scenario stress harness and a four-version upgrade matrix</li>
+    <li>{AUDIT_CHECKS}-check charter-drift audit, now including architecture-drift</li>
+    <li>{STRESS_SCENARIOS}-scenario stress harness and a four-version upgrade matrix</li>
     <li>Framework-source self-test versus host-project test</li>
     <li>Layout-refusal at every release boundary; review, test, lint, and format at slice level</li>
   </ul>
@@ -240,12 +239,12 @@ flowchart TB
 
   <h3>Layer 13 &mdash; Cockpit</h3>
   <p>
-    Observe and replay, never command. A static local page that runs in any browser over long-poll &mdash; no websocket, no cloud. Its 38+ routes are grouped by intent (Decide, Operate, Verify, Connect, Reference), with an entity-drawer primitive for click-through detail.
+    Mostly a window: it reads the spine. The few things it can do, such as deciding an approval or a composer command, go through the bridge onto the spine like any CLI call. It is a local page served by the bridge and runs in any browser over long-poll &mdash; no websocket, no cloud. Its {COCKPIT_ROUTES} routes are grouped by intent (Decide, Operate, Verify, Connect, Reference), with an entity-drawer primitive for click-through detail &mdash; including the Operator Plane readouts (oversight, digest, single-project, decisions, portfolio) for the human on the hook.
   </p>
 
   <h2>How state flows</h2>
   <p>
-    State moves in one direction. A transition in the substrate loop &mdash; or any gate in the gauntlet &mdash; appends exactly one event to the spine. Nothing mutates an earlier record; the log only grows.
+    State moves in one direction. Each recorded transition in the substrate loop, and each auto-trigger that fires, appends its own event to the spine. Nothing mutates an earlier record; the log only grows.
   </p>
   <ul>
     <li>Vertical is causal flow: operator &rarr; runtime &rarr; execution &rarr; substrate &rarr; lanes &rarr; gauntlet &rarr; worker &rarr; spine.</li>
@@ -255,7 +254,7 @@ flowchart TB
 
   <div class="dx-note">
     <span class="dx-note-glyph" aria-hidden="true">◆</span>
-    <p><strong>The posture is deliberate, not missing.</strong> No scheduler thread (the spine is the write-ahead log), no worker queue (lane claims are the lock), no mutex layer, no websocket, no SaaS or telemetry, no provider SDKs in app code, no auto-repair, and no cross-machine token sync.</p>
+    <p><strong>The posture is deliberate, not missing.</strong> No database, no queue service. Short file locks serialize the append and the lane-claim write; lane claims, not locks, keep agents apart. No scheduler thread (the spine is the write-ahead log), no websocket, no SaaS or telemetry, no provider SDKs in app code, no auto-repair, and no cross-machine token sync.</p>
   </div>
 
   <div class="dx-pager">

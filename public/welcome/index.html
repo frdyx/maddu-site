@@ -7,16 +7,16 @@
 <link rel="canonical" href="https://maddu.frdyx.com">
 <meta name="description" content="The external, verifiable record of what your AI coding agents did, so no agent is ever the sole witness to its own work. Local-first and files-only: agents work as an auditable team through lanes, approvals, and gates. Máddu never sits in the request path or touches your keys.">
 <meta property="og:title" content="Máddu — the verifiable record for AI coding agents">
-<meta property="og:description" content="Your AI agents are temporary. The system that governs them shouldn't be. Máddu is the external, verifiable record of what they did, so no agent is ever the sole witness to its own work. Local-first, files-only, cooperative.">
+<meta property="og:description" content="Your AI agents are temporary. The record of what they did shouldn't be. Máddu is the external, verifiable record of what they did, so no agent is ever the sole witness to its own work. Local-first, files-only, cooperative.">
 <meta property="og:url" content="https://maddu.frdyx.com">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://maddu.frdyx.com/assets/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Máddu — your AI agents are temporary; the system that governs them shouldn't be. The cooperative governance & coordination layer for CLI coding agents.">
+<meta property="og:image:alt" content="Máddu — your AI agents are temporary; the record of what they did shouldn't be. The cooperative governance & coordination layer for CLI coding agents.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Máddu — the cooperative governance layer for AI coding agents">
-<meta name="twitter:description" content="Your AI agents are temporary. The system that governs them shouldn't be. Lanes, approvals, gates, replayable record — local-first, no cloud, no key interception.">
+<meta name="twitter:title" content="Máddu — the verifiable record for AI coding agents">
+<meta name="twitter:description" content="Your AI agents are temporary. The record of what they did shouldn't be. Lanes, approvals, gates, replayable record — local-first, no cloud, no key interception.">
 <meta name="twitter:image" content="https://maddu.frdyx.com/assets/og-image.png">
 <!-- Self-hosted IBM Plex (served from the site root /fonts/, same binaries the
      marketing site uses) — no Google Fonts request, so this landing keeps the
@@ -431,7 +431,7 @@
   <div class="wrap">
     <svg class="mark" viewBox="0 0 64 64" aria-label="Máddu mark"><path fill="#d0ff00" fill-rule="evenodd" d="M32 4L60 32L32 60L4 32Z M15 24H49L43 31H21Z M20 40H44L39 47H25Z"/></svg>
     <p class="eyebrow">Local-first · files-only · cooperative</p>
-    <h1>Your AI agents are temporary.<br><span class="accent">The system that governs them shouldn't be.</span></h1>
+    <h1>Your AI agents are temporary.<br><span class="accent">The record of what they did shouldn't be.</span></h1>
     <p class="sub">Máddu is the external record that verifies what <strong>Claude Code, Codex, and any CLI agent</strong> did, so no agent is ever the sole witness to its own work. They plug in to work as an auditable team: one agent per lane, risky changes held behind approvals, every slice checked by a gate.</p>
     <p class="sub" style="margin-top:10px;">The agent calls Máddu; <strong>Máddu never sits in the request path</strong> and never touches your keys. Local-first, files-only, append-only: each approval, session, and slice is one line on disk you can replay and check.</p>
 
@@ -445,7 +445,7 @@
     </div>
 
     <div class="badges">
-      <span class="badge"><span class="dot">●</span> v1.96.0</span>
+      <span class="badge"><span class="dot">●</span> v1.158.1</span>
       <span class="badge"><span class="dot">●</span> Node 20+</span>
       <span class="badge"><span class="dot">●</span> Apache 2.0</span>
       <span class="badge"><span class="dot">●</span> 100% local-first</span>
@@ -548,7 +548,7 @@
         <span class="icon">🛰️</span>
         <h3>The cockpit</h3>
         <span class="tag">static HTML + JS</span>
-        <p>A read-only window onto the spine and its projections. Watch and replay what your agents did — in any browser, over loopback only.</p>
+        <p>Mostly a window: it reads the spine and its projections, over loopback only. The few things it can do, such as deciding an approval or sending a composer command, go through the bridge onto the spine like any CLI call.</p>
       </div>
     </div>
     <p class="scope-note" style="margin-top:24px;">Everything under <code style="font-family:var(--mono);color:var(--brand-primary)">.maddu/state/</code> is a projection: rebuildable from the spine, discarded on conflict. <strong style="color:var(--ink)">The spine always wins.</strong> There's no <code style="font-family:var(--mono);color:var(--brand-primary)">spine repair</code> by design — corruption surfaces by name, file-and-line precise, and you decide remediation.</p>
@@ -571,10 +571,10 @@
       </div>
       <div class="m-card hover-lift feature">
         <h3><span class="fi">♻️</span> Survive a rebuild</h3>
-        <p>Delete <code>.maddu/state/</code>, rebuild from the spine on any machine, get the <em>exact same</em> ledger. Decisions live as real events — audit immutability is provable, not declared.</p>
+        <p>Delete <code>.maddu/state/</code>, rebuild from the spine on any machine, get the <em>exact same</em> ledger. Decisions live as real events, and <code>spine verify</code> flags an edited line instead of trusting it.</p>
       </div>
       <div class="m-card hover-lift feature">
-        <h3><span class="fi">🛡️</span> Tamper-evident bedrock</h3>
+        <h3><span class="fi">🛡️</span> Tamper-detecting bedrock</h3>
         <p><code>spine verify</code> walks every segment — parseability, id-uniqueness, continuity, monotonicity, referential integrity, and a forward <code>prev_hash</code> chain that pinpoints the first altered line.</p>
       </div>
       <div class="m-card hover-lift feature">
@@ -587,7 +587,7 @@
       </div>
       <div class="m-card hover-lift feature">
         <h3><span class="fi">🔌</span> Zero SDKs, zero cloud relay</h3>
-        <p>SDK churn from Anthropic, OpenAI, or Google never reaches your orchestrator. Provider calls happen only inside workers; credentials stay device-bound and never traverse a remote service.</p>
+        <p>SDK churn from Anthropic, OpenAI, or Google never reaches your orchestrator. Provider calls happen only inside workers, with credentials handed in at spawn time; Máddu runs no relay for them to pass through.</p>
       </div>
     </div>
   </div>
@@ -600,15 +600,15 @@
   <div class="wrap">
     <div class="section-head center">
       <p class="eyebrow">The 8+1 hard rules</p>
-      <h2>Nine invariants. Verified on every install.</h2>
-      <p><code style="font-family:var(--mono);color:var(--brand-primary)">maddu doctor</code> checks them on every install and upgrade; <code style="font-family:var(--mono);color:var(--brand-primary)">maddu audit</code> traces each one to the gate that enforces it. A repo that violates any of them is not a Máddu repo.</p>
+      <h2>Nine invariants. Seven checked by doctor gates, two hold by construction.</h2>
+      <p><code style="font-family:var(--mono);color:var(--brand-primary)">maddu doctor</code> checks the seven that have an enforcing gate on every install and upgrade. Rules 3 (no hosted backends) and 7 (the brand boundary) have no project surface for a gate to scan, so they hold by construction. <code style="font-family:var(--mono);color:var(--brand-primary)">maddu audit</code> traces each rule to its gate or its construction note.</p>
     </div>
     <div class="rules-wrap">
       <table class="rules">
         <thead><tr><th>#</th><th>Rule</th><th class="prev">What it prevents</th></tr></thead>
         <tbody>
           <tr><td class="num">1</td><td class="rule">Files-only state</td><td class="prev">SQLite corruption, opaque feature state, migration hazards</td></tr>
-          <tr><td class="num">2</td><td class="rule">Append-only event spine (tamper-evident)</td><td class="prev">Mutable history, replay-divergence, silent rewrites</td></tr>
+          <tr><td class="num">2</td><td class="rule">Append-only event spine (tamper-detecting)</td><td class="prev">Mutable history, replay-divergence, silent rewrites</td></tr>
           <tr><td class="num">3</td><td class="rule">No hosted backends</td><td class="prev">Telemetry, vendor lock-in, "Máddu Cloud"</td></tr>
           <tr><td class="num">4</td><td class="rule">No broad dependencies</td><td class="prev">Supply-chain risk, transitive vulnerabilities</td></tr>
           <tr><td class="num">5</td><td class="rule">No provider SDKs in app code</td><td class="prev">Hidden API keys, SDK churn in the orchestrator</td></tr>
@@ -678,12 +678,12 @@
     ['LANE_CLAIMED', 'lane', 'lane: cockpit-ui · "command bar"'],
     ['APPROVAL_REQUESTED', 'approval', 'bash: npm test'],
     ['APPROVAL_DECIDED', 'approval', 'allow · operator'],
-    ['GATE_RAN', 'gate', 'doctor · 9/9 hard rules pass'],
+    ['GATE_RAN', 'gate', 'doctor · spine-integrity · pass'],
     ['TRIGGER_FIRED', 'trigger', 'checkpoint-before-coordinator'],
     ['SLICE_STOP', 'slice', 'wired the bridge to my repo'],
     ['SESSION_REGISTERED', 'session', 'codex · reviewer'],
     ['LANE_CLAIMED', 'lane', 'lane: docs · "readme sweep"'],
-    ['MEMORY_FACT_WRITTEN', 'gate', 'correction · forward-slash paths'],
+    ['LEARN_CORRECTION_WRITTEN', 'gate', 'correction · forward-slash paths'],
     ['SLICE_STOP', 'slice', 'shipped the marketing readme'],
   ];
 

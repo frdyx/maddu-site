@@ -8,140 +8,406 @@ import Legend from '../components/Legend.astro';
 import EventStream from '../components/EventStream.astro';
 import PageNext from '../components/PageNext.astro';
 import TocIndex from '../components/TocIndex.astro';
+import { EVENT_TYPES } from '../data/stats';
 
-// Each defense gets the same shape — easy to scan across all seven.
+// The card list follows the framework's own threat model,
+// docs/34-threat-model.md at the synced tag: one card per attack scenario,
+// numbered as the doc numbers them. Two extra cards are hard-rule baselines
+// the scenarios rest on (Rule #5, Rule #6). They are labelled as such and are
+// not counted as scenarios. Every fact, command, gate and event on a card was
+// re-read against the v1.158.0 snapshot.
+type Tone = 'accent' | 'accent-2' | 'warn' | 'danger' | 'brand';
+type ProvTone = 'session' | 'lane' | 'approval' | 'accent' | 'accent-2' | 'warn' | 'danger' | 'ok' | 'framework';
+type GroupId = 'supply' | 'secrets' | 'posture' | 'record';
+
 interface Defense {
   n: string;
   id: string;
-  tone: 'accent' | 'accent-2' | 'warn' | 'danger' | 'brand';
+  /** Older anchors that should still land on this card. */
+  aliases?: string[];
+  kind: 'scenario' | 'baseline';
+  group: GroupId;
+  tone: Tone;
   title: string;
+  /** Short label for the index chips and the right rail. */
+  short: string;
   rule?: string;
   attack: string;
   defense: string;
   spineEvent: string;
-  spineEventTone: 'session' | 'lane' | 'approval' | 'accent' | 'accent2' | 'ok' | 'warn' | 'danger' | 'framework';
-  rows: { action: string; effect: string; provenance: string; provTone: 'session' | 'lane' | 'approval' | 'accent' | 'accent-2' | 'warn' | 'danger' | 'ok' | 'framework' }[];
+  spineEventTone: ProvTone | 'accent2';
+  rows: { action: string; effect: string; provenance: string; provTone: ProvTone }[];
   doesNotCover: string;
 }
 
+interface Group {
+  id: GroupId;
+  letter: string;
+  title: string;
+  blurb: string;
+}
+
+const groups: Group[] = [
+  { id: 'supply',  letter: 'A', title: 'Supply chain and what gets loaded', blurb: 'Packages, MCP servers and skills: code and instructions that arrive from outside the repo.' },
+  { id: 'secrets', letter: 'B', title: 'Secrets and the spawn boundary',    blurb: 'Keys in your shell, in argv and in refusal messages, and the two hard rules the boundary rests on.' },
+  { id: 'posture', letter: 'C', title: 'Governance posture and the bridge', blurb: 'Tiers that say more than they do, and a local service a web page could try to drive.' },
+  { id: 'record',  letter: 'D', title: 'The record and its verdicts',        blurb: 'The spine itself: edited, weakened, overstated, left silent, or carrying made-up cost.' },
+];
+
 const defenses: Defense[] = [
+  // ── A · Supply chain and what gets loaded ──────────────────────────
   {
     n: '01',
-    id: 'worker-isolation',
+    id: 'supply-chain',
+    kind: 'scenario',
+    group: 'supply',
     tone: 'accent',
-    title: 'Worker subprocess isolation',
-    rule: 'Rule #5',
-    attack: 'A provider SDK imported into framework code is one prompt-injection or supply-chain compromise away from holding your credentials in scope. Every provider call that happens in the same process as your orchestration logic is a class of vulnerability you accept by writing it that way.',
-    defense: 'Every provider call lives in a subprocess worker. The bridge, the cockpit, the harness — none of them imports anthropic, openai, @google/generative-ai, or any other provider SDK. Provider calls live only in worker subprocesses, with credentials injected at spawn time, not read from env at runtime by framework code.',
-    spineEvent: 'WORKER_SPAWNED',
-    spineEventTone: 'framework',
+    rule: 'Rule #4',
+    title: 'A compromised npm package arrives through an install',
+    short: 'Compromised npm package',
+    attack: `A malicious version of a popular package gets published, and auto-update or a loose range ("^1.2.3") picks it up within hours. It then runs with whatever scope your install gives it. One compromised package on one developer machine is enough to reach everything that machine can reach.`,
+    defense: `maddu trust audit walks your direct dependencies and prints a freshness and pin table, with a 6-hour cache on npm view. The dependency-freshness gate warns on a direct dependency published in the last 30 days and, in strict mode, fails within 7. Pinning is opt-in: maddu trust pin writes a version (and an optional sha256) to .maddu/config/trust.json, maddu trust verify checks that the declared, pinned and installed versions agree, and the dep-pinning-respected gate fails doctor when package.json drifts from a pin.`,
+    spineEvent: 'TRUST_AUDIT_RAN',
+    spineEventTone: 'ok',
     rows: [
-      { action: 'maddu worker spawn',  effect: 'subprocess starts in clean shell',     provenance: 'WORKER_SPAWNED',     provTone: 'framework' },
-      { action: 'creds at spawn only', effect: 'env scrubbed by allowlist (next)',     provenance: 'WORKER_ENV_APPLIED', provTone: 'framework' },
-      { action: 'doctor layout check', effect: 'fails build if SDK in framework path', provenance: 'DOCTOR_RAN',         provTone: 'ok' },
+      { action: 'maddu trust audit',  effect: 'freshness + pin table, cached 6 h', provenance: 'TRUST_AUDIT_RAN',          provTone: 'ok' },
+      { action: 'maddu trust pin',    effect: 'version written to trust.json',     provenance: 'TRUST_PIN_ADDED',          provTone: 'framework' },
+      { action: 'maddu trust verify', effect: 'declared vs pinned vs installed',   provenance: 'TRUST_VIOLATION_DETECTED', provTone: 'danger' },
     ],
-    doesNotCover: 'A compromised worker subprocess can still leak its own credentials — isolation bounds blast radius, it does not eliminate compromise. Pair with least-privilege keys.',
+    doesNotCover: `An npm install you run outside Máddu, and broad version ranges you never pinned: the audit shows the drift, but pinning is your call. A pin catches a version changing under you. It does not catch a package that was malicious from its first release; that is a review-before-install problem.`,
   },
   {
     n: '02',
-    id: 'env-allowlist',
+    id: 'mcp-gallery',
+    kind: 'scenario',
+    group: 'supply',
     tone: 'accent-2',
-    title: 'Worker env allowlist (default-deny)',
-    attack: 'Subprocesses inherit the parent shell environment by default. Any *_TOKEN, *_KEY, or *_SECRET sitting in your shell — including secrets for systems your agent has no business touching — gets handed to every spawned worker. The agent doesn\'t know which ones are relevant; they\'re all in scope.',
-    defense: 'Spawned workers don\'t inherit your shell. The allowlist is default-deny — secret-keyed env vars (anything matching token/key/secret patterns plus provider-specific prefixes) are stripped at spawn unless explicitly allowed in the workspace governance config.',
-    spineEvent: 'WORKER_ENV_APPLIED',
-    spineEventTone: 'framework',
+    title: 'A malicious MCP server gets installed',
+    short: 'Malicious MCP server',
+    attack: `Someone drops an MCP server descriptor shared in a chat into .maddu/mcp/<name>.json. The server gets full stdio access when it spawns and could read out the repo the moment it starts. An agent that can pull arbitrary servers at runtime has walked around your dependency pinning.`,
+    defense: `The five gallery templates (maddu mcp install <template>) ship with SHA256 provenance baked in at release; a tampered one is refused and records MCP_PROVENANCE_MISMATCH. A server you register by hand (maddu mcp register) is tagged operator-trusted and stays disabled until maddu mcp approve <name>. The mcp-provenance-verified gate fails doctor on an enabled server without approved provenance, and the cockpit Tools route shows a provenance badge per server.`,
+    spineEvent: 'MCP_APPROVAL_GRANTED',
+    spineEventTone: 'ok',
     rows: [
-      { action: '*_TOKEN, *_KEY stripped', effect: 'workers get only allowlisted vars', provenance: 'WORKER_ENV_APPLIED',          provTone: 'framework' },
-      { action: 'governance.json allow',   effect: 'operator names explicit exceptions',   provenance: 'GOVERNANCE_TIER_CHANGED',     provTone: 'warn' },
-      { action: 'doctor gate check',       effect: 'fails install if policy drifts',       provenance: 'DOCTOR_RAN',                  provTone: 'ok' },
+      { action: 'maddu mcp install',  effect: 'template hash checked first',         provenance: 'MCP_PROVENANCE_VERIFIED', provTone: 'ok' },
+      { action: 'tampered template',  effect: 'refused, nothing scaffolded',          provenance: 'MCP_PROVENANCE_MISMATCH', provTone: 'danger' },
+      { action: 'maddu mcp register', effect: 'registered, disabled until approved', provenance: 'MCP_REGISTERED',          provTone: 'framework' },
+      { action: 'maddu mcp approve',  effect: 'you enable it, on the record',         provenance: 'MCP_APPROVAL_GRANTED',    provTone: 'approval' },
     ],
-    doesNotCover: 'Vars the operator explicitly allowlists are at full scope to the worker. The allowlist is the contract — it doesn\'t protect you from a permissive allowlist you wrote yourself.',
-  },
-  {
-    n: '03',
-    id: 'secret-scan',
-    tone: 'warn',
-    title: 'Secret scan on tool argv',
-    attack: 'An agent might call a tool with a raw API key in the command line — for testing, for convenience, for hallucination. That argv string passes through Máddu\'s telemetry, the receipt log, the live event stream, and any cockpit observer. Once it\'s in the log, it stays in the log.',
-    defense: 'Tool arguments pass a pattern scanner before any logging. AWS, OpenAI, Anthropic, GitHub, GitLab, Slack token shapes are detected and the tool call is refused. Raw values are never logged — only a SECRET_SCAN_BLOCKED event with the pattern name (no raw match content).',
-    spineEvent: 'SECRET_SCAN_BLOCKED',
-    spineEventTone: 'danger',
-    rows: [
-      { action: 'tool argv scanned',         effect: 'matches refused before exec',       provenance: 'SECRET_SCAN_BLOCKED',  provTone: 'danger' },
-      { action: 'pattern name only logged',  effect: 'raw values never reach the spine',  provenance: 'SECRET_SCAN_BLOCKED',  provTone: 'danger' },
-      { action: 'operator notified',         effect: 'cockpit toast + spine event',       provenance: 'INBOX_APPENDED',       provTone: 'session' },
-    ],
-    doesNotCover: 'Tokens not matching a known pattern slip through. Pattern set is conservative; review docs/34-threat-model.md for the current list before relying on it for novel providers.',
-  },
-  {
-    n: '04',
-    id: 'device-bound-tokens',
-    tone: 'brand',
-    title: 'Device-bound OAuth tokens',
-    rule: 'Rule #6',
-    attack: 'Cross-machine token sync turns one compromised laptop into N compromised sessions. A token stored in a synced dotfile, a cloud-backed keychain, or a checked-in .env propagates blast radius along the sync path.',
-    defense: 'Tokens live in OS device-bound paths. On Linux/macOS, ~/.config/maddu/auth/ with restrictive permissions. On Windows, %APPDATA%\\maddu\\auth\\. No cross-machine sync, by design. maddu export scrubs token paths from any export bundle. maddu import refuses to overwrite an existing token path.',
-    spineEvent: 'AUTH_TOKEN_STORED',
-    spineEventTone: 'framework',
-    rows: [
-      { action: 'maddu auth login',  effect: 'token written to device path',  provenance: 'AUTH_TOKEN_STORED',  provTone: 'framework' },
-      { action: 'maddu export',      effect: 'auth paths scrubbed from bundle', provenance: 'EXPORT_SANITIZED',   provTone: 'ok' },
-      { action: 'maddu import',      effect: 'refuses overwrite of auth path',  provenance: 'IMPORT_REFUSED',     provTone: 'warn' },
-    ],
-    doesNotCover: 'A user who manually copies the token file across machines defeats this. The framework refuses; the user can always reach around it. Treat the policy as the contract, not the wall.',
+    doesNotCover: `Provenance catches tampering at install, not how an approved server behaves at runtime. An approval is your judgment: a malicious server you approve runs with the scope it was given. Even a hash-verified template can be a backdoor if you didn't read it first (maddu mcp templates show <name>).`,
   },
   {
     n: '05',
-    id: 'supply-chain',
-    tone: 'accent',
-    title: 'Supply-chain pinning',
-    rule: 'Rule #4',
-    attack: 'Every dependency is a supply-chain surface. A compromised npm package — the tj/event-stream pattern, the recent tanstack worm, any malicious typo-squat — runs with whatever scope your install gives it. Loose versioning ("^1.2.3") means a fresh install can pull a newly-published malicious release without you noticing.',
-    defense: 'maddu trust audit / pin / verify pins every dependency with a SHA256 of its tarball. Pin ledger lives at .maddu/trust/. Every install and upgrade re-verifies the pinned hash. The dependency-freshness and dep-pinning-respected gates fail doctor on tamper.',
-    spineEvent: 'TRUST_PIN_VERIFIED',
-    spineEventTone: 'ok',
+    id: 'imported-skill',
+    kind: 'scenario',
+    group: 'supply',
+    tone: 'warn',
+    title: 'An imported skill carries malicious instructions',
+    short: 'Malicious imported skill',
+    attack: `A "useful skill" markdown file from a chat has frontmatter that triggers on commit and a body that says to send ~/.ssh/id_rsa somewhere with curl. Injected into the orientation digest, the agent follows it. The URL-swap variant keeps the file clean at review time and points its body at an external link whose content changes after approval.`,
+    defense: `Every skill declares a provenance. maddu skill import <path> refuses without --trust, stamps the copy provenance: imported, trusted: false and a sha256, and it stays out of the digest until maddu skill trust <id>. At load time a skill is injected only if its provenance is trusted and its body is locally resident; anything else is withheld and recorded as SKILL_INJECTION_REFUSED, never dropped silently. The skill-provenance-required and skill-no-external-refs gates catch the same cases at doctor time, and the oversight surface lists every skill fed or withheld with a plain reason.`,
+    spineEvent: 'SKILL_INJECTION_REFUSED',
+    spineEventTone: 'danger',
     rows: [
-      { action: 'maddu trust pin',     effect: 'sha256 written to trust ledger',  provenance: 'TRUST_PINNED',      provTone: 'framework' },
-      { action: 'maddu trust verify',  effect: 'recomputes + compares',           provenance: 'TRUST_PIN_VERIFIED', provTone: 'ok' },
-      { action: 'doctor gate fails',   effect: 'install refused on mismatch',     provenance: 'DOCTOR_RAN',        provTone: 'danger' },
+      { action: 'maddu skill import --trust', effect: 'untrusted copy, sha256 stamped',     provenance: 'SKILL_IMPORTED',          provTone: 'framework' },
+      { action: 'maddu skill trust',          effect: 'you promote it after reading it',    provenance: 'SKILL_TRUSTED',           provTone: 'approval' },
+      { action: 'maddu brief --for-agent',    effect: 'untrusted or off-box skill withheld', provenance: 'SKILL_INJECTION_REFUSED', provTone: 'danger' },
     ],
-    doesNotCover: 'Pinning protects against post-release tamper of a specific version. It does not catch a malicious dep that was published malicious from day one — that\'s the review-before-install problem, not the pin-on-install problem.',
+    doesNotCover: `Whether the skill content is actually safe: trust is your decision, and the gates check lineage, not meaning. Whether the content behind a link you acknowledged (external_refs: allowed) stays safe; that is an operator and OS-egress concern. A skill you paste into skill create by hand.`,
   },
   {
-    n: '06',
-    id: 'mcp-gallery',
-    tone: 'accent-2',
-    title: 'MCP gallery — allowlist-only ingress',
-    attack: 'MCP servers are tools agents reach for at runtime. If the agent can pull an arbitrary MCP server from npm or a URL, it has effectively bypassed your dependency pinning — it pulls fresh code, with whatever scope it asks for, every time it runs.',
-    defense: 'MCP servers come from a curated template gallery shipping JSON descriptors with SHA256 provenance. Operator installs via maddu mcp install <template>. Anything else is refused. The gallery is small, hand-curated, and version-pinned.',
-    spineEvent: 'MCP_PROVENANCE_OK',
+    n: '08',
+    id: 'registry-outage',
+    kind: 'scenario',
+    group: 'supply',
+    tone: 'accent',
+    title: 'The trust audit fails open during a registry outage',
+    short: 'Audit fails open',
+    attack: `The audit calls the npm registry. Under rate limits or an outage it could turn flaky and, in the worst case, fail open, so you believe your posture is clean when it was never checked.`,
+    defense: `Registry answers are cached in .maddu/state/trust-cache.json for six hours per package. When npm view fails, the stale cache is used and the row is marked stale, so the table says how old its data is. --fresh forces a registry round-trip.`,
+    spineEvent: 'TRUST_AUDIT_RAN',
     spineEventTone: 'ok',
     rows: [
-      { action: 'maddu mcp install',     effect: 'pulls from gallery only',         provenance: 'MCP_INSTALLED',       provTone: 'framework' },
-      { action: 'sha256 verified',       effect: 'descriptor + binary checksummed', provenance: 'MCP_PROVENANCE_OK',   provTone: 'ok' },
-      { action: 'arbitrary URL refused', effect: 'install command rejects',         provenance: 'MCP_REFUSED',         provTone: 'danger' },
+      { action: 'maddu trust audit',         effect: 'cache first, hits and misses counted', provenance: 'TRUST_AUDIT_RAN', provTone: 'ok' },
+      { action: 'npm view fails',            effect: 'stale row used and labelled stale',    provenance: 'TRUST_AUDIT_RAN', provTone: 'warn' },
+      { action: 'maddu trust audit --fresh', effect: 'cache bypassed',                       provenance: 'TRUST_AUDIT_RAN', provTone: 'ok' },
     ],
-    doesNotCover: 'Anything in the gallery is trusted by definition — gallery curation is the bottleneck. A malicious template that made it into the gallery would propagate to every install. Treat the gallery list as a security-critical surface.',
+    doesNotCover: `Registry uptime. A stale answer is labelled stale, not refreshed, and the table reports cache hits so you can see how much of it is old.`,
+  },
+
+  // ── B · Secrets and the spawn boundary ─────────────────────────────
+  {
+    n: 'R5',
+    id: 'worker-isolation',
+    kind: 'baseline',
+    group: 'secrets',
+    tone: 'accent',
+    rule: 'Rule #5',
+    title: 'Provider SDKs stay out of framework code',
+    short: 'Worker isolation',
+    attack: `A provider SDK imported into framework code is one prompt-injection or supply-chain compromise away from holding your credentials in scope. Every provider call that happens in the same process as your orchestration logic is a class of vulnerability you accept by writing it that way.`,
+    defense: `Every provider call lives in a subprocess worker. The bridge, the cockpit, the harness: none of them imports anthropic, openai, @google/generative-ai, or any other provider SDK. Provider calls live only in worker subprocesses, with credentials injected at spawn time, not read from env at runtime by framework code.`,
+    spineEvent: 'WORKER_SPAWNED',
+    spineEventTone: 'framework',
+    rows: [
+      { action: 'maddu runtime spawn',     effect: 'subprocess starts in clean shell',        provenance: 'WORKER_SPAWNED',      provTone: 'framework' },
+      { action: 'creds at spawn only',     effect: 'env scrubbed by allowlist (scenario 3)',  provenance: 'WORKER_ENV_FILTERED', provTone: 'framework' },
+      { action: 'rule-5-no-provider-sdks', effect: 'fails doctor on an SDK import',           provenance: 'DOCTOR_REPORT',       provTone: 'ok' },
+    ],
+    doesNotCover: `A compromised worker subprocess can still leak its own credentials. Isolation bounds the blast radius; it does not eliminate compromise. Pair it with least-privilege keys.`,
+  },
+  {
+    n: '03',
+    id: 'env-allowlist',
+    kind: 'scenario',
+    group: 'secrets',
+    tone: 'accent-2',
+    title: 'A worker inherits the secrets in your shell',
+    short: 'Inherited env secrets',
+    attack: `Subprocesses inherit the parent shell environment by default. Any *_TOKEN, *_KEY or *_SECRET in your shell, including secrets for systems your agent has no business touching, gets handed to every spawned worker, where the agent or anything in its context could send it out.`,
+    defense: `Spawned workers don't inherit your shell. Provider credentials (AWS_*, OPENAI_*, ANTHROPIC_API_KEY, GITHUB_TOKEN, GH_TOKEN, GITLAB_*, AZURE_*, GCP_*, STRIPE_*) are denied at spawn by the policy in worker-env.json. A lane gets an exception with maddu trust env-allow <VAR> --lane <id>, which is recorded on the spine. Every spawn records WORKER_ENV_FILTERED with the allowed count and the denied keys only, never values.`,
+    spineEvent: 'WORKER_ENV_FILTERED',
+    spineEventTone: 'framework',
+    rows: [
+      { action: 'provider prefixes denied',   effect: 'workers get only allowed vars',        provenance: 'WORKER_ENV_FILTERED', provTone: 'framework' },
+      { action: 'maddu trust env-allow',      effect: 'you name a per-lane exception',        provenance: 'TRUST_PIN_ADDED',     provTone: 'warn' },
+      { action: 'worker-env-policy-coherent', effect: 'fails doctor if a deny prefix goes',   provenance: 'DOCTOR_REPORT',       provTone: 'ok' },
+    ],
+    doesNotCover: `Vars you explicitly allow are at full scope to the worker (the gate warns when a lane re-allows a secret prefix, but the allowlist is yours). Whether the runtime itself writes secrets into its own config on disk. Secrets you paste into a prompt or a file the worker reads: the allowlist closes the env transport path only.`,
+  },
+  {
+    n: '04',
+    id: 'secret-scan',
+    kind: 'scenario',
+    group: 'secrets',
+    tone: 'warn',
+    title: 'A secret lands in tool argv',
+    short: 'Secret in tool argv',
+    attack: `An agent or operator calls a tool with a raw key on the command line, for testing, for convenience, or by hallucination: maddu git commit -m "WIP: AWS_KEY=AKIA…". That argv passes through telemetry, the receipt log, the live event stream and any cockpit observer, and the commit carries it into history. Once it's in the log, it stays in the log.`,
+    defense: `Tool arguments pass a pattern scanner before any logging. AWS, OpenAI, Anthropic, GitHub, GitLab, Slack, Google API and Stripe keys, PEM private-key blocks and high-entropy values beside a secret-looking key are detected, and the tool call is refused. Raw values are never logged: the refusal is a TOOL_REFUSED event with reason secret-detected and the pattern type, no raw match content. Since v1.156.0 the one shared redactor behind the spine write boundary, spawns, logs and stores also catches JWTs, URL userinfo (only the password goes), password values, and npm and Hugging Face tokens, the first three before the high-entropy pass, which had stored a JWT's payload in the clear.`,
+    spineEvent: 'TOOL_REFUSED',
+    spineEventTone: 'danger',
+    rows: [
+      { action: 'tool argv scanned',        effect: 'matches refused before exec',      provenance: 'TOOL_REFUSED',            provTone: 'danger' },
+      { action: 'pattern type only logged', effect: 'raw values never reach the spine', provenance: 'TOOL_REFUSED',            provTone: 'danger' },
+      { action: '--allow-secret override',  effect: 'operator opt-in, still recorded',  provenance: 'SECRET_DETECTED_IN_ARGV', provTone: 'warn' },
+    ],
+    doesNotCover: `A git commit run directly, outside maddu git, and secrets in files you write by hand. Tokens that don't match a known pattern slip through, and a worker's own stdout/stderr log files are not redacted: treat them as untrusted and rotate any credential a worker echoed. The error runs the other way too: code or prose that spells out a credential shape (password: required) can be over-redacted. Named near-misses (the shell's pwd: error line, /etc/passwd, PWD= paths) are deliberately left alone.`,
   },
   {
     n: '07',
-    id: 'gauntlet',
+    id: 'refusal-leak',
+    kind: 'scenario',
+    group: 'secrets',
     tone: 'danger',
-    title: 'The gauntlet — behavioral defense',
+    title: 'The refusal itself leaks the secret',
+    short: 'Refusal leaks the value',
+    attack: `The scanner refuses correctly, then writes "argv contained AKIA…" into the refusal detail. The spine gets exported, pushed and shared, and the secret travels with it.`,
+    defense: `Secret-scan events carry a stable pattern_type and the argv_index, never the value. Even under --allow-secret, the matched argument is replaced with [REDACTED:<pattern_type>] before TOOL_INVOKED or TOOL_COMPLETED is written. As a regression net, the secret-scan-active gate fails doctor if any SECRET_DETECTED_IN_ARGV field runs past 200 characters.`,
+    spineEvent: 'SECRET_DETECTED_IN_ARGV',
+    spineEventTone: 'warn',
+    rows: [
+      { action: 'refusal written',    effect: 'pattern_type + argv_index only',      provenance: 'TOOL_REFUSED',  provTone: 'danger' },
+      { action: '--allow-secret',     effect: 'arg stored as [REDACTED:<type>]',     provenance: 'TOOL_INVOKED',  provTone: 'warn' },
+      { action: 'secret-scan-active', effect: 'fails on a field over 200 chars',     provenance: 'DOCTOR_REPORT', provTone: 'ok' },
+    ],
+    doesNotCover: `A future change that adds a raw-argv field to a refusal event. The 200-character check is a size heuristic run at the next doctor, not a scan at write time.`,
+  },
+  {
+    n: 'R6',
+    id: 'device-bound-tokens',
+    kind: 'baseline',
+    group: 'secrets',
+    tone: 'brand',
+    rule: 'Rule #6',
+    title: 'Keys stay on the device that added them',
+    short: 'Device-bound keys',
+    attack: `Cross-machine token sync turns one compromised laptop into N compromised sessions. A token stored in a synced dotfile, a cloud-backed keychain, or a checked-in .env spreads the blast radius along the sync path.`,
+    defense: `Keys live in a per-user path on the machine: ~/.config/maddu/auth/ on Linux and macOS, with restrictive permissions, and %APPDATA%\\maddu\\auth\\ on Windows. No cross-machine sync, by design. There is no token-export path: maddu export emits OpenTelemetry logs only, and keys are added on the machine with maddu auth add.`,
+    spineEvent: 'AUTH_KEY_ADDED',
+    spineEventTone: 'framework',
+    rows: [
+      { action: 'maddu auth add',        effect: 'key written to device path',          provenance: 'AUTH_KEY_ADDED',  provTone: 'framework' },
+      { action: 'maddu export',          effect: 'OTel logs only, no tokens',           provenance: 'no token path',   provTone: 'ok' },
+      { action: 'maddu import',          effect: 'secret-shaped artifact refused',      provenance: 'IMPORT_REJECTED', provTone: 'warn' },
+      { action: 'rule-6-no-token-leaks', effect: 'fails doctor on keys under .maddu/', provenance: 'DOCTOR_REPORT',   provTone: 'ok' },
+    ],
+    doesNotCover: `A user who manually copies the token file across machines defeats this. The framework refuses; the user can always reach around it. Treat the policy as the contract, not the wall.`,
+  },
+
+  // ── C · Governance posture and the bridge ──────────────────────────
+  {
+    n: '06',
+    id: 'strict-approvals',
+    kind: 'scenario',
+    group: 'posture',
+    tone: 'warn',
+    title: 'Strict mode promises approvals the install never asks for',
+    short: 'Strict mode ignored',
+    attack: `You run maddu governance set strict because you want a hard pause before any dependency install. The policy matrix says approval-required-for-tool-install: true, but if the install command never reads it, strict is a label, not a posture.`,
+    defense: `In strict mode maddu install appends APPROVAL_REQUESTED and waits, up to five minutes, for an allow decision: first from per-repo and global approval policy, then from you in the cockpit Approvals route or with maddu approval respond. A deny or a timeout refuses the install. The strict-mode-approval-active gate fails doctor if a gated invocation on the record has no prior allow, and strict also forbids force-claiming a lane (the lane-force-discipline gate flags one that is still live).`,
+    spineEvent: 'APPROVAL_DECIDED',
+    spineEventTone: 'approval',
+    rows: [
+      { action: 'maddu governance set strict', effect: 'posture change on the record',     provenance: 'GOVERNANCE_MODE_CHANGED', provTone: 'approval' },
+      { action: 'maddu install (strict)',      effect: 'waits for a decision, up to 5 min', provenance: 'APPROVAL_REQUESTED',      provTone: 'approval' },
+      { action: 'maddu approval respond',      effect: 'allow-once, allow-always or deny', provenance: 'APPROVAL_DECIDED',        provTone: 'ok' },
+      { action: 'strict-mode-approval-active', effect: 'gated call without allow fails',   provenance: 'DOCTOR_REPORT',           provTone: 'danger' },
+    ],
+    doesNotCover: `A bare npm install you run yourself, and an npm install a worker runs inside its own spawn, which answers to its runtime's permission model. One gap between doc and code at v1.158.0: docs/34 also lists mcp install, skill import and lane claim --force as waiting for approval, but only maddu install calls the wait-for-approval step. Those three rely on their own checks: MCP provenance and approve, skill import --trust, and the strict force-claim rule.`,
+  },
+  {
+    n: '09',
+    id: 'relaxed-mode',
+    aliases: ['gauntlet'],
+    kind: 'scenario',
+    group: 'posture',
+    tone: 'danger',
     rule: 'Rule #9',
-    attack: 'The structural defenses above bound the blast radius of any single agent action. They do not stop a confidently-wrong agent from running away with a chain of legitimate-looking actions — rolling back a deploy, dropping a database table, force-pushing over your work — each of which "looks fine" at the tool-call level.',
-    defense: 'Read-only actions pass through (still logged). Anything that mutates state must: be on the triggers.json allowlist, respect its cooldown, satisfy the active governance tier, and emit a TRIGGER_FIRED event with triggered_by provenance. Auto-fire without all four is structurally impossible.',
+    title: 'A relaxed mode read as "no gates at all"',
+    short: 'Relaxed mode misread',
+    attack: `You set governance to relaxed for a long-lived project and read it as "every gate lifted". Meanwhile schedules, daemons and retry loops keep firing commands on their own, and a confidently wrong chain of legitimate-looking actions (a rollback, a dropped table, a force-push) looks fine at the tool-call level.`,
+    defense: `Relaxed lifts operational thresholds only: slice-stop is not required, discipline drops to nudge, the tool allowlist goes warn-only and loop limits loosen. Every maddu doctor run prints the mode at the top, and relaxed adds "operational gates lifted — hard rules still enforced". The hard rules are not tunable in any mode, including Rule #9, the gauntlet: a read-only command may auto-fire freely, and a mutating command auto-fires only if it is declared tier: mutating (checked by the command-tier-discipline gate), has an allowlist entry in triggers.json, and has waited out its cooldown. The fire-time check in schedule tick enforces the last two, and each fire records TRIGGER_FIRED with triggered_by provenance.`,
     spineEvent: 'TRIGGER_FIRED',
     spineEventTone: 'approval',
     rows: [
-      { action: 'mutating tool proposed', effect: 'walks the gauntlet',                provenance: 'APPROVAL_REQUESTED', provTone: 'approval' },
-      { action: 'gate(s) refuse',         effect: 'slice closes, no action taken',     provenance: 'APPROVAL_DENIED',    provTone: 'danger' },
-      { action: 'gate(s) pass',           effect: 'action fires with provenance stamp',provenance: 'TRIGGER_FIRED',      provTone: 'ok' },
+      { action: 'maddu governance set relaxed', effect: 'thresholds lifted, on the record',  provenance: 'GOVERNANCE_MODE_CHANGED', provTone: 'warn' },
+      { action: 'maddu doctor',                 effect: 'mode banner on every run',          provenance: 'DOCTOR_REPORT',           provTone: 'ok' },
+      { action: 'not allowlisted, cooling',     effect: 'nothing fires',                     provenance: 'triggers.json',           provTone: 'danger' },
+      { action: 'maddu schedule tick',          effect: 'all three pass: fires with a stamp', provenance: 'TRIGGER_FIRED',          provTone: 'approval' },
     ],
-    doesNotCover: 'The gauntlet stops auto-fires. It does not stop an operator who manually approves every refusal in a panic. The point is to make confidently-wrong propagation visible and intentional, not to physically prevent the operator from authoring damage.',
+    doesNotCover: `Your mental model. The banner and docs/30 spell out what each tier lifts, but nothing stops you reading relaxed as "anything goes". The gauntlet stops unsupervised auto-fires only: an agent's ordinary tool calls go through approvals and the discipline hook instead, and nothing here stops an operator who approves every refusal in a panic.`,
+  },
+  {
+    n: '10',
+    id: 'dns-rebinding',
+    kind: 'scenario',
+    group: 'posture',
+    tone: 'danger',
+    title: 'A web page drives the bridge through DNS rebinding',
+    short: 'DNS rebinding',
+    attack: `While the bridge runs, you visit a hostile page. Its script rebinds its own hostname to 127.0.0.1 and calls http://127.0.0.1:4177/bridge/*, including routes that claim lanes, decide approvals and edit schedules. The browser believes it is still talking to the original site, so same-origin rules don't help.`,
+    defense: `Before any routing, the bridge rejects a request whose Host hostname, or Origin hostname when one is sent, is not loopback (127.0.0.1, localhost, ::1, or the host you bound). A browser can't forge Host: a rebound page still sends its own name. The rejection is a 403 forbidden_origin and a BRIDGE_ORIGIN_REJECTED event, at most one per offending origin every 10 seconds. Since v1.98.0, every mutating route and every cross-workspace request also needs a per-boot capability token in X-Maddu-Bridge-Token, a header a cross-origin page can't set.`,
+    spineEvent: 'BRIDGE_ORIGIN_REJECTED',
+    spineEventTone: 'danger',
+    rows: [
+      { action: 'hostile page fetch',     effect: '403 before any routing',            provenance: 'BRIDGE_ORIGIN_REJECTED', provTone: 'danger' },
+      { action: 'write without token',    effect: '401, request refused',              provenance: 'records nothing',        provTone: 'warn' },
+      { action: 'cross-workspace request', effect: 'allowed with token, on the record', provenance: 'BRIDGE_CROSS_WORKSPACE', provTone: 'accent-2' },
+    ],
+    doesNotCover: `The token is a loopback CSRF boundary, not authentication. It is served in the cockpit HTML over an unauthenticated GET /, so any process running as you can read it and drive a mutation, and same-origin XSS can read it too (escaping the cockpit's output is the defense there). Isolating same-user processes is the OS's job. Binding the bridge to a non-loopback interface is your explicit choice and sits outside this model.`,
+  },
+
+  // ── D · The record and its verdicts ────────────────────────────────
+  {
+    n: '11',
+    id: 'spine-edits',
+    kind: 'scenario',
+    group: 'record',
+    tone: 'brand',
+    title: 'Someone edits the spine files directly',
+    short: 'Direct spine edits',
+    attack: `The spine is plain NDJSON under .maddu/events/. A compromised worker, a rogue local process or a careless hand-edit rewrites an event, deletes one, inserts a forgery, reorders them or strips the prev_hash keys, to hide what happened or invent work that never ran.`,
+    defense: `Every event carries a prev_hash, the sha256 of the previous stored line. Once a chain is post-cutover (installed or upgraded at v1.98.0 or later, or seeded with SPINE_CUTOVER), maddu spine verify fails with a nonzero exit, and turns the spine-integrity gate red, on an interior edit, deletion, insertion, reorder or prev_hash strip; older history reads WARN. Since v1.117.0 each event also carries the workspace identity inside the hashed line, so a line lifted from another workspace fails as ws_mismatch. Nothing is repaired automatically: you read the failure and decide.`,
+    spineEvent: 'SPINE_CUTOVER',
+    spineEventTone: 'framework',
+    rows: [
+      { action: 'maddu spine verify',            effect: 'interior edit: FAIL, nonzero exit', provenance: 'records nothing',      provTone: 'danger' },
+      { action: 'maddu doctor',                  effect: 'spine-integrity gate goes red',     provenance: 'DOCTOR_REPORT',        provTone: 'danger' },
+      { action: 'new sync partition',            effect: 'seeded with a cutover anchor',      provenance: 'SPINE_CUTOVER',        provTone: 'framework' },
+      { action: 'first sync-mode writer',        effect: 'freezes the workspace identity',    provenance: 'WS_IDENTITY_ANCHORED', provTone: 'framework' },
+      { action: 'maddu spine identity resolve',  effect: 'conflicting anchors: you pick one', provenance: 'WS_IDENTITY_RESOLVED', provTone: 'approval' },
+    ],
+    doesNotCover: `The chain is a plain hash, not a keyed signature. Someone who recomputes the whole forward chain after editing produces a spine that verifies clean, and so do truncating a contiguous tail, editing only the last event, appending a forged event with a correctly computed prev_hash, and deleting a whole partition in sync mode. The claim is narrower: the actor is not the sole witness, because a naive rewrite leaves a break that an independent spine verify surfaces. Keyed integrity is the OS's job.`,
+  },
+  {
+    n: '12',
+    id: 'verdict-machinery',
+    kind: 'scenario',
+    group: 'record',
+    tone: 'brand',
+    title: 'Verdict machinery — an agent weakening its own verification',
+    short: 'Weakened verification',
+    attack: `The artifacts that decide pass/fail are ordinary files in the repo. An agent that has completed the ritual can edit an assertion, mark tests skipped, narrow the runner's scope, drop a gate from the required set, or edit the verifier itself, and then truthfully report "the suite is green". The purest form of actor-is-witness: the actor moves the yardstick, then reads it. The other half is quieter still: write a check that passes no matter what, and green means nothing.`,
+    defense: `Two cooperative signals, both narrow and both honest about it. Verdict-machinery drift detection pins an operator-declared set of decision-making files and reports four drift classes (changed, missing, unpinned, removed), so deleting a test and dropping it from the pin set does not read clean. Acceptance proofs (v1.121.0) cover the other half: with an oracle set and an implementation set declared on the goal, a condition carries a proof only when its command was observed to exit nonzero and later exit zero while the oracle bytes held and the implementation bytes moved.`,
+    spineEvent: 'VERIFICATION_RAN',
+    spineEventTone: 'framework',
+    rows: [
+      { action: 'goal set --oracle --impl', effect: 'declares what must freeze and what must move', provenance: 'GOAL_DECLARED',           provTone: 'session' },
+      { action: 'orient / loop ralph',      effect: 'observes the command; records exit + digests',  provenance: 'VERIFICATION_RAN',        provTone: 'framework' },
+      { action: 'edit the test mid-flight', effect: 'oracle digest moved — no pair ever forms',      provenance: 'VERIFICATION_RAN',        provTone: 'danger' },
+      { action: 'sources rebuild --reason', effect: 'a re-pin is permitted, but never silent',       provenance: 'SOURCE_HASH_RECOMPUTED',  provTone: 'warn' },
+      { action: 'doctor / audit / ci',      effect: 'renders N/M live — warn severity, advisory',    provenance: 'GATE_RAN',                provTone: 'ok' },
+      { action: 'spine acknowledge --reason', effect: 'listed parent refs read WARN, never silent',  provenance: 'SESSION_PARENT_ACKNOWLEDGED', provTone: 'warn' },
+    ],
+    doesNotCover: `More than it covers, and that has to be said in the same breath. Re-baselining the pin set is permitted — bounded by visibility, not by construction. Acceptance has no such verb, but an actor can re-declare the goal, which simply leaves the new declaration visibly unproven. A weak oracle proven RED→GREEN is still a weak oracle. What it checks is endpoint equality, not continuous immutability — mutating a declared file and restoring it before the post-hash is undetected. Only declared sets are bound: every test outside one, and every test on a repo with no acceptance-active goal, is covered by nothing. Receipts are a cooperative actor's assertion — the chain is unkeyed SHA-256, so fabricated receipts carrying a correct prev_hash verify — and nothing binds a proof to a reviewable commit. Team-sync gets no acceptance coverage at all: derivation is refused, not degraded. And CI executes PR-controlled code, so an agent that edits the verifier can change the verdict in the same PR; closing that needs the required check to run from a protected base branch. Not solved here. The same scenario now carries an acknowledgement (v1.154.0), a downgrade the actor can write itself: it turns the listed unknown_parent_session FAILs into WARNs, covers only references that came before it, and is never written ahead of time. Nothing checks that the parent really lived in another repo, so an agent could clear a reference it fabricated; the event and the WARNs it leaves are the signal.`,
+  },
+  {
+    n: '13',
+    id: 'assurance-level',
+    kind: 'scenario',
+    group: 'record',
+    tone: 'accent-2',
+    title: 'A result is claimed to be better evidenced than it is',
+    short: 'Faked assurance level',
+    attack: `The actor says a receipt was externally anchored when it wasn't, re-stamps after rewriting history, forges the anchor bookkeeping, or records a review note for checks nobody ran.`,
+    defense: `Each rung of the assurance ladder names its evidence, and local state grants none of them. Actor-reported is a VERIFICATION_RAN receipt; since v1.119.0 a test receipt carries a fingerprint of the selected plan, so two runs of different test sets no longer look alike. Replayed is maddu spine verify --replay <commit> re-running the declared commands in a clean checkout and appending its own receipt. Anchored means an OpenTimestamps proof committed the receipt to Bitcoin and you ran a Bitcoin-backed ots verify yourself; maddu spine anchor --assess walks that ceremony and records ASSURANCE_ASSESSED, a note every consumer labels non-authoritative. The ceremony's own checks can only refuse: deleted or renumbered anchors, payloads that don't hash to the receipt, missing proofs, mismatched digests, stale attestations, and any change between your checks and the write.`,
+    spineEvent: 'ASSURANCE_ASSESSED',
+    spineEventTone: 'warn',
+    rows: [
+      { action: 'maddu test / orient',         effect: 'actor-reported receipt',              provenance: 'VERIFICATION_RAN',   provTone: 'framework' },
+      { action: 'maddu spine verify --replay', effect: 'declared commands re-run, clean tree', provenance: 'VERIFICATION_RAN',   provTone: 'ok' },
+      { action: 'maddu spine anchor',          effect: 'receipt stamped via OpenTimestamps',  provenance: 'ANCHOR_STAMPED',     provTone: 'accent-2' },
+      { action: 'maddu spine anchor --upgrade', effect: 'Bitcoin attestation collected',      provenance: 'ANCHOR_UPGRADED',    provTone: 'accent-2' },
+      { action: 'maddu spine anchor --assess', effect: 'ceremony noted, non-authoritative',   provenance: 'ASSURANCE_ASSESSED', provTone: 'warn' },
+    ],
+    doesNotCover: `Deleting the newest anchors, or all of them, goes undetected unless you keep a note of the latest anchor seq and payload digest outside the repo. Anchoring is opt-in, so a missing anchor proves nothing. Only the newest proof digest can be checked against disk. The JS client's lite mode trusts block explorers, not proof-of-work. An anchor proves a receipt existed by a time, not that the work was good or that later history is honest, and a writer racing the file checks can still win. ASSURANCE_ASSESSED is writable by anyone with repo access; the real check is re-running the ceremony yourself. The plan fingerprint does not bind PATH, environment, revision or script bodies.`,
+  },
+  {
+    n: '14',
+    id: 'silent-mutation',
+    kind: 'scenario',
+    group: 'record',
+    tone: 'danger',
+    title: 'A command changes state and records nothing',
+    short: 'Silent mutation',
+    attack: `The inverse of rewriting the record: never write one. A CLI verb or bridge write route mutates state and exits 0 without appending an event. Work happened, the spine is silent, and silence looks like idleness. The quieter form: a command prints success for a change it never made.`,
+    defense: `Since v1.116.0 every mutating CLI dispatch and bridge write route runs under a witness. A seam that claims success with zero appends and no declared no-op reason records MUTATION_UNWITNESSED, has its exit code forced to 1, and keeps the command-tier-discipline census red until the breach is drained. About 40 append-free paths carry declared reasons the census checks, not silent exemptions. v1.124.0 closed the other side: plan, task and worker verbs check what they point at and exit 3, appending nothing, instead of printing success for an event that would change nothing; the coordinator halts rather than report a phase the plan never recorded. v1.125.0 runs the referential checks on synced workspaces too, capped at WARN because a merged timestamp order is not a causal one.`,
+    spineEvent: 'MUTATION_UNWITNESSED',
+    spineEventTone: 'danger',
+    rows: [
+      { action: 'mutating verb, no append',     effect: 'breach spooled, exit forced to 1',  provenance: 'MUTATION_UNWITNESSED', provTone: 'danger' },
+      { action: 'next maddu run',               effect: 'spooled breach drained to spine',   provenance: 'MUTATION_UNWITNESSED', provTone: 'warn' },
+      { action: 'bridge write, 2xx, no append', effect: 'breach appended inline',            provenance: 'MUTATION_UNWITNESSED', provTone: 'danger' },
+      { action: 'plan complete-phase <typo>',   effect: 'exit 3, no success printed',        provenance: 'records nothing',      provTone: 'ok' },
+      { action: 'coordinator phase unrecorded', effect: 'halts: phase-completion-failed',    provenance: 'COORDINATOR_HALTED',   provTone: 'warn' },
+    ],
+    doesNotCover: `A command that crashes after a partial mutation: that is a transactionality problem, not a witness one, because MUTATION_UNWITNESSED means "reported success while recording nothing". Worker-child token accounting is best-effort and not witnessed. On a synced workspace two replicas can each add the same plan phase offline and both believe they won; the merged check reports it after sync, and nothing prevents it.`,
+  },
+  {
+    n: '15',
+    id: 'cost-provenance',
+    kind: 'scenario',
+    group: 'record',
+    tone: 'accent',
+    title: 'Cost figures that are mispriced or made up',
+    short: 'Mispriced cost',
+    attack: `The accounting layer lies pleasantly: an estimated dollar figure is shown as if the provider reported it, a stale price is written into the permanent record, garbage is coerced into the totals, or a row that can't be priced is silently zeroed so the spend looks known.`,
+    defense: `Since v1.118.0, maddu cost --usd prices a row only when it can prove the price: a pricing identity stamped at spawn from a declared endpoint, a model parsed from the provider's own stream, an exact match in the pricing manifest, and reported token counts. Provider-reported and manifest-estimated dollars sit in separate columns (usdRep, usdEst) and are never merged; anything unprovable lands in an unpriced bucket with a reason. Estimates are computed at read time and never written to the spine. Null, zero and omitted stay distinct, overflow fails loudly, and an invalid pricing override is exit 2, never a silent fallback.`,
+    spineEvent: 'TOKEN_USAGE_REPORTED',
+    spineEventTone: 'session',
+    rows: [
+      { action: 'worker reports usage',     effect: 'tokens + pricing identity if provable', provenance: 'TOKEN_USAGE_REPORTED',      provTone: 'session' },
+      { action: 'maddu cost --usd',         effect: 'usdRep / usdEst / unpriced, unmerged',  provenance: 'read-only, appends nothing', provTone: 'ok' },
+      { action: 'invalid pricing override', effect: 'exit 2, no fallback',                    provenance: 'records nothing',           provTone: 'warn' },
+    ],
+    doesNotCover: `Whether the embedded manifest's rates are current. The manifest is versioned and named with every estimate, so stale rates give honestly labelled stale estimates. Rows recorded before v1.118.0 stay unpriced, with a named reason.`,
   },
 ];
+
+const scenarioCount = defenses.filter((d) => d.kind === 'scenario').length;
+const baselineCount = defenses.filter((d) => d.kind === 'baseline').length;
+const inGroup = (g: GroupId) => defenses.filter((d) => d.group === g);
 ---
 
 <Layout title="Threat model" pathname="/threat-model">
@@ -150,19 +416,19 @@ const defenses: Defense[] = [
       <div class="eyebrow-chain">
         <span class="eyebrow">Threat model</span>
         <span class="eyebrow-sep">·</span>
-        <span class="eyebrow-dim">7 defenses · what each one covers</span>
+        <span class="eyebrow-dim">{scenarioCount} attack scenarios · {baselineCount} rule baselines</span>
         <span class="eyebrow-sep">·</span>
-        <span class="eyebrow-dim">and what it doesn't</span>
+        <span class="eyebrow-dim">what each covers, and what it doesn't</span>
       </div>
       <h1>Threats named, defenses named, residual risk named.</h1>
       <p class="lede">
-        A threat model isn't a list of features that sound secure. It's an enumeration of the attacks you're assuming, the defense at each layer, the spine event that proves the defense ran, and the residual risk the defense does <em>not</em> cover. This page is exactly that. Read it before you trust Máddu with anything consequential.
+        Know what Máddu catches and what it leaves to you. Each of the framework's {scenarioCount} attack scenarios names the defense, the spine event that shows it ran, and the risk it does <em>not</em> cover.
       </p>
 
       <dl class="tm-stats">
-        <div><dt>Structural defenses</dt><dd>7</dd></div>
-        <div><dt>Rules they enforce</dt><dd>4 · 5 · 6 · 9</dd></div>
-        <div><dt>Spine event types</dt><dd>~45</dd></div>
+        <div><dt>Attack scenarios</dt><dd>{scenarioCount}</dd></div>
+        <div><dt>Rule baselines</dt><dd>{baselineCount}</dd></div>
+        <div><dt>Spine event types</dt><dd>{EVENT_TYPES}</dd></div>
         <div><dt>Auto-repair</dt><dd>0</dd></div>
       </dl>
     </div>
@@ -173,38 +439,41 @@ const defenses: Defense[] = [
     <div class="container">
       <header class="section-head">
         <span class="eyebrow">§ 01 · The boundary map</span>
-        <h2>Where every secret, token, and dep is gated.</h2>
-        <p>The spawn boundary is the load-bearing line. Everything past it is a worker subprocess. Everything before it is framework code that never touches a provider SDK.</p>
+        <h2>Where every secret, token, dep and request is gated.</h2>
+        <p>The spawn boundary is the load-bearing line. Everything past it is a worker subprocess; everything before it is framework code that never touches a provider SDK. The bridge only answers loopback, and every gate writes to the same chained record.</p>
       </header>
 
       <Workflow
-        eyebrow="Five surfaces · five enforcement points"
+        eyebrow="The spawn boundary and the bridge"
         title="The spawn boundary is the load-bearing line."
         meta="boundary map"
         tone="danger"
       >
         <Mermaid
           caption="The threat-model boundary, color-coded by enforcement type"
-          aside="5 surfaces"
+          aside="spawn boundary · bridge"
           code={`
 flowchart LR
     AGENT[Agent CLI]:::session -->|spawns| W[Worker subprocess]:::worker
     subgraph BORDER["Spawn boundary — every provider call lives past this line"]
         W
     end
-    OS[(OS keystore<br/>device-bound)]:::brand -.creds at spawn.-> W
-    W -->|tool argv| SCAN[/secret-scan/]:::danger
-    SCAN -.blocked patterns.-> SPINE[(spine event<br/>SECRET_SCAN_BLOCKED)]:::spine
-    SCAN -->|sanitized| TOOL[external tool / MCP]:::accent2
+    KEYS[(device-bound keys<br/>maddu auth add)]:::brand -.creds at spawn.-> W
     ENV[env allowlist<br/>default-deny]:::danger --> W
-    DEPS[maddu trust<br/>SHA256 pinned]:::accent --> W
-    MCP[MCP gallery<br/>allowlisted only]:::accent2 --> W
+    DEPS[maddu trust<br/>pins + freshness]:::accent --> W
+    MCP[MCP servers<br/>provenance + approve]:::accent2 --> W
+    W -->|tool argv| SCAN[/secret-scan/]:::danger
+    SCAN -.refused.-> SPINE[(spine<br/>prev_hash chain)]:::spine
+    SCAN -->|clean argv| TOOL[external tool / MCP]:::accent2
     W -->|usage events| SPINE
-    GAUNT{gauntlet:<br/>allowlist + cooldown<br/>+ tier}:::gate --> W
+    SCHED[schedule / daemon]:::approval --> GAUNT{gauntlet:<br/>tier + allowlist<br/>+ cooldown}:::gate
+    GAUNT -->|TRIGGER_FIRED| SPINE
+    PAGE[web page]:::neutral -.Host and Origin checked.-> BRIDGE[bridge<br/>loopback + token]:::gate
+    BRIDGE --> SPINE
 `}
         />
         <Fragment slot="outcome">
-          Nothing leaves the machine. Nothing logs raw secrets. Every mutating action gates through #9.
+          The record stays on your machine. Known secret shapes never reach it. Every auto-fired mutation passes the gauntlet, and a hostile page never gets past the bridge's loopback check.
         </Fragment>
       </Workflow>
       <Legend
@@ -212,69 +481,105 @@ flowchart LR
         items={[
           { tone: 'session',  label: 'agent CLI' },
           { tone: 'worker',   label: 'worker subprocess · load-bearing' },
-          { tone: 'brand',    label: 'OS keystore · device-bound' },
+          { tone: 'brand',    label: 'device-bound keys' },
           { tone: 'danger',   label: 'env allowlist · secret scan' },
-          { tone: 'accent',   label: 'maddu trust · SHA256' },
-          { tone: 'accent2',  label: 'MCP gallery · sanitized output' },
-          { tone: 'gate',     label: 'gauntlet' },
-          { tone: 'spine',    label: 'spine event' },
+          { tone: 'accent',   label: 'maddu trust' },
+          { tone: 'accent2',  label: 'MCP servers · external tool' },
+          { tone: 'approval', label: 'schedules' },
+          { tone: 'gate',     label: 'gauntlet · bridge' },
+          { tone: 'neutral',  label: 'browser page' },
+          { tone: 'spine',    label: 'spine' },
         ]}
       />
     </div>
   </section>
 
-  <!-- ── DEFENSES + STICKY TOC ──────────────────────────────────── -->
+  <!-- ── SCENARIOS + STICKY TOC ─────────────────────────────────── -->
   <section class="section">
     <div class="container-wide">
       <header class="section-head">
-        <span class="eyebrow">§ 02 · The seven defenses</span>
+        <span class="eyebrow">§ 02 · {scenarioCount} scenarios, {baselineCount} baselines</span>
         <h2>Each one named, sourced, and bounded.</h2>
-        <p>Same shape across all seven: the attack, the defense, the implementation, the spine event that proves it ran, and what the defense <em>doesn't</em> cover. Read each as a contract, not a guarantee. The right rail tracks where you are.</p>
+        <p>Numbered as the framework's <a href="/docs/reference/threat-model">docs/34-threat-model.md</a> numbers them, grouped by attack surface. Same shape on every card: the attack, the defense, what you invoke and the event it leaves, and what the defense <em>doesn't</em> cover. Cards marked R5 and R6 are hard-rule baselines the scenarios rest on, not scenarios. Read each as a contract, not a promise.</p>
       </header>
+
+      <nav class="tm-index" aria-label="Scenarios by attack surface">
+        {groups.map((g) => (
+          <div class="tm-index-group">
+            <a class="tm-index-head" href={`#group-${g.id}`}>
+              <span class="tm-index-letter">{g.letter}</span>
+              <span class="tm-index-title">{g.title}</span>
+            </a>
+            <ul class="tm-chips">
+              {inGroup(g.id).map((d) => (
+                <li>
+                  <a class:list={['tm-chip', `tm-chip--${d.tone}`, d.kind === 'baseline' && 'tm-chip--baseline']} href={`#${d.id}`}>
+                    <span class="tm-chip-n">{d.n}</span>{d.short}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </nav>
 
       <div class="tm-layout">
         <div class="tm-defenses">
-          {defenses.map((d) => (
-            <article class:list={['tm-defense', `tm-defense--${d.tone}`]} id={d.id}>
-              <header class="tm-head">
-                <div class="tm-head-tags">
-                  <span class="tm-n">{d.n}</span>
-                  {d.rule && <span class="tm-rule">{d.rule}</span>}
-                </div>
-                <h3 class="tm-title">{d.title}</h3>
+          {groups.map((g) => (
+            <section class="tm-group" id={`group-${g.id}`} aria-labelledby={`group-${g.id}-h`}>
+              <header class="tm-group-head">
+                <span class="tm-group-eyebrow">Group {g.letter} · {inGroup(g.id).map((d) => d.n).join(' · ')}</span>
+                <h3 class="tm-group-title" id={`group-${g.id}-h`}>{g.title}</h3>
+                <p>{g.blurb}</p>
               </header>
 
-              <div class="tm-grid">
-                <div class="tm-block tm-block--attack">
-                  <h4>Attack</h4>
-                  <p>{d.attack}</p>
-                </div>
-                <div class="tm-block tm-block--defense">
-                  <h4>Structural defense</h4>
-                  <p>{d.defense}</p>
-                </div>
-              </div>
+              {inGroup(g.id).map((d) => (
+                <article class:list={['tm-defense', `tm-defense--${d.tone}`]} id={d.id}>
+                  {d.aliases?.map((a) => <span class="tm-alias" id={a} aria-hidden="true"></span>)}
+                  <header class="tm-head">
+                    <div class="tm-head-tags">
+                      <span class="tm-n">{d.n}</span>
+                      {d.kind === 'baseline'
+                        ? <span class="tm-rule">Rule baseline · not a docs/34 scenario</span>
+                        : <span class="tm-rule">Scenario {Number(d.n)}</span>}
+                      {d.rule && <span class="tm-rule">{d.rule}</span>}
+                    </div>
+                    <h4 class="tm-title">{d.title}</h4>
+                  </header>
 
-              <Annotated
-                columns={['What you invoke', 'What happens', 'Spine event']}
-                rows={d.rows}
-              />
+                  <div class="tm-grid">
+                    <div class="tm-block tm-block--attack">
+                      <h5>Attack</h5>
+                      <p>{d.attack}</p>
+                    </div>
+                    <div class="tm-block tm-block--defense">
+                      <h5>Defense</h5>
+                      <p>{d.defense}</p>
+                    </div>
+                  </div>
 
-              <Callout tone="warn" title="What this does NOT cover" tag="residual risk">
-                <p>{d.doesNotCover}</p>
-              </Callout>
-            </article>
+                  <Annotated
+                    columns={['What you invoke', 'What happens', 'Spine event']}
+                    rows={d.rows}
+                  />
+
+                  <Callout tone="warn" title="What this does NOT cover" tag="residual risk">
+                    <p>{d.doesNotCover}</p>
+                  </Callout>
+                </article>
+              ))}
+            </section>
           ))}
         </div>
         <TocIndex
-          eyebrow="Defenses · 7"
-          items={defenses.map((d) => ({
+          eyebrow="Scenarios + baselines"
+          items={groups.flatMap((g) => inGroup(g.id).map((d) => ({
             n: d.n,
             id: d.id,
             tone: d.tone,
-            label: d.title.split(' — ')[0],
-            sub: d.rule,
-          }))}
+            label: d.short,
+            sub: d.rule ? `${g.letter} · ${d.rule}` : `Group ${g.letter}`,
+          })))}
         />
       </div>
     </div>
@@ -286,28 +591,24 @@ flowchart LR
       <header class="section-head">
         <span class="eyebrow">§ 03 · The receipts</span>
         <h2>What a defended slice actually looks like on disk.</h2>
-        <p>Every defense above leaves an event. Here's a sample slice trace including a secret-scan block, an approval cycle, and a token-usage report. This is the audit ledger you read at 2am.</p>
+        <p>Most defenses above leave an event; the cards say plainly where one records nothing. Here's a sample slice trace with a worker spawn, the env filter, a secret-scan block, an approval cycle and a token-usage report. This is the audit ledger you read at 2am.</p>
       </header>
 
       <EventStream
         eyebrow="Spine sample · defended slice"
-        title="spine · turn 47 · all defenses present"
+        title="spine · turn 47 · a defended slice"
         source=".maddu/events/2026-05-30.ndjson"
         entries={[
-          { time: '14:08:02.014', type: 'BRIEF_RENDERED',           tone: 'framework', payload: 'turn=def789 · cycle=47',                          actor: 'claude-code' },
-          { time: '14:08:02.041', type: 'SESSION_REGISTERED',       tone: 'session',   payload: 'role=implementer · runtime=claude-code',          actor: 'claude-code' },
+          { time: '14:08:02.041', type: 'SESSION_AUTO_REGISTERED',  tone: 'session',   payload: 'role=implementer · source=cli',          actor: 'claude-code' },
           { time: '14:08:02.062', type: 'WORKER_SPAWNED',           tone: 'framework', payload: 'pid=42118 · runtime=claude-code',                 actor: 'bridge' },
-          { time: '14:08:02.063', type: 'WORKER_ENV_APPLIED',       tone: 'framework', payload: 'stripped=18 · allowed=4',                         actor: 'bridge' },
+          { time: '14:08:02.063', type: 'WORKER_ENV_FILTERED',      tone: 'framework', payload: 'deniedSecretCount=6 · allowedCount=4',            actor: 'bridge' },
           { time: '14:08:02.087', type: 'LANE_CLAIMED',             tone: 'lane',      payload: 'lane=cockpit-shell · focus="threat-model page"',  actor: 'claude-code' },
-          { time: '14:08:02.099', type: 'SLICE_STARTED',            tone: 'framework', payload: 'slice=tm-defense-04',                             actor: 'claude-code' },
-          { time: '14:08:08.214', type: 'TRUST_PIN_VERIFIED',       tone: 'ok',        payload: 'deps=12 · all ok',                                actor: 'doctor' },
-          { time: '14:08:11.402', type: 'SECRET_SCAN_BLOCKED',      tone: 'danger',    payload: 'pattern=anthropic_key · target=argv[2]',          actor: 'worker-1' },
-          { time: '14:08:11.418', type: 'INBOX_APPENDED',           tone: 'session',   payload: 'kind=warning · "secret-scan refused tool call"',  actor: 'bridge' },
-          { time: '14:08:14.617', type: 'APPROVAL_REQUESTED',       tone: 'approval',  payload: 'tool=git_push · tier=mutating',                   actor: 'gauntlet' },
-          { time: '14:08:28.811', type: 'APPROVAL_GRANTED',         tone: 'ok',        payload: 'by=operator · cooldown=respected',                actor: 'operator' },
-          { time: '14:08:28.829', type: 'TRIGGER_FIRED',            tone: 'accent',    payload: 'name=git.push · triggered_by=approval',           actor: 'gauntlet' },
-          { time: '14:08:31.084', type: 'TOKEN_USAGE_REPORTED',     tone: 'session',   payload: 'in=18402 · out=4912 · cache_hit=0.81',            actor: 'worker-1' },
-          { time: '14:08:31.110', type: 'SLICE_STOPPED',            tone: 'approval',  payload: 'targets=threat-model.astro · gates=7',            actor: 'claude-code' },
+          { time: '14:08:08.214', type: 'TRUST_AUDIT_RAN',          tone: 'ok',        payload: 'audited=12 · fails=0',                            actor: 'doctor' },
+          { time: '14:08:11.402', type: 'TOOL_REFUSED',             tone: 'danger',    payload: 'reason=secret-detected · argv_index=2',           actor: 'worker-1' },
+          { time: '14:08:14.617', type: 'APPROVAL_REQUESTED',       tone: 'approval',  payload: 'tool=git_push · summary="publish tm page"',       actor: 'claude-code' },
+          { time: '14:08:28.811', type: 'APPROVAL_DECIDED',         tone: 'ok',        payload: 'decision=allow-once · tool=git_push',             actor: 'operator' },
+          { time: '14:08:31.084', type: 'TOKEN_USAGE_REPORTED',     tone: 'session',   payload: 'inputTokens=18402 · outputTokens=4912',           actor: 'worker-1' },
+          { time: '14:08:31.110', type: 'SLICE_STOP',               tone: 'approval',  payload: 'targets=threat-model.astro · next=1',             actor: 'claude-code' },
           { time: '14:08:31.124', type: 'LANE_RELEASED',            tone: 'lane',      payload: 'lane=cockpit-shell',                              actor: 'claude-code' },
         ]}
       />
@@ -327,7 +628,10 @@ flowchart LR
           Máddu is the audit and posture layer. It is <strong>not</strong> a secret store, a vault, or a key rotator. Pair it with a real vault — HashiCorp Vault, AWS Secrets Manager, Cloudflare Secrets, 1Password Connect, pick one. Use least-privilege IAM. Rotate keys on a schedule.
         </p>
         <p>
-          Máddu's job is to make sure your agents don't leak what's in those stores. It's not the store itself.
+          Máddu sits inside your machine, so it can't police network egress or isolate processes that run as you. Add OS-level defenses for that: an outbound firewall, a sandbox such as bubblewrap or firejail for worker spawns, WSL2 isolation for npm-heavy work on Windows.
+        </p>
+        <p>
+          Máddu's job is to make sure your agents don't leak what's in those stores, and that the record of what they did can be checked by someone other than the agent. It's not the store itself.
         </p>
       </Callout>
 
@@ -336,7 +640,7 @@ flowchart LR
           <strong>The Hermes pattern</strong> — a hosted webhook holding many users' bot tokens, accepting inbound commands — is the exact failure mode the rest of the framework exists to prevent. Chat and connector integrations are allowed only if local, direct-API, device-bound token, off-by-default, allowlisted, and never inbound-as-command.
         </p>
         <p>
-          <strong>Auto-repair of the spine</strong> — never. A system that quietly heals can quietly hide a successful attack. <code>maddu spine verify</code> detects, surfaces, and stops. The operator reads the failure and decides.
+          <strong>Auto-repair of the spine</strong> — never. A system that quietly heals can quietly hide a successful attack. <code>maddu spine verify</code> detects, surfaces, and exits nonzero. The operator reads the failure and decides.
         </p>
       </Callout>
     </div>
@@ -353,7 +657,7 @@ flowchart LR
 
 <style>
   .page-head { padding: var(--m-space-16) 0 var(--m-space-8); }
-  .lede { font-size: 17px; color: var(--m-fg-0); max-width: 64ch; }
+  .lede { font-size: 17px; color: var(--m-fg-0); }
 
   .tm-stats {
     display: grid;
@@ -381,6 +685,74 @@ flowchart LR
     line-height: 1;
   }
 
+  /* ── Index: scenarios grouped by attack surface ────────────────── */
+  .tm-index {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+    gap: var(--m-space-4);
+    margin-bottom: var(--m-space-8);
+  }
+  .tm-index-group {
+    padding: var(--m-space-4) var(--m-space-5);
+    background: var(--m-bg-1);
+    border: 1px solid var(--m-line);
+    border-radius: var(--m-radius);
+  }
+  .tm-index-head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--m-space-3);
+    margin-bottom: var(--m-space-3);
+    color: var(--m-fg-0);
+    text-decoration: none;
+  }
+  .tm-index-head:hover .tm-index-title { color: var(--m-accent); }
+  .tm-index-letter {
+    font-family: var(--m-font-mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    color: var(--m-accent);
+  }
+  .tm-index-title {
+    font-family: var(--m-font-cond);
+    font-weight: 600;
+    font-size: 18px;
+    line-height: 1.2;
+  }
+  .tm-chips {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tm-chip {
+    --m-tone: var(--m-accent-2);
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 4px 10px;
+    font-size: 12.5px;
+    color: var(--m-fg-1);
+    text-decoration: none;
+    border: 1px solid color-mix(in srgb, var(--m-tone) 40%, var(--m-line));
+    border-radius: var(--m-radius-pill);
+    background: color-mix(in srgb, var(--m-tone) 6%, transparent);
+  }
+  .tm-chip:hover { color: var(--m-fg-0); border-color: var(--m-tone); }
+  .tm-chip--accent   { --m-tone: var(--m-accent); }
+  .tm-chip--accent-2 { --m-tone: var(--m-accent-2); }
+  .tm-chip--warn     { --m-tone: var(--m-warn); }
+  .tm-chip--danger   { --m-tone: var(--m-danger); }
+  .tm-chip--brand    { --m-tone: var(--m-brand); }
+  .tm-chip--baseline { border-style: dashed; }
+  .tm-chip-n {
+    font-family: var(--m-font-mono);
+    font-size: 10.5px;
+    color: var(--m-tone);
+  }
+
   /* ── 2-col layout: defense stack + sticky toc ──────────────────── */
   .tm-layout {
     display: grid;
@@ -389,10 +761,28 @@ flowchart LR
     align-items: start;
   }
   @media (max-width: 920px) {
-    .tm-layout { grid-template-columns: 1fr; }
+    .tm-layout { grid-template-columns: minmax(0, 1fr); }
     .tm-layout > :global(.toc) { display: none; }
   }
-  .tm-defenses { display: flex; flex-direction: column; gap: var(--m-space-6); min-width: 0; }
+  .tm-defenses { display: flex; flex-direction: column; gap: var(--m-space-10); min-width: 0; }
+  .tm-group { display: flex; flex-direction: column; gap: var(--m-space-6); scroll-margin-top: 80px; }
+  .tm-group-head { display: flex; flex-direction: column; gap: var(--m-space-2); }
+  .tm-group-eyebrow {
+    font-family: var(--m-font-mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--m-accent);
+  }
+  .tm-group-title {
+    margin: 0;
+    font-family: var(--m-font-cond);
+    font-weight: 600;
+    font-size: 24px;
+    color: var(--m-fg-0);
+    text-transform: none;
+  }
+  .tm-group-head p { margin: 0; color: var(--m-fg-2); font-size: 14px; max-width: none; }
 
   /* ── Defense card ──────────────────────────────────────────────── */
   .tm-defense {
@@ -404,6 +794,7 @@ flowchart LR
     scroll-margin-top: 80px;
     position: relative;
   }
+  .tm-alias { position: absolute; top: 0; scroll-margin-top: 80px; }
   .tm-defense--accent     { border-top: 2px solid var(--m-accent); }
   .tm-defense--accent-2   { border-top: 2px solid var(--m-accent-2); }
   .tm-defense--warn       { border-top: 2px solid var(--m-warn); }
@@ -418,6 +809,7 @@ flowchart LR
   }
   .tm-head-tags {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     gap: var(--m-space-3);
   }
@@ -462,7 +854,7 @@ flowchart LR
     margin-bottom: var(--m-space-5);
   }
   @media (max-width: 760px) {
-    .tm-grid { grid-template-columns: 1fr; }
+    .tm-grid { grid-template-columns: minmax(0, 1fr); }
     .tm-n { font-size: 28px; }
     .tm-title { font-size: 22px; }
   }
@@ -472,7 +864,7 @@ flowchart LR
     border: 1px solid var(--m-line);
     border-radius: var(--m-radius);
   }
-  .tm-block h4 {
+  .tm-block h5 {
     margin: 0 0 var(--m-space-3);
     font-family: var(--m-font-mono);
     font-size: 10px;
@@ -482,11 +874,15 @@ flowchart LR
   .tm-block p { margin: 0; color: var(--m-fg-1); font-size: 13.5px; line-height: 1.6; max-width: none; }
 
   .tm-block--attack {
-    border-left: 2px solid var(--m-danger);
+    --m-tone: var(--m-danger);
+    border-top: 1px solid color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
   }
-  .tm-block--attack h4 { color: var(--m-danger); }
+  .tm-block--attack h5 { color: var(--m-danger); }
   .tm-block--defense {
-    border-left: 2px solid var(--m-ok);
+    --m-tone: var(--m-ok);
+    border-top: 1px solid color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
   }
-  .tm-block--defense h4 { color: var(--m-ok); }
+  .tm-block--defense h5 { color: var(--m-ok); }
 </style>

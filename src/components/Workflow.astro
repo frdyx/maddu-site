@@ -150,7 +150,6 @@ const hasFoot = Astro.slots.has('foot');
     font-size: 13px;
     color: var(--m-fg-2);
     margin: 4px 0 0;
-    max-width: 70ch;
   }
 
   .wf-body { padding: var(--m-space-5); }
@@ -192,6 +191,6 @@ const hasFoot = Astro.slots.has('foot');
   }
 
   @media (max-width: 640px) {
-    .wf-outcome { grid-template-columns: 1fr; gap: 4px; }
+    .wf-outcome { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   }
 </style>

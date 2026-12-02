@@ -3,7 +3,21 @@ import Layout from '../../layouts/Layout.astro';
 import Callout from '../../components/Callout.astro';
 import PageNext from '../../components/PageNext.astro';
 import CtaBlock from '../../components/CtaBlock.astro';
-import CapabilityMatrix from '../../components/CapabilityMatrix.astro';
+
+// Competitor facts re-checked 2026-12-02 against Langfuse's, LangChain's and
+// Arize's own docs, blogs and repos. Cut from the July page: "both streams
+// share a session id" (Máddu's maddu.session attribute and a Langfuse session
+// id are different identifiers; no join was ever tested). Máddu facts from
+// tag v1.158.0 docs/48-otel-export.md (OTel *logs*, OTLP/JSON, stdout default).
+const facts = [
+  { claim: 'Open core: MIT-licensed core, commercial ee/ folders; free to self-host', src: 'github.com/langfuse/langfuse · ee/LICENSE', href: 'https://github.com/langfuse/langfuse/blob/main/ee/LICENSE' },
+  { claim: 'Ingests OpenTelemetry traces over OTLP/HTTP at /api/public/otel', src: 'langfuse.com/docs/opentelemetry', href: 'https://langfuse.com/docs/opentelemetry/get-started' },
+  { claim: 'Hosted cloud covered by SOC 2 Type II and ISO 27001 audits', src: 'langfuse.com/security', href: 'https://langfuse.com/security' },
+  { claim: 'Claude Code and Codex integrations read each turn through the agent\'s Stop hook', src: 'langfuse.com/integrations · claude-code', href: 'https://langfuse.com/integrations/developer-tools/claude-code' },
+  { claim: 'Joined ClickHouse (announced 16 January 2026); "no planned changes to licensing"', src: 'langfuse.com/blog/joining-clickhouse', href: 'https://langfuse.com/blog/joining-clickhouse' },
+  { claim: 'LangSmith also traces Claude Code and Codex; self-hosting it is an Enterprise add-on', src: 'docs.langchain.com/langsmith', href: 'https://docs.langchain.com/langsmith/trace-claude-code' },
+  { claim: 'Arize Phoenix is source-available under Elastic License 2.0, built on OpenTelemetry', src: 'arize.com/docs/phoenix', href: 'https://arize.com/docs/phoenix' },
+];
 ---
 
 <Layout title="Máddu + Langfuse" pathname="/compare/langfuse">
@@ -16,9 +30,9 @@ import CapabilityMatrix from '../../components/CapabilityMatrix.astro';
         <span class="eyebrow-sep">·</span>
         <span class="eyebrow-dim">partners, not competitors</span>
       </div>
-      <h1>Máddu + Langfuse. <span class="dim-h1">Two streams, one join key.</span></h1>
+      <h1>Máddu + Langfuse. <span class="dim-h1">Traces show what the agent did. The spine shows what held.</span></h1>
       <p class="lede">
-        Langfuse watches what the model did — tokens, latency, spans, prompt-level detail. Máddu records what was allowed, claimed, gated, and verified. These aren't rival tools; they're complementary streams, and <code>maddu export --otel</code> is the bridge.
+        Langfuse and LangSmith now trace Claude Code and Codex sessions turn by turn. Máddu doesn't trace. It records what was claimed, approved and checked, and can export that record as OpenTelemetry logs.
       </p>
     </div>
   </section>
@@ -27,18 +41,19 @@ import CapabilityMatrix from '../../components/CapabilityMatrix.astro';
     <div class="container">
       <header class="section-head">
         <span class="eyebrow">§ 01 · What Langfuse is</span>
-        <h2>Post-hoc observability for LLM behavior.</h2>
+        <h2>Deep observability, now for coding agents too.</h2>
+        <!-- checked 2026-12-02 · sources: langfuse.com/{docs,pricing,security,integrations/developer-tools/claude-code,integrations/developer-tools/codex,blog/joining-clickhouse}; github.com/langfuse/langfuse; docs.langchain.com/langsmith/{trace-claude-code,trace-with-codex,self-hosted}; arize.com/docs/phoenix -->
         <p>
-          Langfuse (like LangSmith and Arize Phoenix) is a tracing platform: it captures tokens, latency, spans, and prompt-level forensics so you can analyze how a model behaved after the fact. It watches; it does not coordinate work or gate it. That's the right design for observability, and it is a mature, deep one. Máddu deliberately does none of it — no tracing UI, no prompt capture, no LLM-internals — because that's Langfuse's job, done well.
+          Langfuse is an open-core LLM engineering platform: tracing, prompt management, datasets and evals, free to self-host or hosted with SOC 2 Type II and ISO 27001 coverage. It joined ClickHouse in January 2026 and says its licensing isn't changing. Its Claude Code and Codex integrations read each agent turn through the Stop hook. LangSmith and Arize Phoenix are the nearest alternatives, and LangSmith traces both agents too.
         </p>
       </header>
 
       <div class="vs-honest">
         <h4>Where Langfuse is stronger — plainly</h4>
         <ul>
-          <li>Deep model observability — token, latency, and span analysis Máddu never attempts.</li>
-          <li>Prompt analytics and prompt-level forensics: what the model actually saw and produced.</li>
-          <li>Mature dashboards and SOC2-grade hosted offerings for teams that need them.</li>
+          <li>Turn-by-turn traces of what a coding agent did: tools, tokens, latency. Máddu captures no prompts.</li>
+          <li>Evals, datasets and prompt management, none of which Máddu attempts.</li>
+          <li>A hosted option with SOC 2 Type II and ISO 27001. Máddu has no hosted option, by rule.</li>
         </ul>
       </div>
     </div>
@@ -48,7 +63,7 @@ import CapabilityMatrix from '../../components/CapabilityMatrix.astro';
     <div class="container">
       <header class="section-head">
         <span class="eyebrow">§ 02 · Where Máddu differs</span>
-        <h2>Tracing tells you what the model did. The spine tells you what was allowed.</h2>
+        <h2>A trace is the agent's activity. The spine is the governance around it.</h2>
       </header>
       <div class="grid-3">
         <div class="panel">
@@ -56,27 +71,27 @@ import CapabilityMatrix from '../../components/CapabilityMatrix.astro';
             <span class="panel-title">A governance stream</span>
             <span class="panel-aside">not a trace</span>
           </div>
-          <p>Máddu produces the record Langfuse doesn't: what was claimed, gated, approved, and verified. A hash-chained, append-only spine in <code>.maddu/</code> — the coordination and permission layer, not the model's token trail.</p>
+          <p>Máddu records what a trace doesn't: lane claims, approvals, gate results and verified slice outcomes, on a hash-chained, append-only spine in <code>.maddu/</code>. It is the coordination and permission layer, not the model's activity.</p>
         </div>
         <div class="panel">
           <div class="panel-head">
-            <span class="panel-title">The OTel bridge</span>
+            <span class="panel-title">The OTel export</span>
             <span class="panel-aside">read-only</span>
           </div>
-          <p><code>maddu export --otel</code> maps the spine to OTel log records with stable event names — <code>maddu.lane.claimed</code>, <code>maddu.slice.stopped</code> — carrying tamper-evidence fields as attributes. Read-only, stdout by default, no daemon, no stored credentials.</p>
+          <p><code>maddu export --otel</code> maps the spine to OpenTelemetry log records with stable names such as <code>maddu.lane.claimed</code>. Stdout by default, or POSTed to an OTLP/HTTP logs endpoint for one call. No daemon, no stored credentials.</p>
         </div>
         <div class="panel">
           <div class="panel-head">
-            <span class="panel-title">Join on session</span>
-            <span class="panel-aside">complementary</span>
+            <span class="panel-title">Gates, not dashboards</span>
+            <span class="panel-aside">checked, not watched</span>
           </div>
-          <p>Both streams share a session id. Join Langfuse traces with Máddu's governance events and you see both halves at once: what the model did, and what governance permitted around it. Neither tool has to grow into the other.</p>
+          <p>A trace helps a human look. The spine is read by deterministic gates and by <code>maddu ci</code>, which fails the build when evidence you pinned as required is missing. Neither replaces the other.</p>
         </div>
       </div>
 
       <Callout tone="accent" title="Deliberate non-goals" tag="by design">
         <p>
-          Máddu has no tracing UI, captures no prompts, and inspects no LLM internals — on purpose. Those belong to Langfuse-class tools. The <code>--otel</code> export exists precisely so you don't have to choose: the governance record flows out as standard log records and lands next to your traces.
+          Máddu has no tracing UI, captures no prompts and inspects no model internals, on purpose. Those belong to Langfuse-class tools. One honest limit: Langfuse ingests OpenTelemetry traces and Máddu exports logs, so the two don't land in one Langfuse view today. Send Máddu's logs to the log backend you already run.
         </p>
       </Callout>
     </div>
@@ -84,12 +99,21 @@ import CapabilityMatrix from '../../components/CapabilityMatrix.astro';
 
   <section class="section">
     <div class="container">
-      <CapabilityMatrix
-        players={['langfuse']}
-        eyebrow="§ 03 · The matrix"
-        title="Axis by axis."
-        subtitle="The fifteen research axes, focused on this matchup. Conservative marks — shipped, documented surfaces only."
-      />
+      <header class="section-head">
+        <span class="eyebrow">§ 03 · Checked facts</span>
+        <h2>What we checked, and where.</h2>
+        <p>Read from each vendor's own docs, blog or repository on 2 December 2026. Products move fast; re-check a row before you rely on it.</p>
+      </header>
+      <div class="facts-wrap">
+        <table class="facts">
+          <thead><tr><th scope="col">As documented</th><th scope="col">Source</th></tr></thead>
+          <tbody>
+            {facts.map((f) => (
+              <tr><td>{f.claim}</td><td class="src"><a href={f.href} rel="noopener">{f.src}</a></td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 
@@ -105,9 +129,9 @@ import CapabilityMatrix from '../../components/CapabilityMatrix.astro';
             <span class="panel-title">Langfuse alone is enough when</span>
           </div>
           <ul class="vs-list">
-            <li>You need model-behavior analysis — tokens, latency, spans, prompts</li>
-            <li>Prompt-level forensics is the question you're actually asking</li>
-            <li>You want mature dashboards and a hosted, SOC2-grade offering</li>
+            <li>You want to see what the agent did, turn by turn</li>
+            <li>Evals and prompt analytics are the questions you're asking</li>
+            <li>A hosted, audited platform is what your team needs</li>
           </ul>
         </div>
         <div class="panel">
@@ -115,23 +139,23 @@ import CapabilityMatrix from '../../components/CapabilityMatrix.astro';
             <span class="panel-title">Add Máddu when</span>
           </div>
           <ul class="vs-list">
-            <li>You also need a governance record — what was allowed and verified — in the repo</li>
-            <li>You want tamper-evidence on the coordination layer, not just observability</li>
-            <li>You'd like both streams joined on session id, with a read-only OTel export</li>
+            <li>You also need a record of what was allowed and verified, kept in the repo</li>
+            <li>Edits to that record must be detectable</li>
+            <li>CI should block on missing evidence, not just display it</li>
           </ul>
         </div>
       </div>
       <p class="feat-note">
-        Related: <a href="/architecture">the spine</a> · <a href="/how-it-works">how it works</a> · <a href="/hard-rules">the hard rules</a>
+        Related: <a href="/architecture">the spine</a> · <a href="/features/ci">governance in CI</a> · <a href="/hard-rules">the hard rules</a>
       </p>
     </div>
   </section>
 
   <PageNext
     eyebrow="Next comparison"
-    title="Máddu vs Temporal."
-    hint="Same durability philosophy, zero infrastructure."
-    href="/compare/temporal"
+    title="Máddu vs the enterprise control planes."
+    hint="They govern which agents run. Máddu governs how they work in the repo."
+    href="/compare/enterprise"
     tone="accent"
   />
   <CtaBlock />
@@ -142,9 +166,10 @@ import CapabilityMatrix from '../../components/CapabilityMatrix.astro';
     padding: var(--m-space-4) var(--m-space-5);
     background: var(--m-bg-2);
     border: 1px solid var(--m-line);
-    border-left: 2px solid var(--m-warn);
     border-radius: var(--m-radius);
-    max-width: 720px;
+    --m-tone: var(--m-warn);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
   }
   .vs-honest h4 {
     margin: 0 0 var(--m-space-2);
@@ -158,6 +183,22 @@ import CapabilityMatrix from '../../components/CapabilityMatrix.astro';
   .vs-honest li { font-size: 13.5px; color: var(--m-fg-1); }
   .vs-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
   .vs-list li { font-size: 13.5px; color: var(--m-fg-1); line-height: 1.5; }
+  .facts-wrap { overflow-x: auto; }
+  .facts-wrap + .vs-honest { margin-top: var(--m-space-5); }
+  .facts td.name { font-weight: 600; color: var(--m-fg-0); white-space: nowrap; }
+  .facts { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 13.5px; }
+  .facts th, .facts td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--m-line); }
+  .facts th {
+    font-family: var(--m-font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--m-fg-3);
+  }
+  .facts td { color: var(--m-fg-1); line-height: 1.5; }
+  .facts td.src { font-family: var(--m-font-mono); font-size: 11.5px; color: var(--m-fg-3); }
+  .facts td.src a { color: inherit; }
   .feat-note {
     margin-top: var(--m-space-5);
     font-size: 13px;

@@ -1,0 +1,202 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Callout from '../../components/Callout.astro';
+import EventStream from '../../components/EventStream.astro';
+import PageNext from '../../components/PageNext.astro';
+import CtaBlock from '../../components/CtaBlock.astro';
+
+// Checked against framework v1.158.0: CHANGELOG v1.115.0 (memory-recall
+// track), README capability rows, commands/memory.mjs, commands/wiki.mjs,
+// commands/mcp.mjs, commands/search.mjs, lib/recall.mjs, lib/mcp-server.mjs,
+// gates/builtin/memory-injection-bounded.mjs, docs/event-schema.md.
+---
+
+<Layout
+  title="Memory you can trust — approved facts only, every feed witnessed"
+  description="Máddu feeds agents only the memory facts you approved, bound to a hash of the whole fact, and records every feed on the spine. Search is BM25-ranked, the lane wiki can't drift, and the same memory is available as a read-only MCP server."
+  pathname="/features/memory"
+>
+  <section class="page-head">
+    <div class="container">
+      <div class="eyebrow-chain">
+        <span class="eyebrow">Feature</span>
+        <span class="eyebrow-sep">·</span>
+        <span class="eyebrow-dim">maddu memory approve · recall · wiki · mcp serve</span>
+        <span class="eyebrow-sep">·</span>
+        <span class="eyebrow-dim">since v1.115.0</span>
+      </div>
+      <h1>Memory you can trust. <span class="dim-h1">Only what you approved reaches the agent.</span></h1>
+      <p class="lede">
+        Agents are fed only the facts you approved, each bound to a hash of the whole fact, and every feed is recorded on the spine. Everything else stays searchable, ranked by relevance instead of recency.
+      </p>
+      <pre class="feat-cli"><code>$ maddu memory recall "retry backoff"
+RECALL "retry backoff"  (2 fed · 3 withheld · 214B)
+  fed  rule         never retry a 4xx response       score:6.1182 id:mem_20261118093012_a1c4e0_rule_3f9a0c1e
+  fed  constraint   the retry cap is set in config   score:4.0377 id:mem_20261118093012_a1c4e0_constraint_77d2b9a4
+  held discovery    not-approved  score:3.9015  id:mem_20261119141107_0c55e2_discovery_e01b6f3d</code></pre>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <header class="section-head">
+        <span class="eyebrow">§ 01 · The problem</span>
+        <h2>Feeding memory back to an agent amplifies whatever is in it.</h2>
+        <p>
+          Many remembered facts are extracted automatically from what agents said at slice-stops. Feed those back unreviewed and an agent's guess from last week becomes this week's instruction. Search had the opposite problem: it ranked by time, so the newest note beat the one that mattered.
+        </p>
+      </header>
+
+      <div class="grid-3">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Asserted by default</span>
+            <span class="panel-aside">searchable ≠ injectable</span>
+          </div>
+          <p>Every fact starts <code>asserted</code>: searchable everywhere, fed to no agent. Only an operator's <code>memory approve</code> makes it eligible for a brief.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Bound to the whole fact</span>
+            <span class="panel-aside">content hash</span>
+          </div>
+          <p>An approval binds to a sha256 of the whole canonical fact, so editing any field voids it, and a malformed fact can't be approved at all. <code>memory revoke</code> requires a reason. Approval and revocation are spine events, so trust survives a memory rebuild.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Fed in a bounded packet</span>
+            <span class="panel-aside">witnessed</span>
+          </div>
+          <p>A brief gets approved facts only, ranked and hard-capped by item count and by bytes. Each feed records which facts went in, with their hashes and approval events. Withheld facts are listed with a reason, never silently dropped.</p>
+        </div>
+      </div>
+
+      <Callout tone="ok" title="Fact text renders witnessed, or not at all" tag="fails-closed">
+        <p>
+          <code>brief --for-agent</code> re-derives trust right before it writes the witness. If the <code>MEMORY_INJECTED</code> event can't be appended, the facts don't reach the brief, and with <code>--dry-run</code> nothing renders. The critical <code>memory-injection-bounded</code> gate then re-checks the whole uncapped history: every feed within bounds, every approval reference real, bound to that fact's hash, and not revoked in between.
+        </p>
+      </Callout>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <header class="section-head">
+        <span class="eyebrow">§ 02 · What else shipped with it</span>
+        <h2>Search that ranks, a wiki that can't drift, and the same memory over MCP.</h2>
+      </header>
+
+      <div class="grid-3">
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">BM25 search</span><span class="panel-aside">relevance</span></div>
+          <p><code>maddu search</code> ranks by BM25 in pure Node, with no dependencies. Several views of one source event collapse to the best hit, and every memory row carries its trust label. <code>--sort time</code> keeps the old newest-first order.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">Wiki heal</span><span class="panel-aside">wiki sync · drift</span></div>
+          <p>Slice-stops from the CLI used to skip the per-lane wiki. Both paths now go through one idempotent step. <code>wiki drift</code> counts which events each page is missing; <code>wiki sync</code> backfills them without touching your hand-edits.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">Máddu as an MCP server</span><span class="panel-aside">mcp serve · read-only</span></div>
+          <p><code>maddu mcp serve</code> exposes <code>memory_search</code>, <code>recall_packet</code>, <code>wiki_read</code> and <code>status</code> as MCP tools over stdio. Responses are size-shaped, and a conformance test hash-proves that a full dialogue leaves the spine, memory and wiki untouched.</p>
+        </div>
+      </div>
+
+      <pre class="feat-cli"><code>$ maddu memory list --trust asserted              # what's waiting for review
+$ maddu memory approve &lt;factId|prefix&gt; [--reason "…"]
+$ maddu memory revoke  &lt;factId|prefix&gt; --reason "…"
+$ maddu memory recall [&lt;query&gt;] [--lane &lt;id&gt;] [--json]   # preview the packet a brief would get
+$ maddu search "&lt;query&gt;" [--sort relevance|time]
+$ maddu wiki drift                                # per-page missing-event counts
+$ maddu wiki sync                                 # append-missing-only backfill
+$ maddu mcp serve                                 # read-only MCP server over stdio</code></pre>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <header class="section-head">
+        <span class="eyebrow">§ 03 · On the record</span>
+        <h2>Approve, feed, withhold, check.</h2>
+      </header>
+      <EventStream
+        eyebrow="One approval, one brief, one gate run"
+        source=".maddu/events/2026-11-19.ndjson"
+        entries={[
+          { time: '10:12:40.118', type: 'MEMORY_FACT_APPROVED',     tone: 'ok',        payload: 'factId=mem_20261118093012_a1c4e0_rule_3f9a0c1e · kind=rule · sha256=9c04…', actor: 'operator' },
+          { time: '10:31:05.774', type: 'MEMORY_INJECTED',          tone: 'accent',    payload: 'factIds=2 · totalBytes=214 · lane=harness',                                  actor: 'claude-code' },
+          { time: '10:31:05.790', type: 'MEMORY_INJECTION_REFUSED', tone: 'warn',      payload: 'reason=not-approved · refusedTotal=3',                                       actor: 'claude-code' },
+          { time: '10:31:06.402', type: 'GATE_RAN',                 tone: 'approval',  payload: 'gateId=memory-injection-bounded · severity=critical · status=pass',          actor: 'doctor' },
+        ]}
+      />
+      <p class="feat-note">
+        Each fed fact rides the <code>MEMORY_INJECTED</code> event as <code>{"{"}id, sha256, approvalEvent{"}"}</code>, referencing the approval <em>event</em>, so the gate's check survives replicas being reordered by team sync. Searching, recall previews and the MCP server write nothing.
+      </p>
+      <p class="feat-note">
+        Related verbs: <a href="/capabilities/memory"><code>maddu memory</code></a> · <a href="/capabilities/search"><code>maddu search</code></a> · <a href="/capabilities/wiki"><code>maddu wiki</code></a> · <a href="/capabilities/mcp"><code>maddu mcp</code></a> · <a href="/capabilities/brief"><code>maddu brief</code></a> · <a href="/capabilities/learn"><code>maddu learn</code></a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <header class="section-head">
+        <span class="eyebrow">§ 04 · Honest limits</span>
+        <h2>An approval proves which fact you approved. Not that it's right.</h2>
+      </header>
+
+      <div class="grid-3">
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">Your judgment is the gate</span><span class="panel-aside">operator review</span></div>
+          <p>The hash binding makes sure the agent gets exactly the fact you approved. Approve a wrong fact and the agent gets a wrong fact, witnessed.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">Inspection isn't injection</span><span class="panel-aside">MCP</span></div>
+          <p>The MCP <code>recall_packet</code> tool is read-only and records no witness. What an MCP client then does with the packet happens outside the brief, and outside the gate's view.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">Merged order isn't causal</span><span class="panel-aside">team sync</span></div>
+          <p>On a synced spine, approve-after-feed or revoke-between can be clock skew rather than a real violation, so the gate reports those as named WARNs, not critical failures.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">Backfill order</span><span class="panel-aside">wiki</span></div>
+          <p><code>wiki sync</code> appends in spine order, so a page that already had newer entries ends up interleaved at the end. <code>wiki rebuild --force</code> restores strict chronology, and drops your hand-edits.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <PageNext
+    eyebrow="Next feature"
+    title="Failure learning — a fix learned once propagates"
+    hint="Where many of these facts come from: corrections mined from what failed, then succeeded."
+    href="/features/learn"
+    tone="accent"
+  />
+  <CtaBlock />
+</Layout>
+
+<style>
+  .feat-cli {
+    margin: var(--m-space-5) 0 0;
+    padding: var(--m-space-4) var(--m-space-5);
+    background: var(--m-bg-2);
+    border: 1px solid var(--m-line);
+    border-radius: var(--m-radius);
+    font-family: var(--m-font-mono);
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--m-fg-1);
+    overflow-x: auto;
+    white-space: pre;
+    --m-tone: var(--m-accent);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
+  }
+  .feat-note {
+    margin-top: var(--m-space-5);
+    font-size: 13px;
+    color: var(--m-fg-2);
+    line-height: 1.6;
+  }
+  .feat-note code { font-size: 12px; }
+</style>

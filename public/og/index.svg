@@ -44,9 +44,9 @@
   
     <text x="72" y="260" fill="#E8E6E3" font-size="64" font-weight="700" font-family="IBM Plex Sans Condensed" letter-spacing="-1">Your AI agents are temporary.</text>
   
-    <text x="72" y="338" fill="#E8E6E3" font-size="64" font-weight="700" font-family="IBM Plex Sans Condensed" letter-spacing="-1">The system that governs</text>
+    <text x="72" y="338" fill="#E8E6E3" font-size="64" font-weight="700" font-family="IBM Plex Sans Condensed" letter-spacing="-1">The record of what they</text>
   
-    <text x="72" y="416" fill="#E8E6E3" font-size="64" font-weight="700" font-family="IBM Plex Sans Condensed" letter-spacing="-1">them shouldn’t be.</text>
+    <text x="72" y="416" fill="#E8E6E3" font-size="64" font-weight="700" font-family="IBM Plex Sans Condensed" letter-spacing="-1">did shouldn’t be.</text>
   
 
   <!-- Bottom hairline -->

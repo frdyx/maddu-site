@@ -175,7 +175,7 @@ const EVENT_TONES = [
             </header>
             <p>{t.role}</p>
             <div class="type-sample" style={`font-family: '${t.name}'`}>
-              Your AI agents are temporary. The system that governs them shouldn't be.
+              Your AI agents are temporary. The record of what they did shouldn't be.
             </div>
           </article>
         ))}
@@ -209,7 +209,7 @@ const EVENT_TONES = [
 
 <style>
   .page-head { padding: var(--m-space-16) 0 var(--m-space-8); }
-  .lede { font-size: 17px; color: var(--m-fg-0); max-width: 64ch; }
+  .lede { font-size: 17px; color: var(--m-fg-0); max-width: min(80ch, 100%); }
 
   .brand-h3 {
     font-family: var(--m-font-mono);
@@ -338,7 +338,7 @@ const EVENT_TONES = [
   /* Typography */
   .type-stack {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--m-space-3);
     margin-bottom: var(--m-space-6);
   }
@@ -346,8 +346,10 @@ const EVENT_TONES = [
     padding: var(--m-space-5);
     background: var(--m-bg-2);
     border: 1px solid var(--m-line);
-    border-left: 2px solid var(--m-accent);
     border-radius: var(--m-radius);
+    --m-tone: var(--m-accent);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
   }
   .type-card header {
     display: flex;

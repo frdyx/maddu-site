@@ -14,18 +14,25 @@ import EventStream from '../../components/EventStream.astro';
 
   <h2>The substrate loop</h2>
   <p>
-    Six transitions bound every unit of work. Each one writes exactly one event to the
-    <strong>spine</strong> &mdash; the append-only event log on disk &mdash; so any run
+    Six steps bound every unit of work. Five of them append one event each to the
+    <strong>spine</strong> &mdash; the append-only event log on disk &mdash; and the slice itself is the work between
+    <code>LANE_CLAIMED</code> and <code>SLICE_STOP</code>, recorded when it stops. A run
     replays deterministically from the spine alone.
   </p>
   <ul>
     <li><strong>register</strong> &mdash; a session binds an agent identity to this turn.</li>
-    <li><strong>claim</strong> &mdash; a lane locks one file area so two agents never touch the same files.</li>
+    <li><strong>claim</strong> &mdash; the session claims a lane, one file area, so two agents never touch the same files.</li>
     <li><strong>slice</strong> &mdash; one unit of work runs under that lane, observable end to end.</li>
     <li><strong>stop</strong> &mdash; the slice closes with a structured receipt and hindsight extraction.</li>
     <li><strong>release</strong> &mdash; the lane frees for the next agent.</li>
     <li><strong>close</strong> &mdash; the session leaves the record cleanly.</li>
   </ul>
+  <p>
+    On Claude Code this loop is <strong>enforced</strong>, not just asked for: with the
+    session hooks installed, a stale ritual &mdash; no session, no lane, an overdue
+    <code>slice-stop</code> &mdash; blocks the next mutating edit until you clear it (see
+    <a href="/docs/governance">Governance</a>).
+  </p>
 
   <Mermaid
     caption="Spine view — every transition appends, hindsight feeds memory"
@@ -46,14 +53,13 @@ flowchart LR
 `}
   />
 
-  <p>Each transition maps to one spine event:</p>
+  <p>The five events, in order (a scope-locked slice also records <code>SLICE_SCOPE_DECLARED</code>):</p>
 
   <div class="dx-code">
     <div class="dx-code-head"><span class="dx-code-dot"></span> spine event</div>
     <pre><code>SESSION_REGISTERED
 LANE_CLAIMED
-SLICE_STARTED
-SLICE_STOPPED
+SLICE_STOP
 LANE_RELEASED
 SESSION_CLOSED</code></pre>
   </div>
@@ -79,15 +85,16 @@ SESSION_CLOSED</code></pre>
 
   <h2>Pipelines</h2>
   <p>
-    For non-trivial work the agent reaches for a <strong>pipeline</strong> first. A pipeline
-    walks the substrate for you &mdash; each stage is a literal <code>maddu</code> verb, and
-    pipeline state is itself an event, so re-runs against the same goal are deterministic.
-    Three ship by default:
+    For non-trivial work the agent reaches for a <strong>pipeline</strong> first. The pipeline
+    runner is a bookkeeper: it records each stage as it is entered, in order, as
+    <code>PIPELINE_*</code> events, and leaves the work of each stage to the agent. It runs
+    nothing itself. Four ship as templates:
   </p>
   <ul>
     <li><strong>ship-a-feature</strong> (default) &mdash; end-to-end feature work: orient, plan, coordinate, slice, test, review, land, account.</li>
-    <li><strong>fix-a-bug</strong> &mdash; recovery: reproduce, isolate, fix, verify, land.</li>
-    <li><strong>plan-and-delegate</strong> &mdash; fan out across disjoint lanes via the coordinator.</li>
+    <li><strong>fix-a-bug</strong> &mdash; a tight defect loop: reproduce, scope, fix, verify, review.</li>
+    <li><strong>plan-and-delegate</strong> &mdash; fan out across disjoint lanes: goal, plan, open-team, coordinate, converge, close.</li>
+    <li><strong>plan-exec-verify-fix</strong> &mdash; plan the change, execute it, verify with doctor and tests, fix what failed.</li>
   </ul>
   <p>Ad-hoc autopilot is reserved for genuine one-offs; anything substantial defaults to a pipeline.</p>
 
@@ -119,16 +126,16 @@ sequenceDiagram
     rect rgba(208, 255, 0, 0.06)
     Note over W1,Sp: Phase 1 · lane A
     Co->>W1: spawn(runtime, phase 1)
-    W1->>Sp: SESSION_REGISTERED · LANE_CLAIMED · SLICE_STARTED
+    W1->>Sp: SESSION_REGISTERED · LANE_CLAIMED
     W1-->>Co: heartbeat
-    W1->>Sp: SLICE_STOPPED + LANE_RELEASED
+    W1->>Sp: SLICE_STOP + LANE_RELEASED
     Co->>Sp: COORDINATOR_PHASE_COMPLETED
     end
     rect rgba(86, 184, 255, 0.06)
     Note over W2,Sp: Phase 2 · lane B
     Co->>W2: spawn(runtime, phase 2)
-    W2->>Sp: SESSION_REGISTERED · LANE_CLAIMED · SLICE_STARTED
-    W2->>Sp: SLICE_STOPPED + LANE_RELEASED
+    W2->>Sp: SESSION_REGISTERED · LANE_CLAIMED
+    W2->>Sp: SLICE_STOP + LANE_RELEASED
     Co->>Sp: COORDINATOR_PHASE_COMPLETED
     end
     Co->>Sp: COORDINATOR_COMPLETED

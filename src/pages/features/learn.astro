@@ -64,6 +64,38 @@ distilled 4 corrections · 2 project facts → CLAUDE.md · 2 patterns → memor
           A deterministic completion-claim gate flags hedged "done" claims — "should work", "seems to pass" — that carry no observed proof. It's evidence, not a model checking a model: the record either shows the run or it doesn't.
         </p>
       </Callout>
+
+      <a class="panel learn-link" href="/features/memory">
+        <div class="panel-head">
+          <span class="panel-title">Memory you can trust</span>
+          <span class="panel-aside">since v1.115.0</span>
+        </div>
+        <p>What lands in memory is searchable, but no agent is fed it until you approve it. <code>memory approve</code> binds to a hash of the whole fact, every feed is witnessed on the spine, and search ranks by relevance.</p>
+        <span class="learn-link-cta">/features/memory →</span>
+      </a>
+
+      <h3 class="learn-sub">Make the work outlive the agent, two more ways</h3>
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Blueprint a whole build</span>
+            <span class="panel-aside">maddu blueprint · since v1.12.0</span>
+          </div>
+          <p>The inverse of <code>learn</code>: it distils the <em>workflow</em> of a build, not its corrections. One portable Markdown handoff holds an intake schema of variables, the instruction sequence, the problems hit and how they were fixed, the real repo as ground truth, and acceptance criteria, so an agent in a new repo can rebuild it with different inputs.</p>
+          <p class="learn-rec">Deterministic: no model, no network, and nothing on the spine. The optional <code>--distill</code> pass rewrites it as prose through a provider CLI and records <code>BLUEPRINT_DISTILLED</code>.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">A ledger of deliberate shortcuts</span>
+            <span class="panel-aside">maddu debt · since v1.17.0</span>
+          </div>
+          <p>Mark a shortcut where it lives with <code>maddu-debt: &lt;what&gt;. ceiling: &lt;limit&gt;. upgrade: &lt;trigger&gt;.</code> <code>maddu debt</code> lists every marker by file and flags the ones with no upgrade trigger, because those are the shortcuts nobody will remember to revisit.</p>
+          <p class="learn-rec">Read-only over your source. It writes a derived cache and appends one <code>DEBT_SCANNED</code> event per scan.</p>
+        </div>
+      </div>
+      <p class="feat-note">
+        Docs: <a href="/docs/reference/blueprint">blueprint (docs/38)</a> · <a href="/docs/reference/debt">debt (docs/41)</a> · <a href="/docs/reference/failure-learning">failure learning (docs/37)</a>
+      </p>
     </div>
   </section>
 
@@ -71,31 +103,32 @@ distilled 4 corrections · 2 project facts → CLAUDE.md · 2 patterns → memor
     <div class="container">
       <header class="section-head">
         <span class="eyebrow">§ 02 · On the record</span>
-        <h2>What learning and federating looks like on the spine.</h2>
+        <h2>What learning looks like on the spine.</h2>
       </header>
       <EventStream
-        eyebrow="Distil, import, then federate"
+        eyebrow="Mine, judge, write, import"
         source=".maddu/events/2026-07-05.ndjson"
         entries={[
-          { time: '15:41:12.006', type: 'LESSON_DISTILLED',         tone: 'accent',   payload: 'pair=eslint-flat-config · target=CLAUDE.md · type=project-fact', actor: 'claude-code' },
+          { time: '15:41:11.204', type: 'LEARN_MINED',              tone: 'framework', payload: 'mined=41 · paired=6 · candidates=6',                        actor: 'claude-code' },
+          { time: '15:41:11.880', type: 'LEARN_JUDGED',             tone: 'accent',   payload: 'category=project-fact · verdict=keep · destination=agent-file', actor: 'worker-1' },
+          { time: '15:41:12.006', type: 'LEARN_CORRECTION_WRITTEN', tone: 'ok',       payload: 'category=project-fact · file=CLAUDE.md',                     actor: 'claude-code' },
           { time: '15:41:12.220', type: 'VENDOR_MEMORY_IMPORTED',   tone: 'session',  payload: 'source=claude-memory · adopted=3 · deduped=5 · preview=false', actor: 'claude-code' },
-          { time: '15:52:03.771', type: 'LESSON_FEDERATED',         tone: 'ok',        payload: 'lesson=win-path-quoting · repos=3 · redacted · approved', actor: 'operator' },
         ]}
       />
       <p class="feat-note">
         Preview is the default; <code>--adopt</code> writes. Each import rides a <code>VENDOR_MEMORY_IMPORTED</code> event, so a memory rebuild replays the corpus faithfully from the record.
       </p>
       <p class="feat-note">
-        Related verbs: <a href="/capabilities/learn"><code>maddu learn</code></a> · <a href="/capabilities/memory"><code>maddu memory</code></a> · <a href="/capabilities/skill"><code>maddu skill</code></a> · <a href="/capabilities/blueprint"><code>maddu blueprint</code></a>
+        Related verbs: <a href="/capabilities/learn"><code>maddu learn</code></a> · <a href="/capabilities/memory"><code>maddu memory</code></a> · <a href="/features/memory">trust-gated recall</a> · <a href="/capabilities/skill"><code>maddu skill</code></a> · <a href="/capabilities/blueprint"><code>maddu blueprint</code></a>
       </p>
     </div>
   </section>
 
   <PageNext
     eyebrow="Next feature"
-    title="Fleet view — know which of your installs are stale, offline."
-    hint="One glance across every registered workspace: version, freshness, last activity."
-    href="/features/fleet"
+    title="Experience ledger — the record, read as trajectories."
+    hint="Recommend-only evolution over your own history, and exports that refuse on any secret."
+    href="/features/experience"
     tone="accent"
   />
   <CtaBlock />
@@ -107,13 +140,15 @@ distilled 4 corrections · 2 project facts → CLAUDE.md · 2 patterns → memor
     padding: var(--m-space-4) var(--m-space-5);
     background: var(--m-bg-2);
     border: 1px solid var(--m-line);
-    border-left: 2px solid var(--m-accent);
     border-radius: var(--m-radius);
     font-family: var(--m-font-mono);
     font-size: 13px;
     line-height: 1.7;
     color: var(--m-fg-1);
     overflow-x: auto;
+    --m-tone: var(--m-accent);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
   }
   .feat-note {
     margin-top: var(--m-space-5);
@@ -121,4 +156,41 @@ distilled 4 corrections · 2 project facts → CLAUDE.md · 2 patterns → memor
     color: var(--m-fg-2);
   }
   .feat-note code { font-size: 12px; }
+  .learn-link {
+    display: flex;
+    flex-direction: column;
+    gap: var(--m-space-2);
+    color: var(--m-fg-1);
+    transition: border-color 120ms, transform 120ms, box-shadow 120ms;
+    --m-tone: var(--m-accent);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
+  }
+  .learn-link:hover {
+    border-color: var(--m-accent);
+    transform: translateY(-2px);
+    box-shadow: var(--m-shadow-md);
+  }
+  .learn-link p { margin: 0; }
+  .learn-sub {
+    margin: var(--m-space-12) 0 var(--m-space-4);
+    font-family: var(--m-font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--m-fg-2);
+  }
+  .learn-rec {
+    margin-top: var(--m-space-3);
+    font-size: 13px;
+    color: var(--m-fg-2);
+  }
+  .learn-link-cta {
+    font-family: var(--m-font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--m-fg-3);
+  }
 </style>

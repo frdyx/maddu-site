@@ -3,11 +3,24 @@ import Layout from '../../layouts/Layout.astro';
 import Callout from '../../components/Callout.astro';
 import PageNext from '../../components/PageNext.astro';
 import CtaBlock from '../../components/CtaBlock.astro';
-import CapabilityMatrix from '../../components/CapabilityMatrix.astro';
 import { DOCTOR_GATES } from '../../data/stats';
+
+// Roster re-checked 2026-12-02: each project's own README / site, star counts
+// and last-push dates from the GitHub API that day. Dropped since the July
+// read: kodo (low activity, ~140 stars). Not listed: Crystal (now Nimbalyst),
+// Terragon (shut down January 2026).
+const roster = [
+  { name: 'Orca', what: 'Runs a fleet of agents (Claude Code, Codex and others) on desktop, mobile and remote', status: 'MIT · ~150k stars · active', src: 'github.com/stablyai/orca', href: 'https://github.com/stablyai/orca' },
+  { name: 'Conductor', what: 'Mac app running parallel Claude Code, Codex and Cursor agents in isolated workspaces', status: 'Joining Meta; Conductor Cloud shutting down; no public source found', src: 'conductor.build/announcement', href: 'https://conductor.build/announcement' },
+  { name: 'oh-my-claudecode', what: 'Multi-agent orchestration plugin for Claude Code: teams, autopilot, loops', status: 'MIT · ~41k stars · active', src: 'github.com/Yeachan-Heo/oh-my-claudecode', href: 'https://github.com/Yeachan-Heo/oh-my-claudecode' },
+  { name: 'Ruflo', what: 'Formerly claude-flow: swarm topologies and cross-machine federation, about a hundred agent types', status: 'MIT · ~83k stars · active', src: 'github.com/ruvnet/ruflo', href: 'https://github.com/ruvnet/ruflo' },
+  { name: 'Claude Squad', what: 'tmux sessions plus git worktrees for Claude Code, Codex, Gemini, Aider and others', status: 'AGPL-3.0 · ~9k stars · slower activity', src: 'github.com/smtg-ai/claude-squad', href: 'https://github.com/smtg-ai/claude-squad' },
+  { name: 'Vibe Kanban', what: 'Kanban board for coding agents over local SQLite state', status: 'Company shut down April 2026; project sunsetting, community-maintained', src: 'vibekanban.com/blog/shutdown', href: 'https://www.vibekanban.com/blog/shutdown' },
+  { name: 'Claude Code agent teams', what: 'Native lead plus teammates, a shared task list and file-locked task claims', status: 'Experimental, off by default', src: 'code.claude.com/docs/en/agent-teams', href: 'https://code.claude.com/docs/en/agent-teams' },
+];
 ---
 
-<Layout title="Máddu vs the worktree orchestrators" pathname="/compare/orchestrators">
+<Layout title="Máddu vs the agent session managers" pathname="/compare/orchestrators">
   <section class="page-head">
     <div class="container">
       <div class="eyebrow-chain">
@@ -15,11 +28,11 @@ import { DOCTOR_GATES } from '../../data/stats';
         <span class="eyebrow-sep">·</span>
         <span class="eyebrow-dim">session managers</span>
         <span class="eyebrow-sep">·</span>
-        <span class="eyebrow-dim">head-on</span>
+        <span class="eyebrow-dim">run them together</span>
       </div>
-      <h1>Máddu vs the worktree orchestrators. <span class="dim-h1">Managing sessions is not the same as governing them.</span></h1>
+      <h1>Máddu vs the agent session managers. <span class="dim-h1">Running agents is not the same as checking them.</span></h1>
       <p class="lede">
-        Vibe Kanban, Claude Squad, oh-my-claudecode, Ruflo, kodo — they spawn worktrees, drive tmux panes, and lay agents across boards. Máddu governs and records the work in the repo. v1.93 closed the ergonomics gap without giving up the spine.
+        Session managers spawn agents, isolate them in worktrees and show them side by side. Máddu records and checks the work underneath whichever one you use. Keep the manager you like; add the record.
       </p>
     </div>
   </section>
@@ -27,19 +40,27 @@ import { DOCTOR_GATES } from '../../data/stats';
   <section class="section">
     <div class="container">
       <header class="section-head">
-        <span class="eyebrow">§ 01 · What the orchestrators are</span>
-        <h2>Excellent session managers.</h2>
-        <p>
-          These tools make parallel agent work bearable. Vibe Kanban (~27k stars as of July 2026) puts agents on a kanban board over SQLite state; Claude Squad wires tmux panes to git worktrees; oh-my-claudecode (~37k stars) is a broad workflow layer; Ruflo (~63k stars) pushes federation and swarms, claiming "100+ agents" of its own; kodo runs overnight autonomous loops. They spawn sessions, place them in worktrees, and give you a live view of many agents at once — session ergonomics Máddu doesn't try to beat.
-        </p>
+        <span class="eyebrow">§ 01 · Who they are</span>
+        <h2>Good at running many agents at once.</h2>
+        <p>The field moved fast this year: one company behind a well-known board shut down, another tool is joining Meta, and the largest project here was created in March. Read from each project's own repo or site on 2 December 2026.</p>
       </header>
+      <div class="facts-wrap">
+        <table class="facts">
+          <thead><tr><th scope="col">Tool</th><th scope="col">What it does</th><th scope="col">Status</th><th scope="col">Source</th></tr></thead>
+          <tbody>
+            {roster.map((r) => (
+              <tr><td class="name">{r.name}</td><td>{r.what}</td><td>{r.status}</td><td class="src"><a href={r.href} rel="noopener">{r.src}</a></td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       <div class="vs-honest">
-        <h4>Where the orchestrators are stronger — plainly</h4>
+        <h4>Where the session managers are stronger — plainly</h4>
         <ul>
-          <li>Their session UX and boards are better — live panes, kanban columns, and visual multi-agent control are their whole craft.</li>
-          <li>Their communities are far larger, with the contributor depth and template ecosystems that brings.</li>
-          <li>kodo-style overnight autonomous loops are a genuinely different product Máddu doesn't offer.</li>
+          <li>Live session UX: boards, panes and multi-agent views are their whole craft.</li>
+          <li>Swarms, federation and mobile or remote fleets that Máddu doesn't offer.</li>
+          <li>Communities many times the size of Máddu's.</li>
         </ul>
       </div>
     </div>
@@ -49,7 +70,7 @@ import { DOCTOR_GATES } from '../../data/stats';
     <div class="container">
       <header class="section-head">
         <span class="eyebrow">§ 02 · Where Máddu differs</span>
-        <h2>They manage the panes. Máddu owns the record.</h2>
+        <h2>They run the agents. Máddu keeps the account.</h2>
       </header>
       <div class="grid-3">
         <div class="panel">
@@ -57,27 +78,27 @@ import { DOCTOR_GATES } from '../../data/stats';
             <span class="panel-title">Exclusive lane claims</span>
             <span class="panel-aside">not just worktrees</span>
           </div>
-          <p>A worktree isolates files; it doesn't stop two agents from claiming the same work. Máddu's lanes are exclusive claims recorded on the spine — and v1.93's <code>lane claim --worktree</code> spawns the worktree <em>and</em> the claim together, one spine underneath all of them.</p>
+          <p>A worktree isolates files; it doesn't stop two agents claiming the same work. Máddu's lanes are exclusive claims on the spine, and <code>lane claim --worktree</code> creates the worktree and the claim together.</p>
         </div>
         <div class="panel">
           <div class="panel-head">
-            <span class="panel-title">A tamper-evident history</span>
-            <span class="panel-aside">in the repo</span>
+            <span class="panel-title">A history that outlives the tool</span>
+            <span class="panel-aside">tamper-detecting</span>
           </div>
-          <p>Boards and tmux state are session scaffolding — a SQLite file or a pane layout, mutable and gone when the tool is. Máddu's history is a hash-chained, append-only spine in <code>.maddu/</code> that travels with <code>git clone</code> and verifies with <code>maddu spine verify</code>.</p>
+          <p>Boards and pane layouts are session scaffolding. Máddu's history is a hash-chained, append-only spine in <code>.maddu/</code> that travels with <code>git clone</code> and fails <code>maddu spine verify</code> on an interior edit.</p>
         </div>
         <div class="panel">
           <div class="panel-head">
             <span class="panel-title">Approvals and gates</span>
-            <span class="panel-aside">{DOCTOR_GATES} + ci</span>
+            <span class="panel-aside">{DOCTOR_GATES} gates + ci</span>
           </div>
-          <p>Spawning agents is orchestration; proving what they did is governance. Máddu adds an approvals ledger, {DOCTOR_GATES} deterministic gates, and a headless <code>maddu ci</code> rail — a completion-claim check that demands observed proof, not a card dragged to "done".</p>
+          <p>Spawning agents is orchestration; checking what they did is governance. Máddu adds approvals, deterministic gates and a headless <code>maddu ci</code> rail, so "done" needs recorded proof, not a card moved to a column.</p>
         </div>
       </div>
 
-      <Callout tone="warn" title="Different jobs, one repo" tag="the real split">
+      <Callout tone="warn" title="Different jobs, one repo" tag="run both">
         <p>
-          You can run an orchestrator's board and Máddu's spine at once — many people should. Where they overlap is worktrees, and v1.93's worktree lanes closed most of that ergonomics gap while keeping the one thing a session manager doesn't give you: a durable, auditable record that outlives every pane.
+          The manager spawns and shows the agents; the agents claim lanes and stop slices onto one spine. Máddu never runs your merge. <code>lane release --worktree merged</code> checks <code>git merge-base</code> to confirm that you did.
         </p>
       </Callout>
     </div>
@@ -85,46 +106,32 @@ import { DOCTOR_GATES } from '../../data/stats';
 
   <section class="section">
     <div class="container">
-      <CapabilityMatrix
-        players={['vibe-kanban', 'claude-squad', 'omc', 'ruflo', 'kodo']}
-        eyebrow="§ 03 · The matrix"
-        title="Axis by axis."
-        subtitle="The fifteen research axes, focused on this matchup. Conservative marks — shipped, documented surfaces only."
-      />
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container">
       <header class="section-head">
-        <span class="eyebrow">§ 04 · Choose honestly</span>
+        <span class="eyebrow">§ 03 · Choose honestly</span>
         <h2>Two different needs.</h2>
       </header>
       <div class="grid-2">
         <div class="panel">
           <div class="panel-head">
-            <span class="panel-title">Choose an orchestrator when</span>
+            <span class="panel-title">A session manager alone is enough when</span>
           </div>
           <ul class="vs-list">
-            <li>You want the best live session UX — boards, panes, visual multi-agent control</li>
-            <li>Overnight autonomous loops or swarm federation are the actual product you need</li>
-            <li>A large community and ready-made templates matter more than a portable record</li>
+            <li>You want the best live view of many agents at once</li>
+            <li>Swarms, federation or a mobile fleet are the product you need</li>
+            <li>Nobody will ask you to show what the agents did, or prove it</li>
           </ul>
         </div>
         <div class="panel">
           <div class="panel-head">
-            <span class="panel-title">Choose Máddu when</span>
+            <span class="panel-title">Add Máddu when</span>
           </div>
           <ul class="vs-list">
-            <li>The governance record must live in the repo and survive every tool swap</li>
+            <li>The record must live in the repo and survive a change of manager</li>
             <li>You need exclusive claims and deterministic gates, not just isolated worktrees</li>
-            <li>You want worktree ergonomics and a durable spine from the same command</li>
+            <li>Your manager is shutting down and you want the history to stay yours</li>
           </ul>
         </div>
       </div>
-      <p class="feat-note">
-        A note on Vibe Kanban: bloop, the company behind it, shut down in April 2026; the project continues community-maintained and its users are migration-eligible. If you're one of them looking for a durable home for the record, that's the seam Máddu fills.
-      </p>
       <p class="feat-note">
         Related: <a href="/features/worktrees">worktree lanes</a> · <a href="/features/discipline">session discipline</a> · <a href="/features/ci">governance in CI</a> · <a href="/hard-rules">the hard rules</a>
       </p>
@@ -133,10 +140,10 @@ import { DOCTOR_GATES } from '../../data/stats';
 
   <PageNext
     eyebrow="Next comparison"
-    title="Máddu vs LangGraph."
-    hint="Not our market, and we say so — building agent graphs vs governing the agents that run."
-    href="/compare/langgraph"
-    tone="warn"
+    title="Máddu + Sonar."
+    hint="Sonar checks the code. Máddu checks that the checking happened."
+    href="/compare/sonar"
+    tone="accent"
   />
   <CtaBlock />
 </Layout>
@@ -146,9 +153,10 @@ import { DOCTOR_GATES } from '../../data/stats';
     padding: var(--m-space-4) var(--m-space-5);
     background: var(--m-bg-2);
     border: 1px solid var(--m-line);
-    border-left: 2px solid var(--m-warn);
     border-radius: var(--m-radius);
-    max-width: 720px;
+    --m-tone: var(--m-warn);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
   }
   .vs-honest h4 {
     margin: 0 0 var(--m-space-2);
@@ -162,6 +170,23 @@ import { DOCTOR_GATES } from '../../data/stats';
   .vs-honest li { font-size: 13.5px; color: var(--m-fg-1); }
   .vs-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
   .vs-list li { font-size: 13.5px; color: var(--m-fg-1); line-height: 1.5; }
+  .facts-wrap { overflow-x: auto; }
+  .facts-wrap + .vs-honest { margin-top: var(--m-space-5); }
+  .facts-wrap .facts { min-width: 760px; }
+  .facts td.name { font-weight: 600; color: var(--m-fg-0); white-space: nowrap; }
+  .facts { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 13.5px; }
+  .facts th, .facts td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--m-line); }
+  .facts th {
+    font-family: var(--m-font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--m-fg-3);
+  }
+  .facts td { color: var(--m-fg-1); line-height: 1.5; }
+  .facts td.src { font-family: var(--m-font-mono); font-size: 11.5px; color: var(--m-fg-3); }
+  .facts td.src a { color: inherit; }
   .feat-note {
     margin-top: var(--m-space-5);
     font-size: 13px;

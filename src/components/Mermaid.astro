@@ -142,10 +142,12 @@ const id = `m-${Math.random().toString(36).slice(2, 9)}`;
     display: block;
     background: transparent;
     border: 0;
-    border-left: 2px solid var(--m-warn);
     color: var(--m-warn);
     padding: var(--m-space-3) var(--m-space-4);
     font-size: 12px;
+    --m-tone: var(--m-warn);
+    border-top: 1px solid color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
   }
   .mermaid-fallback {
     display: flex;

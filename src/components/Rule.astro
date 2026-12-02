@@ -27,16 +27,18 @@ const { num, title, enforcedBy } = Astro.props;
   .rule-card {
     background: var(--m-bg-2);
     border: 1px solid var(--m-line);
-    border-left: 2px solid var(--m-accent);
     border-radius: var(--m-radius);
     padding: var(--m-space-5);
     display: flex;
     flex-direction: column;
     gap: var(--m-space-3);
     transition: border-color 120ms, box-shadow 120ms;
+    --m-tone: var(--m-accent);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
   }
   .rule-card:hover {
-    border-left-color: var(--m-accent);
+    --m-tone: var(--m-accent);
     box-shadow: var(--m-glow-accent);
   }
   .rule-head { display: flex; align-items: baseline; gap: var(--m-space-3); }

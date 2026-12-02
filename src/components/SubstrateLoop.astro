@@ -1,23 +1,24 @@
 ---
 // SubstrateLoop.astro — animated hero diagram. Pure CSS, no JS.
 //
-// Six substrate nodes in a horizontal flow, color-coded by event family.
+// Five substrate transitions in a horizontal flow, color-coded by event family.
+// The work itself happens between LANE_CLAIMED and SLICE_STOP and records
+// nothing until the stop (a scope-locked slice also records SLICE_SCOPE_DECLARED).
 // A pulse rotates through them in sequence; each pulse drops a matching
-// event chip into the spine rail below. Loop length is 7.2s (1.2s/node).
+// event chip into the spine rail below. Loop length is 6s (1.2s/node).
 //
 // Encodes the "every transition = one event" claim visually, in motion,
 // without ever leaving the brand palette.
 const steps = [
   { label: 'register', sub: 'session', event: 'SESSION_REGISTERED', tone: 'session' },
   { label: 'claim',    sub: 'lane',    event: 'LANE_CLAIMED',       tone: 'lane' },
-  { label: 'slice',    sub: 'work',    event: 'SLICE_STARTED',      tone: 'framework' },
-  { label: 'stop',     sub: 'slice',   event: 'SLICE_STOPPED',      tone: 'approval' },
+  { label: 'stop',     sub: 'slice',   event: 'SLICE_STOP',         tone: 'approval' },
   { label: 'release',  sub: 'lane',    event: 'LANE_RELEASED',      tone: 'lane' },
   { label: 'close',    sub: 'session', event: 'SESSION_CLOSED',     tone: 'session' },
 ];
 ---
 
-<figure class="substrate" role="img" aria-label="Substrate loop — six transitions, each one an event on the spine">
+<figure class="substrate" role="img" aria-label="Substrate loop — five transitions, each one an event on the spine">
   <div class="substrate-rail">
     {steps.map((s, i) => (
       <>
@@ -106,13 +107,15 @@ const steps = [
     padding: 10px 14px 12px;
     background: var(--m-bg-1);
     border: 1px solid var(--m-line);
-    border-left: 2px solid var(--m-fg-4);
     border-radius: var(--m-radius);
     min-width: 96px;
     flex: 1 1 0;
     flex-shrink: 0;
     overflow: hidden;
-    animation: node-cycle 7.2s ease-in-out var(--delay, 0s) infinite;
+    animation: node-cycle 6s ease-in-out var(--delay, 0s) infinite;
+    --m-tone: var(--m-fg-4);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
   }
 
   .substrate-pulse {
@@ -122,7 +125,7 @@ const steps = [
     background: currentColor;
     opacity: 0;
     mix-blend-mode: screen;
-    animation: pulse-flash 7.2s ease-in-out var(--delay, 0s) infinite;
+    animation: pulse-flash 6s ease-in-out var(--delay, 0s) infinite;
   }
 
   .substrate-num {
@@ -147,13 +150,13 @@ const steps = [
   }
 
   /* Node tone — left bar + numerals + pulse glow color */
-  .substrate-node--session   { color: #9FCBD8; border-left-color: #9FCBD8; }
+  .substrate-node--session   { color: #9FCBD8; --m-tone: #9FCBD8; }
   .substrate-node--session   .substrate-num { color: #9FCBD8; }
-  .substrate-node--lane      { color: #A8D4B8; border-left-color: #A8D4B8; }
+  .substrate-node--lane      { color: #A8D4B8; --m-tone: #A8D4B8; }
   .substrate-node--lane      .substrate-num { color: #A8D4B8; }
-  .substrate-node--framework { color: #C8A8D4; border-left-color: #C8A8D4; }
+  .substrate-node--framework { color: #C8A8D4; --m-tone: #C8A8D4; }
   .substrate-node--framework .substrate-num { color: #C8A8D4; }
-  .substrate-node--approval  { color: #F2BD5C; border-left-color: #F2BD5C; }
+  .substrate-node--approval  { color: #F2BD5C; --m-tone: #F2BD5C; }
   .substrate-node--approval  .substrate-num { color: #F2BD5C; }
 
   .substrate-arrow {
@@ -168,7 +171,7 @@ const steps = [
   .substrate-conn {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     gap: 6px;
     height: 18px;
     margin-top: 4px;
@@ -193,7 +196,7 @@ const steps = [
     background: var(--m-accent);
     opacity: 0;
     box-shadow: 0 0 14px var(--m-accent);
-    animation: drop-fall 7.2s ease-in var(--delay, 0s) infinite;
+    animation: drop-fall 6s ease-in var(--delay, 0s) infinite;
   }
 
   /* ── Spine viewer ──────────────────────────────────────────────── */
@@ -244,7 +247,7 @@ const steps = [
     color: var(--m-fg-2);
     opacity: 0.45;
     transition: opacity 200ms;
-    animation: evt-arrive 7.2s ease-out var(--delay, 0s) infinite;
+    animation: evt-arrive 6s ease-out var(--delay, 0s) infinite;
   }
   .substrate-evt-time { color: var(--m-fg-3); }
   .substrate-evt-name {
