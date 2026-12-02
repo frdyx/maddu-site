@@ -23,6 +23,46 @@ interface Release {
 
 const RELEASES: Release[] = [
   {
+    version: 'v1.158.0',
+    id: 'v1-158-0',
+    date: '2026-11-13',
+    type: 'hardening',
+    headline: 'One state root for a worktree session’s hooks and CLI',
+    summary: 'Hooks. Reported by a host project (finding A7): in a Claude desktop worktree session the discipline hook blocked edits and demanded a slice-stop that could not clear it from where the agent worked. The desktop app fires a worktree session’s hooks with the process cwd in the **primary** checkout, so the session, its binding and its discipline counter landed in the primary spine, while the CLI in the worktree correctly resolved the worktree’s own `.maddu/`. The slice-stop was recorded against another session and the counter never reset. Now `hooks fire` resolves the state root from the payload `cwd` through the same `resolveRoots` the CLI uses, so **one cwd gives one state root** whichever entry point asks. The payload root is adopted only for a worktree of the same git repository (read from `.git`/`commondir`, no git process), and an attached lane worktree still resolves to its primary. After SessionStart the root **sticks to the Claude session’s binding**, so a blocked session can’t leave its counter behind by `cd`-ing into another checkout. `session close` now prints `closed <id> (<state root>)` on every stdout, and `precondition-failed` exits 1 instead of passing as a success. Known residual: two overlapping recovery mints with no SessionStart observe only the earlier session’s commit pressure, which is no weaker than v1.157.0. The discipline gate is unchanged: same thresholds, same rungs, same own-session-only counter reset.',
+  },
+  {
+    version: 'v1.157.0',
+    id: 'v1-157-0',
+    date: '2026-11-01',
+    type: 'feature',
+    headline: 'Host gates can be versioned, can refuse plan new, and feedback gets its own event',
+    summary: 'Gates. Three gaps a host project on v1.156.0 worked around on its own side (its proposals U1–U3), fixed upstream so every host gets them. **U1:** `maddu-state-untracked` now treats `.maddu/gates/` as durable, so a host can version its gates in the one folder Máddu reads them from; tracking stays opt-in (`!.maddu/gates/`). **U2:** a gate may declare `phase: \'pre-plan\'`. `plan new` runs those gates first with `ctx.mode = \'plan\'`, `ctx.goal` and `ctx.plan`; a failure refuses with nothing appended but the `GATE_RAN` receipts, exit 2 on `hold` and 1 otherwise. A gate file that fails to import fails the phase run and says `could not load gate file <path>`. An older runtime without phase support refuses and says “run `maddu upgrade`” rather than running every gate outside plan mode. In an attached lane worktree the pre-plan gates come from the primary checkout, **so a branch can’t edit the gate that judges its own plan**. The cost is about 100 ms per `plan new`. **U3:** `OPERATOR_FEEDBACK` is a registered event type hosts can emit, `{ kind, target?, verdict?, digest, tags? }`, naming the text by digest. Máddu ships no producer. Event contract **1.22.0 → 1.23.0**. Without a phase filter nothing changes: a phased gate still runs in `doctor` and `ci`.',
+  },
+  {
+    version: 'v1.156.0',
+    id: 'v1-156-0',
+    date: '2026-10-28',
+    type: 'hardening',
+    headline: 'The shared redactor catches five more secret shapes',
+    summary: 'Secrets. One redactor, `redactText`, sits behind the spine write boundary, worker spawns, logs, blueprints, the state stores and the spine-sync scan. An independent refuter found five common shapes it left in clear text; they are fixed at the source, so every surface gets them: **JWTs**; **URL userinfo**, where only the password goes so the URL stays readable (`postgres://app:[REDACTED:url-userinfo]@db/app`); **password values** after a `password`, `passwd` or `pwd` key; and **npm** and **Hugging Face** tokens. JWTs, URL passwords and password values are redacted before the high-entropy pass. Before, `bearer: eyJ…` with a long header lost only the header and stored the payload and signature. Named near-misses stay untouched: the shell’s `pwd: error` line, `/etc/passwd`, `PWD=`/`OLDPWD=` paths, and env names like `npm_config_cache`. On the operator’s 19,897-line spine the new patterns flag nothing. `scanArgv` and `safeImport` refuse the new shapes too. The stated cost: code or prose that spells out a credential shape (`password: required`) can be over-redacted. `payload-redaction` gains a positive row and a near-miss control per shape (69/26 before, 95/0 after), plus 11 mutation controls.',
+  },
+  {
+    version: 'v1.155.0',
+    id: 'v1-155-0',
+    date: '2026-10-16',
+    type: 'hardening',
+    headline: 'The mass scan reads only what git can see',
+    summary: 'Architecture. Since v1.120.0 the import scan has read only the files git can see; the mass scan behind `maddu architecture mass` and the `architecture-mass` gate still walked the raw tree. With Claude worktrees under the excluded `.claude/worktrees/`, it counted those copies as monoliths and duplicates. On the operator’s checkout that was **3,024 files instead of 647, and 653 duplicate groups instead of 0**, so doctor, audit and `goal done` showed red on files no commit can fix. `scanMass` now uses the import scan’s file set: tracked files plus untracked files git doesn’t ignore, so a new monolith is still caught before it is committed. Names compare the way git does on the checkout (`core.ignoreCase`, `core.precomposeUnicode`, with git’s own precedence), and scan subprocesses no longer inherit `GIT_DIR` / `GIT_WORK_TREE` / `GIT_INDEX_FILE`. When git can’t answer, the scan falls back to the raw walk. `docs/40-architecture-drift.md` documents three fail-safe limits; each can over-count an ignored file, never hide a visible one. `architecture-mass` tests grow from 36 to 44 rows; the mass baseline is unchanged.',
+  },
+  {
+    version: 'v1.154.0',
+    id: 'v1-154-0',
+    date: '2026-10-14',
+    type: 'hardening',
+    headline: 'A way out of a permanent unknown-parent FAIL',
+    summary: 'Spine integrity. Registrations recorded before v1.112.0 could name a parent session registered in another repo’s spine. On an append-only chain those `unknown_parent_session` FAILs could never clear. One consumer, just upgraded from v1.92.2, had ten, so doctor stayed red for good and every check that needs a verified chain (acceptance proofs, heavy-suite and project-test recency) stayed off. New **`maddu spine acknowledge --parent-session <sid> --reason "…"`** appends `SESSION_PARENT_ACKNOWLEDGED` for the exact references the verifier flags right now, and `--list` groups the findings by parent. The reason is required and secret-scanned. Each covered reference becomes a **WARN that names the acknowledgement, so it stays on record**. Only references before the acknowledgement are covered, a later one is reported again, and a parent with no current reference is refused: **never acknowledged ahead of time**. A cross-workspace downgrade was rejected because the same spine would then verify differently on two machines. Threat model scenario 12 says what an acknowledgement does not prove. Event contract **1.21.0 → 1.22.0**. Tests: new `spine-parent-ack`, 94 checks.',
+  },
+  {
     version: 'v1.153.0',
     id: 'v1-153-0',
     date: '2026-10-13',
@@ -1779,7 +1819,7 @@ function typeMeta(t: ReleaseType) {
       <div class="eyebrow-chain">
         <span class="eyebrow">Changelog</span>
         <span class="eyebrow-sep">·</span>
-        <span class="eyebrow-dim">v0.17.1 → v1.115.0</span>
+        <span class="eyebrow-dim">v0.17.1 → v{VERSION}</span>
         <span class="eyebrow-sep">·</span>
         <span class="eyebrow-dim">{RELEASES.length} releases · ~{ARC_WEEKS} weeks</span>
       </div>

@@ -3,7 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import CtaBlock from '../../components/CtaBlock.astro';
 import { VERSION_SHORT } from '../../data/stats';
 
-const features = [
+const features: { slug: string; href?: string; glyph: string; tone: string; title: string; hook: string; blurb: string }[] = [
   {
     slug: 'runtime',
     glyph: '◇',
@@ -77,6 +77,16 @@ const features = [
       'maddu ci runs every deterministic gate headlessly — no LLM, no network — and exits nonzero only on gates the repo pinned as required. Framework churn never breaks your pipeline.',
   },
   {
+    slug: 'pre-plan-gates',
+    href: '/docs/governance#gates-in-your-repo',
+    glyph: '⊘',
+    tone: 'warn',
+    title: 'Pre-plan gates',
+    hook: 'Your rules run before the plan exists.',
+    blurb:
+      'A gate in your repo can refuse maddu plan new, with only its GATE_RAN receipt on the record. Host gates can be tracked in git, and a lane branch can\'t edit the gate that judges its own plan. New in 1.157.',
+  },
+  {
     slug: 'focus',
     glyph: '⊙',
     tone: 'brand',
@@ -109,7 +119,7 @@ const features = [
       </div>
       <h1>What an install actually gives you.</h1>
       <p class="lede">
-        The always-on loop — register, claim, slice, stop, gate — is the product. These nine are what it earns you on top. Each links to its own page; each page shows the real CLI and the real spine events.
+        The always-on loop — register, claim, slice, stop, gate — is the product. These {features.length} are what it earns you on top. Each links to its own page; each page shows the real CLI and the real spine events.
       </p>
     </div>
   </section>
@@ -118,12 +128,12 @@ const features = [
     <div class="container">
       <div class="fh-grid">
         {features.map((f) => (
-          <a class:list={['fh-card', `fh-card--${f.tone}`]} href={`/features/${f.slug}`}>
+          <a class:list={['fh-card', `fh-card--${f.tone}`]} href={f.href ?? `/features/${f.slug}`}>
             <span class="fh-glyph" aria-hidden="true">{f.glyph}</span>
             <h3>{f.title}</h3>
             <p class="fh-hook">{f.hook}</p>
             <p class="fh-blurb">{f.blurb}</p>
-            <span class="fh-cta">/features/{f.slug} →</span>
+            <span class="fh-cta">{f.href ? f.href.replace(/#.*/, '') : `/features/${f.slug}`} →</span>
           </a>
         ))}
       </div>

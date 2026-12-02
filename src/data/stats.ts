@@ -30,15 +30,15 @@ export const DOCS_MIRRORED: number = docsManifest.total;
 export const EVENT_TYPES: number = facts.eventTypes;
 export const CONTRACT_VERSION: string = facts.contractVersion;
 
-/** Enforcement surface — hand-read from the framework repo at v1.152.0
- *  (re-counted 2026-10-10: unchanged since v1.121.0).
+/** Enforcement surface — hand-read from the framework repo at v1.158.0
+ *  (re-counted 2026-12-02 from a git-archive snapshot of v1.158.0: unchanged since v1.121.0).
  *  These are NOT derivable: the corpus states them only in prose, and where a
  *  doc does carry a count it lags reality (22-slash-commands.md lists 34 of
  *  the 40 commands actually installed). A dated hand value beats a wrong
  *  derived one — re-read these when the numbers matter. */
 export const HARD_RULES = '8 + 1';
 export const DOCTOR_GATES = 76;    // v1.121.0 added acceptance-proven (75 → 76); counted from runtime/gates/builtin/
-export const AUDIT_CHECKS = 17;    // maddu audit subcommands — v1.121.0 added `audit acceptance` (16 → 17)
+export const AUDIT_CHECKS = 17;    // maddu audit SUBCOMMANDS in commands/audit.mjs — v1.121.0 added `audit acceptance` (16 → 17)
 export const STRESS_SCENARIOS = 17; // counted from scripts/test/stress-harness.mjs SCENARIOS
 
 /** Self-test quick-profile task count as stated by the CHANGELOG at v1.138.0
@@ -47,8 +47,8 @@ export const STRESS_SCENARIOS = 17; // counted from scripts/test/stress-harness.
 export const SELF_TEST_ASSERTS = 239;
 
 /** Surfaces. */
-export const SLASH_COMMANDS = 40;  // counted from .claude/commands/maddu-*.md
-/** NOT re-verified at v1.152.0 — carries an older hand read. The cockpit
+export const SLASH_COMMANDS = 40;  // counted from template/maddu/agent-files/commands/maddu-*.md (v1.158.0)
+/** NOT re-verified at v1.158.0 — carries an older hand read. The cockpit
  *  registers routes dynamically, so there is nothing static to count; confirm
  *  against a running cockpit before quoting this anywhere new. */
 export const COCKPIT_ROUTES = 50;

@@ -64,7 +64,7 @@ const defenses: Defense[] = [
     tone: 'warn',
     title: 'Secret scan on tool argv',
     attack: 'An agent might call a tool with a raw API key in the command line — for testing, for convenience, for hallucination. That argv string passes through Máddu\'s telemetry, the receipt log, the live event stream, and any cockpit observer. Once it\'s in the log, it stays in the log.',
-    defense: 'Tool arguments pass a pattern scanner before any logging. AWS, OpenAI, Anthropic, GitHub, GitLab, Slack token shapes are detected and the tool call is refused. Raw values are never logged — only a SECRET_SCAN_BLOCKED event with the pattern name (no raw match content).',
+    defense: 'Tool arguments pass a pattern scanner before any logging. AWS, OpenAI, Anthropic, GitHub, GitLab, Slack token shapes are detected and the tool call is refused. Raw values are never logged — only a SECRET_SCAN_BLOCKED event with the pattern name (no raw match content). Since v1.156.0 the one shared redactor behind the spine write boundary, spawns, logs and stores also catches JWTs, URL userinfo (only the password goes), password values, and npm and Hugging Face tokens — the first three before the high-entropy pass, which had stored a JWT\'s payload in the clear.',
     spineEvent: 'SECRET_SCAN_BLOCKED',
     spineEventTone: 'danger',
     rows: [
@@ -72,7 +72,7 @@ const defenses: Defense[] = [
       { action: 'pattern name only logged',  effect: 'raw values never reach the spine',  provenance: 'SECRET_SCAN_BLOCKED',  provTone: 'danger' },
       { action: 'operator notified',         effect: 'cockpit toast + spine event',       provenance: 'INBOX_APPENDED',       provTone: 'session' },
     ],
-    doesNotCover: 'Tokens not matching a known pattern slip through. Pattern set is conservative; review docs/34-threat-model.md for the current list before relying on it for novel providers.',
+    doesNotCover: 'Tokens not matching a known pattern slip through. Pattern set is conservative; review docs/34-threat-model.md for the current list before relying on it for novel providers. The error runs the other way too: code or prose that spells out a credential shape (password: required) can be over-redacted. Named near-misses — the shell\'s pwd: error line, /etc/passwd, PWD= paths — are deliberately left alone.',
   },
   {
     n: '04',
@@ -156,8 +156,9 @@ const defenses: Defense[] = [
       { action: 'edit the test mid-flight', effect: 'oracle digest moved — no pair ever forms',      provenance: 'VERIFICATION_RAN',        provTone: 'danger' },
       { action: 'sources rebuild --reason', effect: 'a re-pin is permitted, but never silent',       provenance: 'SOURCE_HASH_RECOMPUTED',  provTone: 'warn' },
       { action: 'doctor / audit / ci',      effect: 'renders N/M live — warn severity, advisory',    provenance: 'GATE_RAN',                provTone: 'ok' },
+      { action: 'spine acknowledge --reason', effect: 'listed parent refs read WARN, never silent',  provenance: 'SESSION_PARENT_ACKNOWLEDGED', provTone: 'warn' },
     ],
-    doesNotCover: 'More than it covers, and that has to be said in the same breath. Re-baselining the pin set is permitted — bounded by visibility, not by construction. Acceptance has no such verb, but an actor can re-declare the goal, which simply leaves the new declaration visibly unproven. A weak oracle proven RED→GREEN is still a weak oracle. The guarantee is endpoint equality, not continuous immutability — mutating a declared file and restoring it before the post-hash is undetected. Only declared sets are bound: every test outside one, and every test on a repo with no acceptance-active goal, is covered by nothing. Receipts are a cooperative actor\'s assertion — the chain is unkeyed SHA-256, so fabricated receipts carrying a correct prev_hash verify — and nothing binds a proof to a reviewable commit. Team-sync gets no acceptance coverage at all: derivation is refused, not degraded. And CI executes PR-controlled code, so an agent that edits the verifier can change the verdict in the same PR; closing that needs the required check to run from a protected base branch. Not solved here.',
+    doesNotCover: 'More than it covers, and that has to be said in the same breath. Re-baselining the pin set is permitted — bounded by visibility, not by construction. Acceptance has no such verb, but an actor can re-declare the goal, which simply leaves the new declaration visibly unproven. A weak oracle proven RED→GREEN is still a weak oracle. The guarantee is endpoint equality, not continuous immutability — mutating a declared file and restoring it before the post-hash is undetected. Only declared sets are bound: every test outside one, and every test on a repo with no acceptance-active goal, is covered by nothing. Receipts are a cooperative actor\'s assertion — the chain is unkeyed SHA-256, so fabricated receipts carrying a correct prev_hash verify — and nothing binds a proof to a reviewable commit. Team-sync gets no acceptance coverage at all: derivation is refused, not degraded. And CI executes PR-controlled code, so an agent that edits the verifier can change the verdict in the same PR; closing that needs the required check to run from a protected base branch. Not solved here. The same scenario now carries an acknowledgement (v1.154.0), a downgrade the actor can write itself: it turns the listed unknown_parent_session FAILs into WARNs, covers only references that came before it, and is never written ahead of time. Nothing checks that the parent really lived in another repo, so an agent could clear a reference it fabricated; the event and the WARNs it leaves are the signal.',
   },
 ];
 ---

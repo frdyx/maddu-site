@@ -25,6 +25,18 @@ import DocsLayout from '../../layouts/DocsLayout.astro';
   <p>Tokens that don't match a known pattern slip through. The pattern set is deliberately conservative — check the full threat model before relying on it for a novel provider.</p>
   <p>Since v1.96.0 a <strong>central write-boundary sweep</strong> backs this up: every event's <code>data</code> is routed through the canonical redactor inside <code>spine.append</code> — one choke point covering every emit site, present and future — before the line is built and hashed. A key-aware rule redacts a long token under a sensitive key name (<code>password</code>, <code>apiKey</code>, …) that a value-only scan structurally misses. Clean data — the normal case — passes through by reference: zero clones, zero byte changes.</p>
 
+  <h3>Five more shapes in the shared redactor (v1.156.0)</h3>
+  <p>One redactor, <code>redactText</code>, sits behind the spine write boundary, worker spawns, logs, blueprints, the state stores and the spine-sync scan, so a pattern added there reaches every surface at once. An independent refuter found five common shapes it left in clear text:</p>
+  <div class="sec-chips" role="list">
+    <span class="sec-chip" role="listitem">JWT <code>[REDACTED:jwt]</code></span>
+    <span class="sec-chip" role="listitem">URL userinfo <code>[REDACTED:url-userinfo]</code></span>
+    <span class="sec-chip" role="listitem">password values <code>[REDACTED:password]</code></span>
+    <span class="sec-chip" role="listitem">npm tokens <code>[REDACTED:npm-token]</code></span>
+    <span class="sec-chip" role="listitem">Hugging Face tokens <code>[REDACTED:huggingface-token]</code></span>
+  </div>
+  <p>For a URL only the password goes, so <code>postgres://app:[REDACTED:url-userinfo]@db/app</code> stays readable. Order matters: JWTs, URL passwords and password values are redacted <strong>before</strong> the high-entropy pass, which had cut only a long JWT header and stored the payload and signature. <code>scanArgv</code> refuses the new shapes in tool argv and <code>safeImport</code> rejects them, as for every canonical pattern.</p>
+  <p>The near-misses are named and left alone: the shell&rsquo;s <code>pwd: error</code> line, <code>/etc/passwd</code>, <code>PWD=</code> and <code>OLDPWD=</code> paths, and env names like <code>npm_config_cache</code> or <code>hf_hub_download</code>. On the operator&rsquo;s 19,897-line spine the new patterns flag nothing. The stated cost runs the other way: code or prose that spells out a credential shape, such as <code>password: required</code>, can be over-redacted.</p>
+
   <h2>Device-bound OAuth tokens</h2>
   <p>Tokens live in OS device-bound paths: <code>~/.config/maddu/auth/</code> with restrictive permissions on Linux/macOS, <code>%APPDATA%\maddu\auth\</code> on Windows. There is no cross-machine sync, by design — that's what turns one compromised laptop into N compromised sessions. <code>maddu export</code> scrubs auth paths from any bundle; <code>maddu import</code> refuses to overwrite an existing token path (Rule #6).</p>
   <p>A user who manually copies the token file across machines defeats this. The framework refuses; the operator can always reach around it. Treat the policy as the contract, not the wall.</p>
@@ -67,6 +79,17 @@ import DocsLayout from '../../layouts/DocsLayout.astro';
   <p>What it closes precisely: <strong>RED-then-edit-the-test</strong>. Editing the oracle between the two observations means they recorded different oracle digests, so no qualifying pair ever forms. And there is <strong>no re-baseline verb</strong> &mdash; unlike <code>sources rebuild</code>, no command re-greens an acceptance; re-declaring the goal changes the acceptance identity and leaves the new declaration visibly unproven rather than green.</p>
   <p>What it does <em>not</em> close is larger, and belongs in the same breath. A weak oracle proven RED&rarr;GREEN is still a weak oracle &mdash; an assertion checking almost nothing yields an entirely honest, entirely worthless proof. The guarantee is <strong>endpoint equality, not continuous immutability</strong>: a run that mutates a declared file and restores it before the post-hash is undetected and leaves no recorded difference. <strong>Only the declared sets are bound</strong> &mdash; every test outside one, and every test on a repo with no acceptance-active goal, is covered by nothing. A receipt is a <strong>cooperative actor's assertion</strong>: the chain is an unkeyed SHA-256, so fabricated receipts carrying a correctly computed <code>prev_hash</code> verify, and deriving a proof rather than storing it removes the minting verb, not the forgery. There is <strong>no commit binding</strong>. Team-sync mode is <strong>refused, not degraded</strong> &mdash; a partitioned spine has no single order in which a RED provably precedes a GREEN, so such a repo gets no acceptance coverage at all. And CI executes PR-controlled code, so an agent that edits the verifier can change the verdict in the same PR; closing that needs the required check to run from a protected base branch, and it is not solved here. The authoritative residual list is exported from the code as <code>ACCEPTANCE_HONEST_LIMITS</code> and reproduced verbatim in <a href="/docs/reference/acceptance-proof">the acceptance-proof reference</a> &mdash; no readout may narrow it.</p>
 
+  <h2>Acknowledgements &mdash; a downgrade the actor can write</h2>
+  <p>Registrations recorded before v1.112.0 could name a parent session from another repo&rsquo;s spine. On an append-only chain those <code>unknown_parent_session</code> FAILs could never clear, so doctor stayed red and every check that needs a verified chain stayed off. Since v1.154.0, <code>maddu spine acknowledge --parent-session &lt;sid&gt; --reason "…"</code> appends <code>SESSION_PARENT_ACKNOWLEDGED</code>, and <code>spine verify</code> reports the listed references as WARN instead of FAIL. <code>--list</code> shows what is still unacknowledged.</p>
+  <p>The threat model files this under scenario 12 for a reason: it is a downgrade an agent can write itself. What bounds it:</p>
+  <ul>
+    <li>It covers one issue kind, and only the exact references that come <em>before</em> the acknowledgement. A later reference to the same parent is reported again.</li>
+    <li>It is never written ahead of time: a parent with no current reference is refused.</li>
+    <li>A reason is required and secret-scanned. Every downgraded reference stays listed as a WARN that names the acknowledgement, so it stays on record.</li>
+    <li>The verifier reads no other workspace. A downgrade that depended on which repos a machine had registered would let the same spine verify differently on two clones, so that design was rejected.</li>
+  </ul>
+  <p>What it does <strong>not</strong> prove: that the parent really lived in another repo. That is the operator&rsquo;s judgment, recorded in the reason. An agent could use it to clear a parent reference it fabricated, and run outside a registered session the event carries no actor. The signal is the event and the WARNs it leaves; review them like any other re-baseline.</p>
+
   <h2>Forbidden patterns</h2>
   <p>Some patterns are named, refused, and structurally impossible inside the charter — not TODOs.</p>
   <ul>
@@ -104,3 +127,13 @@ import DocsLayout from '../../layouts/DocsLayout.astro';
     </a>
   </div>
 </DocsLayout>
+
+<style>
+  .sec-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: var(--m-space-3) 0 var(--m-space-4); }
+  .sec-chip {
+    display: inline-flex; align-items: baseline; gap: 8px;
+    padding: 6px 10px; border: 1px solid var(--m-line); border-radius: var(--m-radius);
+    background: var(--m-bg-2); color: var(--m-fg-1); font-size: 13px; line-height: 1.4;
+  }
+  .sec-chip code { font-size: 11.5px; color: var(--m-fg-2); }
+</style>

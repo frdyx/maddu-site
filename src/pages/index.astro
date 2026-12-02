@@ -270,7 +270,7 @@ const features = [
   <section class="section proof-section">
     <div class="container">
       <header class="section-head">
-        <span class="eyebrow">New in v1.121 &middot; acceptance proofs</span>
+        <span class="eyebrow">Acceptance proofs</span>
         <h2>A check that has never rejected anything <span class="dim">has never shown that it can.</span></h2>
         <p>A green suite tells you it passes <em>now</em>. It doesn&rsquo;t tell you it ever failed — and the oldest way to weaken verification without touching production code is to write a check that passes no matter what, then truthfully report green. An acceptance proof is the narrow answer to exactly that, and it is derived from the record every time somebody looks, never stored.</p>
       </header>
@@ -367,6 +367,75 @@ observed to exit nonzero.</code></pre>
       <p class="loop-more">
         <a class="btn" href="/features/runtime">The embedded runtime <span aria-hidden="true">→</span></a>
         <a class="btn btn-ghost" href="/docs/reference/embedded-runtime">Tested guarantees and their limits <span aria-hidden="true">→</span></a>
+      </p>
+    </div>
+  </section>
+
+  <!-- ── PRE-PLAN GATES (v1.157) ─────────────────────────────────── -->
+  <section class="section">
+    <div class="container">
+      <header class="section-head preplan-head">
+        <span class="eyebrow">New in v1.157 &middot; pre-plan gates</span>
+        <h2>Your rules run before the plan exists. <span class="dim">Not after the code does.</span></h2>
+        <p>A gate in your repo can now refuse <code>maddu plan new</code>. It&rsquo;s versioned with your code, it runs before anything is planned, and a branch can&rsquo;t edit the gate that judges its own plan.</p>
+      </header>
+
+      <div class="grid-3 preplan-cards">
+        <article class="panel">
+          <div class="panel-head"><span class="panel-title">Versioned with your code</span><span class="panel-aside">opt-in</span></div>
+          <p>Commit <code>.maddu/gates/</code> with one <code>!.maddu/gates/</code> line. A gate change then shows in <code>git diff</code>, in review and under CODEOWNERS, instead of shadowing a builtin where nobody looks.</p>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><span class="panel-title">Refuses, with receipts</span><span class="panel-aside">exit 2</span></div>
+          <p>A failing pre-plan gate stops <code>plan new</code>. Nothing is appended but its <code>GATE_RAN</code> receipt, and the exit code says why: 2 when the gate is holding for you, 1 otherwise.</p>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><span class="panel-title">Judged from the primary</span><span class="panel-aside">worktrees</span></div>
+          <p>In an attached lane worktree the gates load from the primary checkout, not the branch&rsquo;s copy. A gate added on a branch applies once it reaches the primary.</p>
+        </article>
+      </div>
+
+      <div class="proof-body preplan-body">
+        <div class="proof-how">
+          <h3>One field makes a gate run before the plan</h3>
+          <pre class="usecase-code"><code>{[
+            '// .maddu/gates/intake-before-plan.mjs (tracked)',
+            'export default {',
+            "  id: 'intake-before-plan',",
+            "  severity: 'safety',",
+            "  phase: 'pre-plan',",
+            '  run: async (ctx) => {',
+            '    // your rule',
+            '    const ready = await intakeComplete(ctx.repoRoot);',
+            "    if (ctx.mode === 'plan' && !ready) {",
+            "      return { ok: false, message: 'intake not complete',",
+            "               evidence: { verdict: 'hold' } };",
+            '    }',
+            "    return { ok: true, message: 'intake complete' };",
+            '  },',
+            '};',
+          ].map((line) => (
+            <span class:list={['ucode-line', /^\s*\/\//.test(line) && 'is-comment']}>{line + '\n'}</span>
+          ))}</code></pre>
+        </div>
+        <aside class="panel">
+          <div class="panel-head"><span class="panel-title">What the refusal prints</span><span class="panel-aside">exit 2</span></div>
+          <pre class="proof-line preplan-out"><code>{[
+            '$ maddu plan new "retry backoff"',
+            'refused  intake-before-plan: intake not complete',
+            'plan new refused by 1 pre-plan gate; no plan was created',
+          ].join('\n')}</code></pre>
+          <p class="preplan-note">The same gate still runs in <code>doctor</code> and <code>ci</code>, without <code>ctx.mode</code>, so a plan created around it gets caught after the fact.</p>
+        </aside>
+      </div>
+
+      <p class="proof-nobaseline">
+        <b>Stated cost.</b> About 100&nbsp;ms per <code>plan new</code> for the gate import. A gate file that fails to load refuses too, because it might have been a pre-plan gate. An older runtime that can&rsquo;t run phases refuses with &ldquo;run <code>maddu upgrade</code>&rdquo; instead of running every gate outside plan mode.
+      </p>
+
+      <p class="loop-more">
+        <a class="btn" href="/docs/governance#gates-in-your-repo">Gates in your repo <span aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="/docs/reference/governance">The gate contract, in full <span aria-hidden="true">→</span></a>
       </p>
     </div>
   </section>
@@ -504,7 +573,7 @@ observed to exit nonzero.</code></pre>
       <header class="section-head">
         <span class="eyebrow">What&rsquo;s new</span>
         <h2>Shipped small, shipped often. <span class="dim">One charter held.</span></h2>
-        <p>{RELEASE_COUNT} versions and counting &mdash; every one recorded, none broke a posted invariant.</p>
+        <p>{RELEASE_COUNT} versions and counting &mdash; every one recorded, none broke a posted invariant. Lately the fixes start downstream: a consumer stuck red after an upgrade, a host project&rsquo;s three workarounds, a worktree finding, an independent refuter&rsquo;s secret shapes. Each came back as a fix every host gets.</p>
       </header>
       <ul class="whatsnew">
         {RELEASES.slice(0, 4).map((r) => (
@@ -893,11 +962,22 @@ observed to exit nonzero.</code></pre>
     color: var(--m-fg-1); font-size: 14px; line-height: 1.6;
     background: var(--m-bg-1); border: 1px solid var(--m-line);
     border-left: 2px solid var(--m-accent-2); border-radius: var(--m-radius);
+    max-width: none; /* a bounded box: the measure law leaves it uncapped */
   }
   .proof-nobaseline b { color: var(--m-fg-0); font-weight: 600; }
   @media (max-width: 860px) {
     .proof-body { grid-template-columns: minmax(0, 1fr); }
   }
+
+  /* Pre-plan gates (v1.157). The lede is a short deck, not running prose:
+     measure law says leads cap at ~80ch if at all, never the 68ch body cap. */
+  .preplan-head p { max-width: min(80ch, 100%); }
+  .preplan-cards { margin-bottom: var(--m-space-5); }
+  .preplan-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  @media (max-width: 860px) { .preplan-body { grid-template-columns: minmax(0, 1fr); } }
+  .preplan-cards .panel p { margin: 0; color: var(--m-fg-1); font-size: 14px; line-height: 1.6; }
+  .preplan-out code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 11.5px; }
+  .preplan-note { margin: var(--m-space-3) 0 0; color: var(--m-fg-2); font-size: 13.5px; line-height: 1.55; }
 
   /* Seven use cases — 2 columns, richer copy, click-to-enlarge diagram */
   .usecases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--m-space-4); }

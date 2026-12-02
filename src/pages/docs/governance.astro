@@ -81,6 +81,31 @@ import DocsLayout from '../../layouts/DocsLayout.astro';
     <p><strong>Block-and-tell, never auto-perform.</strong> Máddu never auto-slice-stops or auto-commits to satisfy a block &mdash; that would fake the record. Enforcement <em>fails open</em> (any evaluator/git/parse error degrades to allow; the hook never exits <code>2</code>), the <code>discipline-observed</code> doctor gate flags a pinned tier with no hook wired, and <code>maddu hooks uninstall</code> is the off-switch.</p>
   </div>
 
+  <h2 id="gates-in-your-repo">Gates in your repo</h2>
+  <p>
+    <code>maddu doctor</code> runs the framework&rsquo;s builtin gates plus any gate file you drop in <code>.maddu/gates/*.mjs</code>. Since v1.157.0 those host gates can be versioned with your code, and a gate can refuse a command before it acts instead of only judging afterwards.
+  </p>
+  <h3>Tracked, so a gate change is reviewed</h3>
+  <p>
+    The <code>maddu-state-untracked</code> gate now counts <code>.maddu/gates/</code> as durable, like <code>.maddu/config/</code>. The <code>.gitignore</code> block <code>maddu init</code> writes still ignores <code>.maddu/*</code>, so tracking is opt-in: add <code>!.maddu/gates/</code>. Once tracked, a gate change shows in <code>git diff</code> and in a PR, and CODEOWNERS can cover it. An untracked gate in that folder can shadow a builtin without anyone seeing it.
+  </p>
+  <h3><code>phase: 'pre-plan'</code> &mdash; refuse the plan, not the merge</h3>
+  <p>
+    A gate that declares <code>phase: 'pre-plan'</code> (or an array that includes it) runs when <code>maddu plan new</code> is called, before the plan is minted. In that run <code>ctx.mode</code> is <code>'plan'</code>, and <code>ctx.goal</code> and <code>ctx.plan</code> describe the plan about to be created. Those keys are added to the usual context and never replace one.
+  </p>
+  <ul>
+    <li><strong>Fail</strong> &mdash; a failing gate refuses <code>plan new</code>. Nothing is appended except the <code>GATE_RAN</code> receipts.</li>
+    <li><strong>Hold</strong> &mdash; when the refusing gate&rsquo;s evidence carries <code>verdict: 'hold'</code> (waiting on the operator) the command exits <code>2</code>; any other refusal exits <code>1</code>. A failing <code>warn</code>-severity gate prints a warning and doesn&rsquo;t refuse.</li>
+    <li><strong>Can&rsquo;t load</strong> &mdash; a gate file that fails to import also refuses, since it may have been a pre-plan gate, and says <code>could not load gate file &lt;path&gt;</code> instead of the old <code>g.run is not a function</code>.</li>
+    <li><strong>Old runtime</strong> &mdash; if the installed runtime predates phases, <code>plan new</code> runs no gates. It refuses with &ldquo;run <code>maddu upgrade</code>&rdquo; when any gate file declares a phase or fails to load, rather than letting the old runner run every gate outside plan mode.</li>
+    <li><strong>Lane worktrees</strong> &mdash; the gates are read from the state root. In an attached lane worktree that is the primary checkout, so a branch can&rsquo;t weaken the gate that judges its own plan. A gate added on a branch applies once it reaches the primary.</li>
+  </ul>
+  <pre><code>refused  intake-before-plan: intake not complete
+plan new refused by 1 pre-plan gate; no plan was created</code></pre>
+  <p>
+    A phased gate is still an ordinary gate: <code>doctor</code> and <code>ci</code> run it without <code>ctx.mode</code>, so the same file can catch a plan created around it after the fact. A repo that declares no phased gates sees no change. The gate import costs about 100&nbsp;ms per <code>plan new</code>. The full contract and a worked gate are in the <a href="/docs/reference/governance">governance reference</a>.
+  </p>
+
   <h2>The approval flow</h2>
   <p>
     In strict and standard tiers, the approval gate runs at slice-stop. When a worker proposes a mutating action, the gauntlet records an <code>APPROVAL_REQUESTED</code> event (tool, args-shape, and why) and surfaces an approval card in the cockpit. The operator's call is logged on both sides:

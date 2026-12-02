@@ -59,7 +59,7 @@ const SUBDIRS = {
 // order; anything unlisted falls through to "More reference" with a warning,
 // so a new framework doc surfaces on the site instead of disappearing.
 const GROUPS = [
-  ['Getting started', ['01-getting-started.md', 'installation.md', '18-first-slice.md', '21-agent-onboarding.md', 'upgrade-policy.md', '13-troubleshooting.md']],
+  ['Getting started', ['01-getting-started.md', 'installation.md', '18-first-slice.md', '21-agent-onboarding.md', 'upgrade-policy.md', '14-upgrading.md', '13-troubleshooting.md']],
   ['Concepts', ['charter.md', '02-concepts.md', '45-category.md', '15-architecture.md', '07-lanes-and-sessions.md', 'lanes.md', '08-slice-stop-ritual.md', '54-spine-anchor.md', 'event-schema.md']],
   ['CLI & surfaces', ['03-cli-reference.md', '22-slash-commands.md', '23-natural-language-routing.md', '28-default-tools.md', '04-cockpit-tour.md', '16-widget-kit.md', '05-bridge-endpoints.md', '53-operator-plane.md']],
   ['Governance & trust', ['hard-rules.md', '20-governance.md', '30-governance-tiers.md', '09-approvals-and-permissions.md', '39-rule-gate-traceability.md', '36-trust-audit.md', '56-acceptance-proof.md', '34-threat-model.md', '47-earned-autonomy.md', '51-slm-governance.md', '52-oversight.md', '12-auth-and-imports.md']],
@@ -97,6 +97,9 @@ function firstParagraph(body) {
   for (const line of body.split(/\r?\n/)) {
     const t = line.trim();
     if (!t) { if (out.length) break; continue; }
+    // A leading "See [x](y.md)." cross-pointer is navigation, not a
+    // description (14-upgrading.md grew host notes under one at v1.157).
+    if (!out.length && /^See\s+\[[^\]]+\]\([^)]+\.md[^)]*\)\.?$/i.test(t)) continue;
     if (t.startsWith('#') || t.startsWith('```') || t.startsWith('<!--') || t.startsWith('|')) {
       if (out.length) break;
       continue;

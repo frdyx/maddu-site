@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "route": "/docs/reference",
   "ghBase": "https://github.com/frdyx/maddu/blob/main/docs",
-  "total": 65,
+  "total": 66,
   "excluded": [
     "00-index.md",
     "17-validation-checklist.md",
@@ -10,8 +10,7 @@
     "DESIGN-SYSTEM.md"
   ],
   "aliases": {
-    "06-hard-rules.md": "hard-rules.md",
-    "14-upgrading.md": "upgrade-policy.md"
+    "06-hard-rules.md": "hard-rules.md"
   },
   "groups": [
     {
@@ -56,6 +55,14 @@
           "description": "maddu upgrade is strictly additive on framework-owned files and never touches project state.",
           "sourceFile": "upgrade-policy.md",
           "sourceUrl": "https://github.com/frdyx/maddu/blob/main/docs/upgrade-policy.md"
+        },
+        {
+          "slug": "upgrading",
+          "url": "/docs/reference/upgrading",
+          "title": "Upgrading",
+          "description": "What a release changes for a project built on Máddu, when it changes anything beyond Máddu's own files.",
+          "sourceFile": "14-upgrading.md",
+          "sourceUrl": "https://github.com/frdyx/maddu/blob/main/docs/14-upgrading.md"
         },
         {
           "slug": "troubleshooting",
