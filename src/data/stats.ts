@@ -20,7 +20,8 @@ export const RELEASED: string = facts.released;
 export const VERBS_TOTAL: number = capabilities.total;
 export const VERBS_WITH_DEEP_DIVE: number = capabilities.withDeepDive;
 export const VERBS_WITH_CLI: number = capabilities.withCli;
-export const PURPOSE_AREAS = 8;
+/** Charter purpose areas — the distinct domains in capabilities-detail.json. */
+export const PURPOSE_AREAS: number = new Set(capabilities.verbs.map((v) => v.domainId).filter(Boolean)).size;
 export const VERBS_CORE = VERBS_TOTAL - 4; // orchestration layer is exactly 4 verbs
 export const VERBS_ORCHESTRATION = 4; // coordinator · loop · pipeline · team
 
@@ -45,16 +46,13 @@ export const AUDIT_CHECKS = 17;    // maddu audit SUBCOMMANDS in commands/audit.
 export const THREAT_SCENARIOS = 15;
 export const STRESS_SCENARIOS = 17; // counted from scripts/test/stress-harness.mjs SCENARIOS
 
-/** Self-test quick-profile task count as stated by the CHANGELOG at v1.138.0
- *  (237 + two row files). Later releases add runtime-* suites with no stated
- *  total — treat as a floor, re-read before quoting. */
-export const SELF_TEST_ASSERTS = 239;
-
 /** Surfaces. */
 export const SLASH_COMMANDS = 40;  // counted from template/maddu/agent-files/commands/maddu-*.md (v1.158.0)
-/** NOT re-verified at v1.158.0 — carries an older hand read. The cockpit
- *  registers routes dynamically, so there is nothing static to count; confirm
- *  against a running cockpit before quoting this anywhere new. */
+/** Cockpit routes, re-counted 2026-12-02 at v1.158.0: the keys of `ROUTE_META`
+ *  in template/maddu/cockpit/cockpit-route-meta.js (decide 12 · operate 13 ·
+ *  verify 13 · connect 8 · reference 4 = 50). cockpit.js builds `ROUTES` only
+ *  from ROUTE_META. One of the 50, `teststatus`, is `frameworkOnly` (hidden on
+ *  installed layouts), so an installed cockpit shows 49. */
 export const COCKPIT_ROUTES = 50;
 export const ARCHITECTURE_LAYERS = 14; // the site's ontology layering
 

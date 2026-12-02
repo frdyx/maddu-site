@@ -2,7 +2,7 @@
 title: "34. Threat model"
 slug: "threat-model"
 group: "Governance & trust"
-order: 7
+order: 6
 description: "This is Máddu's operator-facing security manual. It documents what Máddu enforces with concrete gates and what it cannot enforce (by design, because it sits inside the operator's…"
 sourceFile: "34-threat-model.md"
 sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/34-threat-model.md"

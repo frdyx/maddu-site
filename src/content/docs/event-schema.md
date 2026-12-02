@@ -2,7 +2,7 @@
 title: "Máddu spine event contract"
 slug: "event-schema"
 group: "Concepts"
-order: 8
+order: 7
 description: "Regenerate: node scripts/generate.mjs. Policed by the generated-artifacts-current gate. --"
 sourceFile: "event-schema.md"
 sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/event-schema.md"

@@ -2,7 +2,7 @@
 title: "Multi-workspace cockpit"
 slug: "multi-workspace"
 group: "Autonomy & orchestration"
-order: 4
+order: 3
 description: "(v0.13.0)"
 sourceFile: "19-multi-workspace.md"
 sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/19-multi-workspace.md"

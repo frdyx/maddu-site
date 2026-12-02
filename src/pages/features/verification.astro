@@ -154,6 +154,42 @@ $ maddu spine oversight [--json]                  # plain-language readout for t
           <p>Strictly read-only. It checks parseability, envelopes, id uniqueness, timestamps, segment continuity, the hash chain, workspace identity and referential integrity. There is no <code>spine repair</code>, by design: you decide the remedy.</p>
         </div>
       </div>
+
+      <div class="panel op-plane">
+        <div class="panel-head">
+          <span class="panel-title">The Operator Plane: the record, read for the person on the hook</span>
+          <span class="panel-aside">v1.97.0 · read-only</span>
+        </div>
+        <p>Oversight is one of a set of readouts for the person accountable for what the agents did, who may not be watching the terminal or reading the code. Each one is computed from the spine when you open it, and none adds an event type, so turning them on can&rsquo;t change what the record means.</p>
+        <div class="op-table" role="table" aria-label="Operator Plane surfaces">
+          <div class="op-row" role="row">
+            <span class="op-name" role="cell">Status line</span>
+            <code class="op-how" role="cell">maddu status --line</code>
+            <span class="op-what" role="cell">One glanceable line: on goal or drifting, and goal progress. <code>maddu hooks install --statusline</code> wires it into Claude Code&rsquo;s status line.</span>
+          </div>
+          <div class="op-row" role="row">
+            <span class="op-name" role="cell">Away digest</span>
+            <code class="op-how" role="cell">maddu orient --digest</code>
+            <span class="op-what" role="cell">What changed since you last looked: slices landed, gates failing, goal state. The digest only moves a local cursor file. Like any <code>orient</code>, it first re-checks an active goal, which records the usual <code>VERIFICATION_STARTED</code> and <code>VERIFICATION_RAN</code> pair unless you pass <code>--no-verify</code>.</span>
+          </div>
+          <div class="op-row" role="row">
+            <span class="op-name" role="cell">Decision ledger</span>
+            <code class="op-how" role="cell">cockpit · decisions</code>
+            <span class="op-what" role="cell">The approvals and decisions trail, each row tied to its event&rsquo;s place in the hash chain, so an edited past decision is as detectable as any other interior edit.</span>
+          </div>
+          <div class="op-row" role="row">
+            <span class="op-name" role="cell">Portfolio wall</span>
+            <code class="op-how" role="cell">cockpit · portfolio</code>
+            <span class="op-what" role="cell">Every registered repo at once, and which ones need a human. Served from <code>/bridge/_all/portfolio</code>.</span>
+          </div>
+          <div class="op-row" role="row">
+            <span class="op-name" role="cell">Oversight</span>
+            <code class="op-how" role="cell">maddu spine oversight</code>
+            <span class="op-what" role="cell">Which skills the agent was fed or withheld and why, on-goal drift, and whether the record is intact.</span>
+          </div>
+        </div>
+        <p class="op-foot">The readouts describe what happened to the work, never a judgment of the operator. Docs: <a href="/docs/reference/operator-plane">the Operator Plane (docs/53)</a> · <a href="/docs/reference/oversight">oversight (docs/52)</a></p>
+      </div>
     </div>
   </section>
 
@@ -353,6 +389,39 @@ $ maddu spine oversight [--json]                  # plain-language readout for t
   }
   .feat-note code { font-size: 12px; }
   .verbs { margin-top: var(--m-space-5); }
+
+  .op-plane {
+    margin-top: var(--m-space-8);
+    --m-tone: var(--m-accent-2);
+    border-top-color: color-mix(in srgb, var(--m-tone) 65%, var(--m-line));
+    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m-tone) 9%, transparent), transparent 55%);
+  }
+  .op-plane > p { margin: 0 0 var(--m-space-4); }
+  .op-table {
+    display: grid;
+    border-top: 1px solid var(--m-line-soft);
+  }
+  .op-row {
+    display: grid;
+    grid-template-columns: minmax(120px, 160px) minmax(180px, 240px) 1fr;
+    gap: var(--m-space-2) var(--m-space-4);
+    align-items: baseline;
+    padding: var(--m-space-3) 0;
+    border-bottom: 1px solid var(--m-line-soft);
+  }
+  .op-name {
+    font-family: var(--m-font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--m-fg-1);
+  }
+  .op-how { font-size: 12px; color: var(--m-accent-2); }
+  .op-what { font-size: 13px; color: var(--m-fg-2); line-height: 1.6; }
+  .op-foot { margin: var(--m-space-4) 0 0; font-size: 13px; color: var(--m-fg-2); }
+  @media (max-width: 720px) {
+    .op-row { grid-template-columns: 1fr; gap: var(--m-space-1); }
+  }
 
   .ladder {
     list-style: none;

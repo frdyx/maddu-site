@@ -2,7 +2,7 @@
 title: "Runtimes and MCP"
 slug: "runtimes-and-mcp"
 group: "Operations"
-order: 8
+order: 7
 description: "Two pluggable extension surfaces:"
 sourceFile: "11-runtimes-and-mcp.md"
 sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/11-runtimes-and-mcp.md"

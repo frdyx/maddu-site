@@ -48,7 +48,7 @@ import { VERSION } from '../data/stats';
         <span class="m-num">II.</span>
         <h2 class="m-h2">The construction-lawsuit model of chain of custody.</h2>
         <p>
-          The mental model that fits the problem isn't database logs or analytics events. It's <em>chain of custody</em> — the way a construction lawsuit reconstructs what happened on a job site, or the way law enforcement tracks evidence from seizure to courtroom. An immutable record of who changed what, when, and why, that survives the people who produced it.
+          The mental model that fits the problem isn't database logs or analytics events. It's <em>chain of custody</em> — the way a construction lawsuit reconstructs what happened on a job site, or the way law enforcement tracks evidence from seizure to courtroom. An append-only, tamper-detecting record of who changed what, when, and why, that survives the people who produced it.
         </p>
         <p>
           So Máddu's spine is append-only NDJSON. Every transition is one event. Projections rebuild from it and are never authoritative. Replay reconstructs past state deterministically. And there is no auto-repair — because a system that quietly heals corruption is a system that can quietly hide a successful attack.

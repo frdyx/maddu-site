@@ -12,10 +12,13 @@ import DocsLayout from '../../../layouts/DocsLayout.astro';
   <div class="dx-code">
     <div class="dx-code-head"><span class="dx-code-dot"></span> terminal</div>
     <pre><code><span class="tok-c">$</span> maddu fleet
-repo             version    liveness    behind
-maddu-site       v1.93.0    active      &mdash;
-frdyx            v1.91.2    dormant     2 releases
-snyggare         v1.86.0    abandoned   7 releases</code></pre>
+Máddu fleet  3 repo(s) · fleet latest v1.158.0 · 2 active
+
+  ● maddu-site       v1.158.0  latest     repeating
+  ● frdyx            v1.156.0  ↓ behind   slice
+  ◐ snyggare         v1.153.0  ↓ behind   healthy
+
+  ⚠ 1/2 active repo(s) behind fleet latest v1.158.0: frdyx</code></pre>
   </div>
 
   <p>
@@ -53,9 +56,22 @@ snyggare         v1.86.0    abandoned   7 releases</code></pre>
   </p>
 
   <pre><code>$ maddu fleet                              # every registered install: version, stage, stale or not
-  $ maddu fleet upgrade --plan               # what would change in each repo, nothing written
-  $ maddu fleet upgrade --apply --only frdyx # runs maddu upgrade inside that repo, then its doctor
-  $ maddu fleet upgrade --apply --all        # repo by repo; stops at the first red doctor</code></pre>
+$ maddu fleet upgrade --plan               # what would change in each repo, nothing written
+$ maddu fleet upgrade --apply --only frdyx # runs maddu upgrade inside that repo, then its doctor
+$ maddu fleet upgrade --apply --all        # repo by repo; stops at the first red doctor</code></pre>
+
+  <h2>Across your repos</h2>
+  <div class="dx-cards">
+    <div class="dx-card">
+      <span class="dx-card-title"><span>One bridge, every repo</span></span>
+      <p><code>maddu workspace add &lt;path&gt;</code> registers a repo in a device-local pointer file. One <code>maddu start</code> mounts every registered repo; reads under <code>/bridge/_all/*</code> fan out across them, each row tagged by workspace. Writes never fan out: each lands on exactly one repo&rsquo;s spine.</p>
+    </div>
+    <div class="dx-card">
+      <span class="dx-card-title"><span>What you actually use</span></span>
+      <p><code>maddu insights</code> reads every registered repo&rsquo;s spine and classifies each event type as load-bearing, occasional, single-project, dormant or dead, weighted by project count. Read-only, a report rather than a gate.</p>
+    </div>
+  </div>
+  <p>Full reference: <a href="/docs/reference/multi-workspace">multi-workspace</a>.</p>
 
   <h2>Related verbs</h2>
   <div class="dx-cards">

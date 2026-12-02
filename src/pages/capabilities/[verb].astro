@@ -6,6 +6,8 @@
 //   commands/<verb>.mjs        → subcommands the docs don't show
 //   bin/maddu.mjs help roster  → summary + "since" fallback
 //   docs/capability-docs.json  → the audited "read in depth" doc map
+//   related-docs map (gen)     → a "Related docs" list where that map's one
+//                                doc is the wrong place to read (spine, import)
 // To refresh: `MADDU_TAG=v<version> npm run capabilities` (reads that tag).
 import Layout from '../../layouts/Layout.astro';
 import PageNext from '../../components/PageNext.astro';
@@ -37,7 +39,10 @@ interface Detail {
     more: { source: string; lines: string[] } | null;
   };
   cliBlocks: string[];
+  /** The framework's own pick, from docs/capability-docs.json. */
   deepDive: { file: string; url: string; onSite: boolean; sourceUrl: string } | null;
+  /** Site-side correction (the related-docs map in gen-capabilities.mjs): shown instead of deepDive when non-empty. */
+  related: { file: string; title: string; url: string; onSite: boolean; sourceUrl: string; note: string }[];
 }
 
 export function getStaticPaths() {
@@ -160,8 +165,34 @@ const desc = v.summary
       )}
 
       <div class="ent-block">
-        <header class="ent-head"><span class="eyebrow">§ · Read in depth</span></header>
-        {v.deepDive ? (
+        <header class="ent-head"><span class="eyebrow">{v.related.length ? '§ · Related docs' : '§ · Read in depth'}</span></header>
+        {v.related.length ? (
+          <>
+            <ul class="ent-related">
+              {v.related.map((d) => (
+                <li>
+                  <a
+                    class="ent-doc"
+                    href={d.url}
+                    target={d.onSite ? undefined : '_blank'}
+                    rel={d.onSite ? undefined : 'noopener'}
+                  >
+                    <span class="ent-doc-glyph" aria-hidden="true">{d.onSite ? '→' : '↗'}</span>
+                    <span class="ent-doc-body">
+                      <span class="ent-doc-file">docs/{d.file}</span>
+                      <span class="ent-doc-sub">{d.note}</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p class="ent-src">
+              The framework&rsquo;s <code>docs/capability-docs.json</code> maps this verb to
+              {v.deepDive ? <code>docs/{v.deepDive.file}</code> : 'no doc'}.
+              The docs above are where <code>maddu {v.verb}</code> is covered.
+            </p>
+          </>
+        ) : v.deepDive ? (
           <>
             <a
               class="ent-doc"
@@ -358,6 +389,7 @@ const desc = v.summary
   .ent-doc-body { display: flex; flex-direction: column; gap: 2px; }
   .ent-doc-file { font-family: var(--m-font-mono); font-size: 14px; color: var(--m-fg-0); }
   .ent-doc-sub { font-size: 12.5px; color: var(--m-fg-3); }
+  .ent-related { list-style: none; margin: 0 0 var(--m-space-3); padding: 0; display: grid; gap: var(--m-space-3); }
 
   .ent-nav {
     display: flex;

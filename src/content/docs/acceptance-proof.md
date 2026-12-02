@@ -1,8 +1,8 @@
 ---
 title: "56. Acceptance proofs — RED → GREEN against a frozen oracle"
 slug: "acceptance-proof"
-group: "Governance & trust"
-order: 6
+group: "Verification"
+order: 2
 description: "A green test suite tells you the suite passes now. It does not tell you the suite ever failed — and a test that has never failed has never demonstrated that it can. The oldest way…"
 sourceFile: "56-acceptance-proof.md"
 sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/56-acceptance-proof.md"

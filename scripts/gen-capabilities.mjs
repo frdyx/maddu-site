@@ -2,8 +2,16 @@
 // framework's canonical sources. Mirrors `maddu audit capability-docs`: the
 // verb set comes from docs/capability-docs.json (the audited map), domain +
 // purpose from docs/charter.md, the CLI surface from docs/03-cli-reference.md,
-// and the subcommand truth, one-line summaries and "since" versions from the
-// code itself (commands/<verb>.mjs and the help roster in bin/maddu.mjs).
+// and the subcommand truth and "since" versions from the code itself
+// (commands/<verb>.mjs and the help roster in bin/maddu.mjs). One-line
+// summaries come from the CLI intro or the help roster, with a short,
+// hand-checked SUMMARY_OVERRIDE list below. The verb count is never typed
+// here: it is whatever capability-docs.json lists at the synced tag.
+//
+// Two site-side correction maps live below, each documented in place:
+// SUMMARY_OVERRIDE (summaries no source states as a sentence) and RELATED_DOCS
+// (verbs whose capability-docs.json doc is not where the verb is covered).
+// Neither edits the framework's files; capability-docs.json stays as shipped.
 //
 // Output: src/data/capabilities-detail.json (committed). The source is always
 // named explicitly (scripts/maddu-source.mjs) — the framework's working
@@ -72,6 +80,33 @@ const SUMMARY_OVERRIDE = {
   plugin: 'List, inspect, enable and disable plugins: capabilities that ship outside the core.',
   // commands/session.mjs: register, start, heartbeat, close, active, list, tree, sweep.
   session: 'Register, start, heartbeat and close agent sessions; list them, show the active one or the session tree, and sweep stale ones.',
+};
+
+// "Read in depth" corrections. docs/capability-docs.json maps each verb to ONE
+// doc, and the framework's copy stays exactly as shipped. Where that doc is not
+// where the verb is actually covered, the verb page shows this list instead
+// (the framework's own pick is still recorded as `deepDive`). Each entry was
+// checked against the doc at the synced tag; `hash` is the mirrored heading's
+// anchor. A verb belongs here only when its mapped doc is the wrong place to
+// read about it — keep the list small.
+const RELATED_DOCS = {
+  // capability-docs.json: spine → 15-architecture.md, which places the spine
+  // in the system but covers none of the subcommands below.
+  spine: [
+    { file: '03-cli-reference.md', hash: 'maddu-spine', note: 'Every spine subcommand: verify, show, anchor, acknowledge, identity, sync, import, oversight.' },
+    { file: '54-spine-anchor.md', note: 'spine anchor: stamp a spine receipt into Bitcoin through OpenTimestamps, so the evidence sits outside the agent’s authority.' },
+    { file: '55-verify-replay.md', note: 'spine verify --replay: clone the repo at a commit and re-run the verification it declares, then record the outcome.' },
+    { file: '49-team-sync.md', note: 'spine sync: share the spine through the repo’s own git remote, with per-author partitions and a secret gate before every push.' },
+    { file: '52-oversight.md', note: 'spine oversight: a plain-language readout of what an agent was fed or withheld, and whether the record is intact.' },
+    { file: '15-architecture.md', note: 'Where the spine sits in the system, and how verify tells a torn final line from interior corruption.' },
+  ],
+  // capability-docs.json: import → 27-transcript-import.md, which documents
+  // `maddu usage import` (token backfill). `maddu import` is the safe import
+  // gateway: submit / scan / list / rejections (commands/import.mjs).
+  import: [
+    { file: '12-auth-and-imports.md', hash: 'the-import-gateway', note: 'The import gateway: submit, scan (dry run), list and rejections. A payload is refused whole when any secret-shaped value is found.' },
+    { file: '03-cli-reference.md', hash: 'maddu-import', note: 'The CLI surface for maddu import.' },
+  ],
 };
 
 // Arguments for subcommands whose module states its usage only in a printHelp
@@ -479,10 +514,14 @@ function firstSentence(s) {
 // ── compose + drift checks (mirror `maddu audit capability-docs`) ────────
 const warnings = [];
 const mirrorBySourceFile = new Map();
+const mirrorTitleBySourceFile = new Map();
 const manifestPath = join(siteRoot, 'src', 'data', 'docs-manifest.json');
 if (existsSync(manifestPath)) {
   const m = JSON.parse(readFileSync(manifestPath, 'utf8'));
-  for (const g of m.groups) for (const item of g.items) mirrorBySourceFile.set(item.sourceFile, item.url);
+  for (const g of m.groups) for (const item of g.items) {
+    mirrorBySourceFile.set(item.sourceFile, item.url);
+    mirrorTitleBySourceFile.set(item.sourceFile, item.title);
+  }
   // capability-docs.json can point at a pointer stub (`doctor` → 06-hard-rules.md).
   // The mirror folded those into their canonical page — follow the same aliases.
   for (const [from, to] of Object.entries(m.aliases ?? {})) {
@@ -509,6 +548,25 @@ const verbs = verbKeys.map((verb) => {
         sourceUrl: `${DOCS_BASE_URL}/${capDocs.docsDir}/${docFile}`,
       }
     : null;
+
+  // Site-side "Read in depth" correction (RELATED_DOCS above). A listed doc
+  // that the snapshot doesn't have is a stale override: drop it and say so.
+  const related = (RELATED_DOCS[verb] ?? []).flatMap(({ file, hash, note }) => {
+    if (!existsSync(join(MADDU, capDocs.docsDir, file))) {
+      warnings.push(`RELATED_DOCS.${verb}: docs/${file} is not in the source — entry dropped`);
+      return [];
+    }
+    const anchor = hash ? `#${hash}` : '';
+    const onSite = mirrorBySourceFile.has(file);
+    return [{
+      file,
+      title: mirrorTitleBySourceFile.get(file) ?? file,
+      url: onSite ? `${mirrorBySourceFile.get(file)}${anchor}` : `${DOCS_BASE_URL}/${capDocs.docsDir}/${file}${anchor}`,
+      onSite,
+      sourceUrl: `${DOCS_BASE_URL}/${capDocs.docsDir}/${file}`,
+      note,
+    }];
+  });
 
   // Every CLI-reference section for this verb, in document order.
   const sections = (sectionsByVerb[verb] ?? []).map(parseSection);
@@ -619,10 +677,17 @@ const verbs = verbKeys.map((verb) => {
     cliBlocks,
     /** Subcommands found in commands/<verb>.mjs. */
     subcommands: mod?.subs ?? [],
+    /** The framework's own pick, from docs/capability-docs.json, unchanged. */
     deepDive,
+    /** Site-side correction (RELATED_DOCS): when non-empty, the verb page
+     *  shows these instead of `deepDive`. */
+    related,
   };
 });
 
+for (const v of Object.keys(RELATED_DOCS)) {
+  if (!(v in capDocs.verbs)) warnings.push(`RELATED_DOCS names "${v}", which is not a verb in capability-docs.json`);
+}
 for (const v of Object.keys(charterByVerb)) {
   if (!(v in capDocs.verbs)) warnings.push(`charter verb "${v}" is missing from capability-docs.json`);
 }

@@ -252,6 +252,10 @@ const categories = [
         <li><span class="never-no">never</span> "code analysis" — Sonar judges the code; Máddu keeps the account of the checks.</li>
         <li><span class="never-no">never</span> "durable execution" — Temporal-class engines resume work; Máddu records it.</li>
         <li><span class="never-no">never</span> "a record nobody can alter" — the chain detects edits. A local actor who recomputes the whole chain is out of scope.</li>
+        <li><span class="never-no">never</span> "tamper-proof" — the chain is tamper-detecting: edit a line and maddu spine verify names where it broke.</li>
+        <li><span class="never-no">never</span> "unbypassable" — hooks fail open, so an agent can still act off the record.</li>
+        <li><span class="never-no">never</span> "unique" — others record, trace and gate agent work too; this page names them.</li>
+        <li><span class="never-no">never</span> "guaranteed" — a gate is a check against the record: a signal, not a promise.</li>
       </ul>
       <p class="never-close">
         What's left is the claim that holds: <strong>the record of agent work lives in your repo, outlives every agent, and is checked by {DOCTOR_GATES} deterministic gates, so the agent isn't the sole witness.</strong>

@@ -11,7 +11,7 @@ const features: { slug: string; href?: string; glyph: string; tone: string; titl
     title: 'The record is the witness',
     hook: "Don't let the agent be the sole witness to its own work.",
     blurb:
-      'A hash-chained record anyone can re-check, a clean-checkout replay of the commands your repo declares, and an optional OpenTimestamps anchor in Bitcoin. Plus a witness that turns success with no record into a failure.',
+      'A hash-chained record anyone can re-check, a clean-checkout replay of the commands your repo declares, and an optional OpenTimestamps anchor in Bitcoin. Plus a witness that turns success with no record into a failure, and read-only Operator Plane readouts for the person on the hook.',
   },
   {
     slug: 'runtime',
@@ -20,7 +20,7 @@ const features: { slug: string; href?: string; glyph: string; tone: string; titl
     title: 'Embedded runtime',
     hook: 'The second way in: Máddu inside the product.',
     blurb:
-      'Import maddu/runtime and your AI-powered product records what the model did, runs checks against exactly that output, and releases side effects only behind a single-use, host-signed handle. Unsigned receipts, stated limits. New in 1.147–1.151.',
+      'Import maddu/runtime and your AI-powered product records what the model did, runs checks against exactly that output, and releases side effects only behind a single-use, host-signed handle. Unsigned receipts, stated limits.',
   },
   {
     slug: 'acceptance',
@@ -29,7 +29,7 @@ const features: { slug: string; href?: string; glyph: string; tone: string; titl
     title: 'Acceptance proofs',
     hook: 'A check that never rejected anything never showed it can.',
     blurb:
-      'Declare an oracle and an implementation set on the goal, and a condition can carry a derived proof that its command was observed to exit nonzero before it exited zero — while the thing judging it did not change. New in 1.121.',
+      'Declare an oracle and an implementation set on the goal, and a condition can carry a derived proof that its command was observed to exit nonzero before it exited zero — while the thing judging it did not change.',
   },
   {
     slug: 'discipline',
@@ -47,7 +47,7 @@ const features: { slug: string; href?: string; glyph: string; tone: string; titl
     title: 'Worktree lanes',
     hook: 'Parallel agents, isolated checkouts, one spine.',
     blurb:
-      'A lane claim can provision its own git worktree — agents stop sharing a checkout, release is a verified disposition, and the record never forks. New in 1.93.',
+      'A lane claim can provision its own git worktree — agents stop sharing a checkout, release is a verified disposition, and the record never forks.',
   },
   {
     slug: 'team-sync',
@@ -74,7 +74,16 @@ const features: { slug: string; href?: string; glyph: string; tone: string; titl
     title: 'Failure learning',
     hook: 'A fix learned once propagates across the fleet.',
     blurb:
-      'Mines past sessions for failed→succeeded tool calls and distils typed corrections. learn sync federates the portable ones across your repos, approval-only and redacted.',
+      'Mines past sessions for failed→succeeded tool calls and distils typed corrections. learn sync federates the portable ones across your repos, approval-only and redacted. Plus blueprints of a whole build and a ledger of deliberate shortcuts.',
+  },
+  {
+    slug: 'experience',
+    glyph: '⤳',
+    tone: 'accent-2',
+    title: 'Experience ledger + governed exports',
+    hook: 'Your record, read as trajectories.',
+    blurb:
+      'Sessions as trajectories with outcomes attached, recommend-only evolution that can honestly say change nothing, and ATDP or OpenTelemetry exports behind a refuse-on-hit secret gate.',
   },
   {
     slug: 'memory',
@@ -83,7 +92,7 @@ const features: { slug: string; href?: string; glyph: string; tone: string; titl
     title: 'Memory you can trust',
     hook: 'Only what you approved reaches the agent.',
     blurb:
-      'memory approve binds to a hash of the whole fact; unapproved facts stay searchable only, and every feed is witnessed on the spine. BM25 search, a lane wiki that backfills what it missed, and a read-only MCP server. New in 1.115.',
+      'memory approve binds to a hash of the whole fact; unapproved facts stay searchable only, and every feed is witnessed on the spine. BM25 search, a lane wiki that backfills what it missed, and a read-only MCP server.',
   },
   {
     slug: 'fleet',
@@ -92,7 +101,7 @@ const features: { slug: string; href?: string; glyph: string; tone: string; titl
     title: 'Fleet view + staged upgrades',
     hook: 'Know which of your installs are stale — offline.',
     blurb:
-      'Every Máddu install on your machine at a glance: version, liveness, drift from fleet-latest. Staged delivery snapshots first and stops on the first red doctor.',
+      'Every Máddu install on your machine at a glance: version, liveness, drift from fleet-latest. Staged delivery snapshots first and stops on the first red doctor. One bridge mounts every repo, and insights shows what you actually use.',
   },
   {
     slug: 'ci',
@@ -101,7 +110,16 @@ const features: { slug: string; href?: string; glyph: string; tone: string; titl
     title: 'Governance in CI',
     hook: 'Red only on gates you pinned.',
     blurb:
-      'maddu ci runs every deterministic gate headlessly — no LLM, no network — and exits nonzero only on gates the repo pinned as required. Framework churn never breaks your pipeline.',
+      'maddu ci runs every deterministic gate headlessly — no LLM, no network — and exits nonzero only on gates the repo pinned as required. Framework churn never breaks your pipeline. Architecture-drift and monolith gates included.',
+  },
+  {
+    slug: 'models',
+    glyph: '⚙',
+    tone: 'warn',
+    title: 'Model governance',
+    hook: 'The record between your training tools.',
+    blurb:
+      'maddu model records datasets, runs, evals and promotions as hash-pinned manifests. Stage is derived from the record, and nothing past candidate moves without an explicit decision. It never trains, serves or evaluates.',
   },
   {
     slug: 'pre-plan-gates',

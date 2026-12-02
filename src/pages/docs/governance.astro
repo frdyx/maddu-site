@@ -55,7 +55,7 @@ import DocsLayout from '../../layouts/DocsLayout.astro';
 
   <h2>Discipline enforcement</h2>
   <p>
-    Since v1.97.0 the tiers do more than gate approvals &mdash; they <strong>enforce the session rituals</strong>. With <code>maddu hooks install</code> wired on Claude Code, the <code>PreToolUse</code> hook evaluates the session before every <em>mutating</em> tool call (the edit tools always, and <code>Bash</code> only for recognized writes). If a ritual is stale, it denies the edit and names the first blocker with its exact remedy, in order: session &rarr; lane &rarr; governing goal/plan &rarr; slice-stop freshness &rarr; uncommitted pileup. Reads and the remedy commands (<code>slice-stop</code>, <code>goal set</code>, <code>plan</code>, <code>lane claim</code>, <code>git commit</code>) are never gated, so a block can't deadlock its own fix.
+    The tiers do more than gate approvals &mdash; they <strong>enforce the session rituals</strong>. With <code>maddu hooks install</code> wired on Claude Code, the <code>PreToolUse</code> hook evaluates the session before every <em>mutating</em> tool call (the edit tools always, and <code>Bash</code> only for recognized writes). If a ritual is stale, it denies the edit and names the first blocker with its exact remedy, in order: session &rarr; lane &rarr; governing goal/plan &rarr; slice-stop freshness &rarr; uncommitted pileup. Reads and the remedy commands (<code>slice-stop</code>, <code>goal set</code>, <code>plan</code>, <code>lane claim</code>, <code>git commit</code>) are never gated, so a block can't deadlock its own fix.
   </p>
   <p>
     The single governance value <code>discipline-enforcement</code> scales it by tier, using the same three postures:
@@ -94,6 +94,9 @@ plan new refused by 1 pre-plan gate; no plan was created</code></pre>
   <p>
     A phased gate is still an ordinary gate: <code>doctor</code> and <code>ci</code> run it without <code>ctx.mode</code>, so the same file can catch a plan created around it after the fact. A repo that declares no phased gates sees no change. The gate import costs about 100&nbsp;ms per <code>plan new</code>. The full contract and a worked gate are in the <a href="/docs/reference/governance">governance reference</a>.
   </p>
+  <p>
+    v1.157.0 also registered <code>OPERATOR_FEEDBACK</code>, an event type for &ldquo;the operator judged an output or left a note&rdquo;: <code>&#123; kind, target?, verdict?, digest, tags? &#125;</code>, naming the text by digest instead of carrying it. Hosts emit it; Máddu ships no producer, so nothing in Máddu writes one.
+  </p>
 
   <h2>The approval flow</h2>
   <p>
@@ -114,7 +117,7 @@ plan new refused by 1 pre-plan gate; no plan was created</code></pre>
 
   <h2 id="completion-claims">Completion claims, checked against the record</h2>
   <p>
-    &ldquo;Should work now&rdquo; is a claim, not a result. Since v1.88.0 the <code>completion-claim</code> gate runs at every slice-stop and looks for a live pattern of hedged completion claims (&ldquo;should work&rdquo;, &ldquo;seems to pass&rdquo;) on slices that recorded no real passing <code>GATE_RAN</code> and no verified deliverable. A hedge next to green proof is honest confidence and never flags. Self-reported <code>--gates</code> and <code>--targets</code> flags don&rsquo;t count as proof; only observed events do.
+    &ldquo;Should work now&rdquo; is a claim, not a result. The <code>completion-claim</code> gate runs at every slice-stop and looks for a live pattern of hedged completion claims (&ldquo;should work&rdquo;, &ldquo;seems to pass&rdquo;) on slices that recorded no real passing <code>GATE_RAN</code> and no verified deliverable. A hedge next to green proof is honest confidence and never flags. Self-reported <code>--gates</code> and <code>--targets</code> flags don&rsquo;t count as proof; only observed events do.
   </p>
   <p>
     It is deterministic, with no model in the loop, and it is a <code>warn</code>-tier gate: it surfaces the pattern and never blocks. Treat it as a signal against the record, not a proof that the work is right. <code>maddu learn scan</code> runs the same check on demand.
@@ -122,7 +125,7 @@ plan new refused by 1 pre-plan gate; no plan was created</code></pre>
 
   <h2 id="sterile-phases">Sterile phases &mdash; a stricter tier for one stretch of work</h2>
   <p>
-    A release or stabilize window can be stricter than the workspace without changing the workspace. Since v1.91.0 a phase can carry a tier:
+    A release or stabilize window can be stricter than the workspace without changing the workspace. A phase can carry a tier:
   </p>
   <pre><code>maddu phase set --name "release 2.0" --tier strict   # PHASE_DECLARED &#123; tier &#125;
 maddu phase clear                                    # PHASE_CLEARED, the escalation lifts</code></pre>

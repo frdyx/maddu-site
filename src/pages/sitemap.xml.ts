@@ -52,7 +52,7 @@ for (const group of docsManifest.groups) {
 }
 
 // Feature landing pages — the marketing layer over the capability docs.
-const FEATURE_SLUGS = ['verification', 'runtime', 'acceptance', 'discipline', 'worktrees', 'team-sync', 'autonomy', 'learn', 'memory', 'fleet', 'ci', 'focus', 'cost'];
+const FEATURE_SLUGS = ['verification', 'runtime', 'acceptance', 'discipline', 'worktrees', 'team-sync', 'autonomy', 'learn', 'experience', 'memory', 'fleet', 'ci', 'models', 'focus', 'cost'];
 for (const f of FEATURE_SLUGS) {
   PAGES.push({ path: '/features/' + f, priority: 0.8, changefreq: 'monthly' });
 }

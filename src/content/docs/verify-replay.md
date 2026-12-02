@@ -1,8 +1,8 @@
 ---
 title: "Replay — clean-checkout re-verification (maddu spine verify --replay)"
 slug: "verify-replay"
-group: "Operations"
-order: 6
+group: "Verification"
+order: 1
 description: "An anchor (54-spine-anchor.md) proves a receipt existed; it says nothing about whether the verification it records would actually reproduce. Replay closes that half: it clones…"
 sourceFile: "55-verify-replay.md"
 sourceUrl: "https://github.com/frdyx/maddu/blob/v1.158.0/docs/55-verify-replay.md"

@@ -2,7 +2,7 @@
 import DocsLayout from '../../layouts/DocsLayout.astro';
 import Mermaid from '../../components/Mermaid.astro';
 import Legend from '../../components/Legend.astro';
-import { EVENT_TYPES, DOCTOR_GATES, AUDIT_CHECKS, STRESS_SCENARIOS, COCKPIT_ROUTES } from '../../data/stats';
+import { EVENT_TYPES, DOCTOR_GATES, AUDIT_CHECKS, STRESS_SCENARIOS, COCKPIT_ROUTES, SLASH_COMMANDS } from '../../data/stats';
 ---
 <DocsLayout title="Architecture" pathname="/docs/architecture" section="Core concepts">
   <h1>Architecture</h1>
@@ -167,7 +167,7 @@ flowchart TB
 
   <h3>Layer 1 &mdash; Operator surface</h3>
   <p>
-    The operator types a slash command or a plain sentence; the verbose CLI stays for scripting. No one memorizes <code>maddu cmd subcmd --flag value</code>. There are 40 slash on-ramps installed per repo. The bar is that a brand-new user ships a slice without opening the docs.
+    The operator types a slash command or a plain sentence; the verbose CLI stays for scripting. No one memorizes <code>maddu cmd subcmd --flag value</code>. There are {SLASH_COMMANDS} slash on-ramps installed per repo. The bar is that a brand-new user ships a slice without opening the docs.
   </p>
 
   <h3>Layer 2 &mdash; Agent runtime</h3>

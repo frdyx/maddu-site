@@ -75,6 +75,51 @@
       ]
     },
     {
+      "label": "Verification",
+      "items": [
+        {
+          "slug": "spine-anchor",
+          "url": "/docs/reference/spine-anchor",
+          "title": "Spine anchors — the external witness (maddu spine anchor)",
+          "description": "Everything else in Máddu's record is, in the end, files an agent on this machine could rewrite. An anchor places evidence outside the agent's authority: a canonical payload…",
+          "sourceFile": "54-spine-anchor.md",
+          "sourceUrl": "https://github.com/frdyx/maddu/blob/v1.158.0/docs/54-spine-anchor.md"
+        },
+        {
+          "slug": "verify-replay",
+          "url": "/docs/reference/verify-replay",
+          "title": "Replay — clean-checkout re-verification (maddu spine verify --replay)",
+          "description": "An anchor (54-spine-anchor.md) proves a receipt existed; it says nothing about whether the verification it records would actually reproduce. Replay closes that half: it clones…",
+          "sourceFile": "55-verify-replay.md",
+          "sourceUrl": "https://github.com/frdyx/maddu/blob/v1.158.0/docs/55-verify-replay.md"
+        },
+        {
+          "slug": "acceptance-proof",
+          "url": "/docs/reference/acceptance-proof",
+          "title": "56. Acceptance proofs — RED → GREEN against a frozen oracle",
+          "description": "A green test suite tells you the suite passes now. It does not tell you the suite ever failed — and a test that has never failed has never demonstrated that it can. The oldest way…",
+          "sourceFile": "56-acceptance-proof.md",
+          "sourceUrl": "https://github.com/frdyx/maddu/blob/v1.158.0/docs/56-acceptance-proof.md"
+        },
+        {
+          "slug": "oversight",
+          "url": "/docs/reference/oversight",
+          "title": "Oversight — what the agent did, for the person who can't read the code",
+          "description": "The spine records everything, but in event types. The operator on the hook for an agent's work is often non-technical — they can't read the diff to know whether the agent stayed…",
+          "sourceFile": "52-oversight.md",
+          "sourceUrl": "https://github.com/frdyx/maddu/blob/v1.158.0/docs/52-oversight.md"
+        },
+        {
+          "slug": "team-sync",
+          "url": "/docs/reference/team-sync",
+          "title": "maddu spine sync — git-native team sync",
+          "description": "Team sync shares the append-only event spine between checkouts through the git remote the repo already has. No server, no daemon, no new credentials, no CRDT database — the…",
+          "sourceFile": "49-team-sync.md",
+          "sourceUrl": "https://github.com/frdyx/maddu/blob/v1.158.0/docs/49-team-sync.md"
+        }
+      ]
+    },
+    {
       "label": "Concepts",
       "items": [
         {
@@ -132,14 +177,6 @@
           "description": "A slice-stop is the structured record an agent emits at the end of a working slice. It is the only path into hindsight memory and the only mechanism by which the system learns…",
           "sourceFile": "08-slice-stop-ritual.md",
           "sourceUrl": "https://github.com/frdyx/maddu/blob/v1.158.0/docs/08-slice-stop-ritual.md"
-        },
-        {
-          "slug": "spine-anchor",
-          "url": "/docs/reference/spine-anchor",
-          "title": "Spine anchors — the external witness (maddu spine anchor)",
-          "description": "Everything else in Máddu's record is, in the end, files an agent on this machine could rewrite. An anchor places evidence outside the agent's authority: a canonical payload…",
-          "sourceFile": "54-spine-anchor.md",
-          "sourceUrl": "https://github.com/frdyx/maddu/blob/v1.158.0/docs/54-spine-anchor.md"
         },
         {
           "slug": "event-schema",
@@ -272,14 +309,6 @@
           "sourceUrl": "https://github.com/frdyx/maddu/blob/v1.158.0/docs/36-trust-audit.md"
         },
         {
-          "slug": "acceptance-proof",
-          "url": "/docs/reference/acceptance-proof",
-          "title": "56. Acceptance proofs — RED → GREEN against a frozen oracle",
-          "description": "A green test suite tells you the suite passes now. It does not tell you the suite ever failed — and a test that has never failed has never demonstrated that it can. The oldest way…",
-          "sourceFile": "56-acceptance-proof.md",
-          "sourceUrl": "https://github.com/frdyx/maddu/blob/v1.158.0/docs/56-acceptance-proof.md"
-        },
-        {
           "slug": "threat-model",
           "url": "/docs/reference/threat-model",
           "title": "34. Threat model",
@@ -302,14 +331,6 @@
           "description": "Teams building domain-specific small language models run a factory: curate data, fine-tune (SFT / DPO / GRPO, usually LoRA/QLoRA), benchmark, and promote checkpoints toward…",
           "sourceFile": "51-slm-governance.md",
           "sourceUrl": "https://github.com/frdyx/maddu/blob/v1.158.0/docs/51-slm-governance.md"
-        },
-        {
-          "slug": "oversight",
-          "url": "/docs/reference/oversight",
-          "title": "Oversight — what the agent did, for the person who can't read the code",
-          "description": "The spine records everything, but in event types. The operator on the hook for an agent's work is often non-technical — they can't read the diff to know whether the agent stayed…",
-          "sourceFile": "52-oversight.md",
-          "sourceUrl": "https://github.com/frdyx/maddu/blob/v1.158.0/docs/52-oversight.md"
         },
         {
           "slug": "auth-and-imports",
@@ -347,14 +368,6 @@
           "description": "The Focus Director is an opt-in, domain-blind instrument that scores the pilot's trajectory against the declared goal and flags sustained, un-returned drift with a swap / revert /…",
           "sourceFile": "43-focus-director.md",
           "sourceUrl": "https://github.com/frdyx/maddu/blob/v1.158.0/docs/43-focus-director.md"
-        },
-        {
-          "slug": "team-sync",
-          "url": "/docs/reference/team-sync",
-          "title": "maddu spine sync — git-native team sync",
-          "description": "Team sync shares the append-only event spine between checkouts through the git remote the repo already has. No server, no daemon, no new credentials, no CRDT database — the…",
-          "sourceFile": "49-team-sync.md",
-          "sourceUrl": "https://github.com/frdyx/maddu/blob/v1.158.0/docs/49-team-sync.md"
         },
         {
           "slug": "multi-workspace",
@@ -477,14 +490,6 @@
           "description": "maddu export --otel is a read-only mapping from the append-only spine to OpenTelemetry logs (OTLP/JSON). It turns the durable record into a stream a standard observability…",
           "sourceFile": "48-otel-export.md",
           "sourceUrl": "https://github.com/frdyx/maddu/blob/v1.158.0/docs/48-otel-export.md"
-        },
-        {
-          "slug": "verify-replay",
-          "url": "/docs/reference/verify-replay",
-          "title": "Replay — clean-checkout re-verification (maddu spine verify --replay)",
-          "description": "An anchor (54-spine-anchor.md) proves a receipt existed; it says nothing about whether the verification it records would actually reproduce. Replay closes that half: it clones…",
-          "sourceFile": "55-verify-replay.md",
-          "sourceUrl": "https://github.com/frdyx/maddu/blob/v1.158.0/docs/55-verify-replay.md"
         },
         {
           "slug": "blueprint",

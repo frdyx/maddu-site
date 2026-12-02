@@ -120,7 +120,7 @@ maddu lane release payments --worktree merged
     caption: 'You pin which gates are required (maddu ci pin), so framework upgrades can never turn your pipeline red without your opt-in. The same exit code drives GitHub Actions, GitLab, or a fully-offline git pre-push hook.',
   },
   {
-    n: '06', emoji: '🎓', title: 'Governed experience data', svg: '/images/use-case-export.svg',
+    n: '06', emoji: '🎓', title: 'Governed experience data', svg: '/images/use-case-export.svg', href: '/features/experience',
     intro: 'For teams fine-tuning small models on their own agent trajectories — and anyone who owes an auditor an account. The 2026 training stack standardized the trajectory format, but the leading protocol leaves redaction, secrets, and governance out of scope. That’s the part Máddu does.',
     cmd: `maddu experience
 # the spine as trajectories of typed steps + outcome signals
@@ -133,7 +133,7 @@ maddu export --otel
     caption: 'The export is deterministic (byte-identical re-runs — that is the audit trail), refuses outright on any secret-shaped value with no override flag, and ships trainingEligibility: false until you — not a regex — judge the data. The honest on-ramp into trajectory-curation pipelines, not a dataset grab; a building block for record-keeping regimes like the EU AI Act (Art. 12), not a compliance product.',
   },
   {
-    n: '07', emoji: '🏭', title: 'The SLM factory — governing model training', svg: '/images/use-case-slm.svg',
+    n: '07', emoji: '🏭', title: 'The SLM factory — governing model training', svg: '/images/use-case-slm.svg', href: '/features/models',
     intro: 'For teams fine-tuning domain-specific small models. TRL/PEFT train, vLLM serves, SWE-bench and BFCL evaluate — excellent tools, none of them the neutral record of what happened between the steps. Máddu is: datasets, runs, evals, and promotions land as hash-pinned manifests, and a checkpoint’s stage is derived from the record.',
     cmd: `maddu model dataset snapshot models/tickets-v3.json
 # license, split, provenance — recorded + pinned
@@ -161,8 +161,8 @@ maddu spine anchor --assess
 ];
 
 const features = [
-  { tone: 'ok',       glyph: '⇄', title: 'Acceptance proofs',  body: 'A goal condition can carry a derived proof that its command was seen to exit nonzero before it exited zero — while the oracle stayed frozen. New in v1.121.', href: '/features/acceptance' },
-  { tone: 'accent',   glyph: '⌗', title: 'Session discipline', body: 'Hooks auto-register every session, checkpoint before every compaction, and — since v1.97 — block a mutating edit when the ritual is stale. Never build unrecorded.', href: '/features/discipline' },
+  { tone: 'ok',       glyph: '⇄', title: 'Acceptance proofs',  body: 'A goal condition can carry a derived proof that its command was seen to exit nonzero before it exited zero — while the oracle stayed frozen.', href: '/features/acceptance' },
+  { tone: 'accent',   glyph: '⌗', title: 'Session discipline', body: 'Hooks auto-register every session, checkpoint before every compaction, and block a mutating edit when the ritual is stale. Never build unrecorded.', href: '/features/discipline' },
   { tone: 'accent-2', glyph: '⑂', title: 'Worktree lanes',     body: 'Each lane claims its own isolated git worktree — parallel agents never share a checkout, every event lands on one spine.', href: '/features/worktrees' },
   { tone: 'warn',     glyph: '⟁', title: 'Earned autonomy',    body: 'A deterministic trust ladder over verified outcomes recommends relaxing a lane’s governance — never applies it.', href: '/features/autonomy' },
   { tone: 'accent',   glyph: '∴', title: 'Failure learning',   body: 'Mines past sessions for failed→succeeded tool calls and distils corrections. A fix learned once propagates across repos.', href: '/features/learn' },
@@ -197,7 +197,7 @@ const features = [
         The system that <em>governs</em> them shouldn&rsquo;t be.
       </h1>
       <p class="hero-lede">
-        Máddu is the external record that verifies what your AI agents did, so no agent is ever the sole witness to its own work. It&rsquo;s a local-first, files-only spine that any AI coding agent (Claude Code, Codex, or any CLI) plugs into to work as an auditable team: one agent per lane, risky changes held behind approvals, every slice checked by a gate. Cooperative means exactly that. The agent calls Máddu; Máddu never sits in the request path and never touches your keys. It runs as a small Node process with local-first, append-only files as the system of record: each approval, session, and slice is one line on disk. The durable, verifiable record is how the governance earns your trust, not what it sells.
+        Máddu verifies what your AI coding agents did, so no agent is ever the sole witness to its own work. Claude Code, Codex or any CLI agent plugs into one local, append-only record you can replay and check.
       </p>
       <p class="hero-note">
         New to AI agents? They&rsquo;re terminal tools that write and change code for you. Máddu is the layer underneath them that keeps them honest: one agent per lane, sensitive changes waiting on your approval, every step on a record you can replay and check, instead of a black box that vanishes when the session closes.
@@ -354,7 +354,7 @@ observed to exit nonzero.</code></pre>
   <section class="section">
     <div class="container">
       <header class="section-head">
-        <span class="eyebrow">New in v1.151 &middot; two ways in</span>
+        <span class="eyebrow">Two ways in</span>
         <h2>Govern the agents that build it. <span class="dim">Or embed the record in what you ship.</span></h2>
         <p>The CLI governs <em>agent development</em>. The opt-in <code>maddu/runtime</code> export carries the same discipline into an AI-powered product: a dependency-free module your app calls to record what the model did, check exactly what it produced, and release a side effect only behind a handle your own policy service signed.</p>
       </header>
@@ -532,6 +532,7 @@ observed to exit nonzero.</code></pre>
       <header class="section-head">
         <span class="eyebrow">Cooperative &amp; external</span>
         <h2>What it is. <span class="dim">What it isn&rsquo;t.</span></h2>
+        <p>Cooperative means exactly that: the agent calls Máddu, and Máddu never sits in the request path or touches your keys. It runs as a small Node process with local-first, append-only files as the system of record, so each approval, session and slice is one line on disk.</p>
       </header>
       <div class="split">
         <div class="split-col split-col--works">
@@ -586,7 +587,7 @@ observed to exit nonzero.</code></pre>
       <header class="section-head">
         <span class="eyebrow">What&rsquo;s new</span>
         <h2>Shipped small, shipped often. <span class="dim">One charter held.</span></h2>
-        <p>{RELEASE_COUNT} versions and counting &mdash; every one recorded, none broke a posted invariant. Lately the fixes start downstream: a consumer stuck red after an upgrade, a host project&rsquo;s three workarounds, a worktree finding, an independent refuter&rsquo;s secret shapes. Each came back as a fix every host gets.</p>
+        <p>{RELEASE_COUNT} versions since {RELEASES[RELEASES.length - 1].v} &mdash; every one recorded, none broke a posted invariant. Lately the fixes start downstream: a consumer stuck red after an upgrade, a host project&rsquo;s three workarounds, a worktree finding, an independent refuter&rsquo;s secret shapes. Each came back as a fix every host gets.</p>
       </header>
       <ul class="whatsnew">
         {RELEASES.slice(0, 4).map((r) => (

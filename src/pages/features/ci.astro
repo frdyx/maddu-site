@@ -71,7 +71,58 @@ maddu ci  {DOCTOR_GATES} ok · 0 warn · 0 fail of {DOCTOR_GATES} · mode: pinne
   <section class="section">
     <div class="container">
       <header class="section-head">
-        <span class="eyebrow">§ 02 · On the record</span>
+        <span class="eyebrow">§ 02 · Architecture drift · since v1.18.0</span>
+        <h2>The structure you declared, checked against the imports you have.</h2>
+        <p>
+          Code written by many agents drifts: a forbidden dependency here, a cycle there, a new top-level area nobody declared. <code>maddu architecture</code> writes the intended module boundaries down as a contract, extracts the real import graph, and reports the difference.
+        </p>
+      </header>
+
+      <div class="grid-3">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Contract vs reality</span>
+            <span class="panel-aside">drift score</span>
+          </div>
+          <p>Modules are path globs with <code>allow</code> and <code>forbid</code> rules in <code>.maddu/config/architecture.json</code>. A scan reports forbidden edges with <code>file:line</code> evidence, cycles, undeclared areas and uncovered files, plus one drift score.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">A ratchet, not a cliff</span>
+            <span class="panel-aside">failOn</span>
+          </div>
+          <p><code>none</code> warns and never blocks. <code>new</code> grandfathers a recorded baseline and fails only on new violations. <code>any</code> fails on every violation. Start at <code>none</code>, take a baseline, then move up and burn the baseline down.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Monoliths only shrink</span>
+            <span class="panel-aside">architecture-mass</span>
+          </div>
+          <p>The import graph can&rsquo;t see a file&rsquo;s size, so a second scan does. With <code>options.mass.failOn: "new"</code>, a new file over the line threshold or a baselined monolith that grew fails the <code>architecture-mass</code> gate. Since v1.155.0 it reads only files git can see.</p>
+        </div>
+      </div>
+
+      <pre class="feat-cli"><code>$ maddu architecture init         # scaffold the contract from your source dirs
+$ maddu architecture scan         # drift report; appends one ARCHITECTURE_SCANNED event
+$ maddu architecture baseline     # grandfather today's violations (the ratchet)
+$ maddu architecture diagram      # mermaid graph, violations as red dashed edges
+$ maddu architecture mass         # monoliths and exact-duplicate code files</code></pre>
+
+      <Callout tone="ok" title="Both checks are gates you can pin" tag="architecture-drift · architecture-mass">
+        <p>
+          <code>architecture-drift</code> and <code>architecture-mass</code> are built-in gates, so <code>maddu ci</code> runs them headless and <code>maddu ci pin</code> can make them required. In CI they record nothing; only a direct <code>architecture scan</code> writes its <code>ARCHITECTURE_SCANNED</code> event, so the drift trend is queryable. Imports are read by regex: solid for relative JS/TS and Python imports, best-effort for the rest.
+        </p>
+      </Callout>
+      <p class="feat-note">
+        Full reference: <a href="/docs/reference/architecture-drift">architecture drift (docs/40)</a> · <a href="/capabilities/architecture"><code>maddu architecture</code></a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <header class="section-head">
+        <span class="eyebrow">§ 03 · On the record</span>
         <h2>What a CI run leaves on the spine: nothing.</h2>
         <p><code>maddu ci</code> reads the record and writes nothing to it. Every gate runs headless with event emission off, so a CI run can&rsquo;t pollute the record it judges.</p>
       </header>
@@ -87,9 +138,9 @@ $ maddu ci --json   # the same verdict, machine-readable</code></pre>
 
   <PageNext
     eyebrow="Next feature"
-    title="Focus Director — drift, noticed. A choice, never a gate."
-    hint="Máddu notices when a slice wanders from its declared focus and offers a choice — it never blocks you."
-    href="/features/focus"
+    title="Model governance — the record between your training tools."
+    hint="Datasets, runs, evals and promotions land as hash-pinned manifests, and a checkpoint's stage is derived from the record."
+    href="/features/models"
     tone="accent"
   />
   <CtaBlock />

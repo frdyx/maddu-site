@@ -60,8 +60,8 @@ maddu doctor</code></pre>
     and stop rather than papering over it.
   </p>
   <p>
-    After the summary, doctor prints the repo&rsquo;s <strong>activation stage</strong>
-    (since v1.102.0): the furthest step it has reached on
+    After the summary, doctor prints the repo&rsquo;s <strong>activation stage</strong>:
+    the furthest step it has reached on
     <code>installed &rarr; healthy &rarr; session &rarr; claimed &rarr; slice &rarr; repeating</code>
     (three or more slice-stops), plus the one next action. It is read from the spine; doctor
     runs and imported history never count as adoption, and the stage never goes back down.
@@ -84,8 +84,8 @@ maddu upgrade</code></pre>
 
   <h3>A partial upgrade says so</h3>
   <p>
-    <code>upgrade</code> leaves a managed file alone when you&rsquo;ve edited it locally. Since
-    v1.127.0 that run doesn&rsquo;t call itself finished: it prints
+    <code>upgrade</code> leaves a managed file alone when you&rsquo;ve edited it locally. That
+    run doesn&rsquo;t call itself finished: it prints
     <code>Upgraded to vX - PARTIAL</code> with the count and the remedy, and records the
     skipped paths in <code>maddu.json</code>. A later <code>maddu upgrade</code> at that version
     names the stranded files and <strong>exits <code>1</code></strong> instead of saying &ldquo;nothing to
@@ -93,7 +93,7 @@ maddu upgrade</code></pre>
     local edits).
   </p>
   <p>
-    Since v1.131.0 an upgrade that is interrupted can say so too. It records its intent under
+    An upgrade that is interrupted can say so too. It records its intent under
     <code>.maddu/state/</code> before touching a file, so a re-run recovers the files that run
     had planned while every other locally edited file keeps its protection. New files now land before the updates that
     depend on them, and a same-version run still delivers any framework file that is missing.
@@ -101,7 +101,7 @@ maddu upgrade</code></pre>
 
   <h2>Unknown flags are errors</h2>
   <p>
-    Since v1.122.0 an unknown flag on a Máddu verb <strong>exits <code>2</code></strong> with a
+    An unknown flag on a Máddu verb <strong>exits <code>2</code></strong> with a
     did-you-mean, instead of being ignored. A mistyped flag that silently fell through once
     closed a different session at exit 0. <code>MADDU_STRICT_FLAGS=0</code> turns the error
     into a warning while you migrate a script; it is a temporary opt-out and the warning says
@@ -115,7 +115,7 @@ maddu upgrade</code></pre>
     On Claude Code, you can wire session discipline so a repo never starts building
     unrecorded. This installs four hooks &mdash; <code>SessionStart</code> and
     <code>SessionEnd</code> auto-register a session and close it; <code>PreCompact</code>
-    writes a governance checkpoint before every context compaction; and (since v1.97.0)
+    writes a governance checkpoint before every context compaction; and
     <code>PreToolUse</code> <strong>blocks a mutating edit</strong> when a session ritual is
     stale &mdash; idempotently, without disturbing existing hooks.
   </p>
